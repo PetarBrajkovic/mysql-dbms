@@ -57,7 +57,7 @@ izgubljenu poruku od zakasnele, pa ni čvor koji je pao od čvora koji je samo s
 pojedinačne kopije sme da vrati. Ovo poglavlje uvodi rečnik kojim se na to pitanje odgovara, bez
 ijednog MySQL mehanizma; kasnija poglavlja ga koriste bez ponovnog definisanja.
 
-## Modeli konzistentnosti
+## 2.1. Modeli konzistentnosti
 
 Model konzistentnosti je ugovor između sistema i klijenta koji određuje koje vrednosti čitanje sme
 da vrati dok se upisi šire kroz replike. Najjači takav ugovor je stroga konzistentnost (strong
@@ -82,7 +82,7 @@ uzastopna čitanja odražavaju skup upisa koji se ne smanjuje, pa osvežena stra
 stanje starije od već viđenog [@terry1994]. Anomaliju read-your-writes sedmo poglavlje meri na MySQL
 topologiji.
 
-## CAP i PACELC
+## 2.2. CAP i PACELC
 
 Brewer je 2000. godine izneo pretpostavku da distribuirani sistem ne može istovremeno da obezbedi
 konzistentnost, dostupnost i toleranciju na particiju mreže [@brewer2000], a Gilbert i Lynch su je
@@ -94,7 +94,7 @@ novu vrednost na čvor 1 i dobio potvrdu, a veza ka čvoru 2 je prekinuta. Ako �
 čitanje, vraća staru vrednost posle završenog upisa i krši C; ako čeka poruku od čvora 1, ne
 odgovara dok particija traje i krši A.
 
-![Slika 2.1: Misaoni eksperiment iz dokaza teoreme CAP. Dok particija traje, čvor 2 može da odgovori zastarelom vrednošću ili da čeka; treće mogućnosti nema.](figures/02-teorija-01-cap-misaoni-eksperiment.png){width=100%}
+![Slika 2.1: Misaoni eksperiment iz dokaza teoreme CAP: dok particija traje, čvor 2 odgovara zastarelom vrednošću ili čeka.](figures/02-teorija-01-cap-misaoni-eksperiment.png){width=100%}
 
 Pravilo „izaberi dva od tri“ pogrešno je čitanje teoreme, na šta je upozorio i sam Brewer
 [@brewer2012]. Particija nije svojstvo koje projektant bira, već događaj u mreži, pa se izbor svodi
@@ -116,7 +116,7 @@ bira se između dostupnosti (A) i konzistentnosti (C), inače (E, else) između 
 konzistentnosti (C) [@abadi2012]. Za ovaj rad presudno je drugo pitanje: svako podešavanje oblika
 „sačekaj X pre potvrde“ u narednim poglavljima predstavlja odgovor upravo na njega.
 
-## Modeli replikacije
+## 2.3. Modeli replikacije
 
 Prvo projektantsko pitanje kod replikacije jeste koliko čvorova sme da primi upis. Kleppmann
 razlikuje tri odgovora, single-leader, multi-leader i leaderless replikaciju [@kleppmann2017],
@@ -129,7 +129,7 @@ isti podatak čine sukob, koji neko mora da razreši [@kleppmann2017]. Kod leade
 je uzor Amazonov sistem Dynamo, klijent upis smatra uspešnim kada ga potvrdi W od ukupno N replika,
 a čitanje pita R replika; nijedan čvor ne određuje redosled upisa [@decandia2007].
 
-![Slika 2.2: Tri modela replikacije razlikuju se samo po tome koji čvorovi primaju upise klijenata. Puna strelica označava upis klijenta, isprekidana prenos loga između čvorova.](figures/02-teorija-02-modeli-replikacije.png){width=100%}
+![Slika 2.2: Tri modela replikacije. Puna strelica označava upis klijenta, a isprekidana prenos loga.](figures/02-teorija-02-modeli-replikacije.png){width=100%}
 
 <!--
   Absence claim (../../NOTES.md rule 1), checked 2026-10-07, recorded in
@@ -143,7 +143,7 @@ Nijedan oblik replikacije koji dokumentuje MySQL 8.4 Community nije leaderless u
 svaki se oslanja ili na jedan čvor koji prima upise ili na grupu čvorova koja se dogovara o
 redosledu upisa [@mysql84refman; @mysqlshell84].
 
-## Konsenzus
+## 2.4. Konsenzus
 
 Kada leader padne, neki follower mora da preuzme njegovu ulogu. Pošto čvor ne može da razlikuje
 leadera koji je pao od leadera koji je samo odsečen, follower koji to samostalno zaključi rizikuje
@@ -163,7 +163,7 @@ Replication: prema priručniku, da bi transakcija bila komitovana, većina grupe
 njenom mestu u globalnom redosledu transakcija, a u osnovi te tehnologije nalazi se implementacija
 algoritma Paxos [@mysql84refman]. Tim mehanizmom bavi se peto poglavlje.
 
-## Dva značenja kvoruma
+## 2.5. Dva značenja kvoruma
 
 Reč kvorum u literaturi označava dve različite stvari koje se oslanjaju na istu aritmetiku preseka.
 Kod Dynamo-kvoruma uslov W + R > N obezbeđuje da se skup replika koje su potvrdile upis i skup
@@ -174,7 +174,7 @@ vrednostima 100, 100 i 200. Nijedan čvor nije odlučio koji je upis bio prvi, p
 verzije i njihovo spajanje prepušta aplikaciji [@decandia2007]. Abadi zato naglašava da ovakvi
 sistemi ne dostižu punu konzistentnost u smislu Gilberta i Lynch ni kada je R + W > N [@abadi2012].
 
-![Slika 2.3: Isti presek, dve namene. Dynamo-kvorum (levo) obezbeđuje da čitanje dodirne svežu repliku, ali dva istovremena upisa ostavljaju dve verzije podatka; konsenzus-kvorum (desno) oba upisa smešta u jedan redosled.](figures/02-teorija-03-dva-kvoruma.png){width=85%}
+![Slika 2.3: Dynamo-kvorum (levo) ostavlja dve verzije podatka, a konsenzus-kvorum (desno) smešta oba upisa u jedan redosled.](figures/02-teorija-03-dva-kvoruma.png){width=85%}
 
 Konsenzus-kvorum, na desnoj strani slike, isti presek koristi da bi se većina dogovorila o mestu
 svakog upisa u jedinstvenom logu, pa dva istovremena upisa dobijaju dva različita mesta u
@@ -212,7 +212,7 @@ zamenu tih termina započeo 2020. godine [@gryp2020], a u verziji 8.4.0 uklonjen
 su ih koristile, pa je, na primer, naredba `SHOW MASTER STATUS` zamenjena naredbom
 `SHOW BINARY LOG STATUS` [@mysql84relnotes]. U ovom radu stari termini se dalje ne koriste.
 
-## Binarni log i formati zapisa
+## 3.1. Binarni log i formati zapisa
 
 Binarni log se vodi u tri formata, koji se razlikuju po tome da li beleže uzrok promene ili njenu
 posledicu. Format `STATEMENT` upisuje sam SQL iskaz, koji replika ponovo izvršava (upisivanje
@@ -223,7 +223,7 @@ Format `MIXED` upisuje iskaze, a u određenim slučajevima automatski prelazi na
 ostaje jedan iskaz, ali je pravac razvoja jasan: menjanje formata zastarelo je još u verziji 8.0, a
 priručnik najavljuje da će upisivanje redova postati jedini format [@mysql84refman].
 
-## Nesigurni iskazi
+## 3.2. Nesigurni iskazi
 
 Upisivanje iskaza pretpostavlja da isti iskaz nad istim podacima daje isti rezultat. Iskaz za koji
 to ne važi naziva se nesiguran iskaz (unsafe statement), jer replika koja ga ponovi može da stigne
@@ -238,9 +238,9 @@ server izdaje upozorenje 1592, a u formatu `ROW` od klauzule `LIMIT` u logu ne o
 dva izmenjena reda, računi 11 i 18, sa slikom pre i posle izmene. Upisivanje redova nedeterminizam
 ne uklanja, već izbor ostavlja izvoru, a replici šalje samo njegov ishod.
 
-![Slika 3.1: Isti nesiguran iskaz u dva formata binarnog loga, izvršen na izvoru (node1). U formatu STATEMENT server upozorava da skup redova nije predvidiv; u formatu ROW log beleži upravo izmenjene redove, sa slikom pre (WHERE) i posle (SET) izmene. Ispis alata mysqlbinlog sažet je na jedan red po slici reda.](figures/03-binlog-01-nesiguran-iskaz.png){width=90%}
+![Slika 3.1: Isti nesiguran iskaz u formatima STATEMENT i ROW binarnog loga, na izvoru node1 (ispis alata mysqlbinlog, sažet).](figures/03-binlog-01-nesiguran-iskaz.png){width=90%}
 
-## Postojanost: dva loga i dvofazno komitovanje
+## 3.3. Postojanost: dva loga i dvofazno komitovanje
 
 Potvrda komitovanja ima smisla samo ako transakcija preživi pad, a to zavisi od toga kada log
 zaista stigne na disk. Upis u datoteku najpre dospeva u keš operativnog sistema, a na stabilnu
@@ -261,7 +261,7 @@ sinhronizuje na disk, a tek tada je InnoDB komituje. Odluku o ishodu time donosi
 pada server dovršava pripremljene transakcije koje su upisane u binarni log, pa log tačno odražava
 sadržaj tabela, a replika ne dobija transakciju koja je na izvoru poništena [@mysql84refman].
 
-![Slika 3.2: Interno dvofazno komitovanje između redo loga i binarnog loga. Upis u binarni log je tačka odluke: pad pre njega (A) poništava transakciju, a pad posle njega (B) je komituje, pa izvor i replike u oba slučaja ostaju usklađeni.](figures/03-binlog-02-dvofazno-komitovanje.png){width=100%}
+![Slika 3.2: Interno dvofazno komitovanje: pad pre upisa u binarni log (A) poništava transakciju, a pad posle njega (B) je komituje.](figures/03-binlog-02-dvofazno-komitovanje.png){width=100%}
 
 Koliko je ova zaštita stvarno jaka, zavisi od toga da li se svaki log pri komitovanju sinhronizuje
 na disk. Za binarni log o tome odlučuje `sync_binlog`: vrednost 1 sinhronizuje ga pre komitovanja, a
@@ -284,9 +284,9 @@ poglavlju.
 | 0 | 1 | izvor može imati komitovane transakcije kojih nema u binarnom logu: izvor ih ima, replike ne |
 | 0 | 2 | gube se transakcije iz poslednje sekunde, a dva loga mogu da se raziđu |
 
-Table: Tabela 3.1: Šta se gubi pri padu operativnog sistema, za svaku kombinaciju vrednosti `sync_binlog` (binarni log) i `innodb_flush_log_at_trx_commit` (redo log). Pad samog procesa mysqld ni u jednoj kombinaciji ne gubi komitovane transakcije.
+Table: Tabela 3.1: Šta se gubi pri padu operativnog sistema, za kombinacije vrednosti `sync_binlog` (binarni log) i `innodb_flush_log_at_trx_commit` (redo log).
 
-## GTID i automatsko pozicioniranje
+## 3.4. GTID i automatsko pozicioniranje
 
 Replika mora da zna dokle je u logu izvora stigla, da bi posle prekida veze nastavila od prave
 transakcije. Tradicionalni način je par koji čine ime datoteke binarnog loga i pozicija u njoj, ali
@@ -316,7 +316,7 @@ uloge izvora nakon otkaza), ali samo pozicioniranje, ne i odluku: prema priručn
 otkaže, operater bira repliku koja postaje novi izvor i na nju preusmerava ostale replike
 [@mysql84refman]. Mehanizmi koji tu odluku donose automatski predmet su petog i šestog poglavlja.
 
-## Niti replikacije i mesto kašnjenja
+## 3.5. Niti replikacije i mesto kašnjenja
 
 Put transakcije od izvora do podataka replike prikazan je na slici 3.3. Na izvoru, za svaku
 povezanu repliku, po jedna nit koja šalje log (binlog dump thread) čita binarni log i šalje njegov
@@ -326,7 +326,7 @@ ima četiri. Uz podrazumevanu vrednost `replica_preserve_commit_order = ON` niti
 transakcije redosledom iz relay loga, pa replika, uz ograničenja koja priručnik navodi, zadržava
 istu istoriju transakcija kao izvor [@mysql84refman].
 
-![Slika 3.3: Put transakcije pri asinhronoj replikaciji. Klijent dobija potvrdu čim izvor transakciju komituje, bez čekanja replike; nit koja šalje log zatim prenosi događaje replici, gde ih nit prijema upisuje u relay log, a niti primene izvršavaju.](figures/03-binlog-03-tok-replikacije.png){width=90%}
+![Slika 3.3: Put transakcije pri asinhronoj replikaciji: klijent dobija potvrdu pre nego što je replika primi.](figures/03-binlog-03-tok-replikacije.png){width=90%}
 
 Ova podela objašnjava gde nastaje kašnjenje replikacije (replication lag). Nit prijema samo kopira
 bajtove, dok niti primene moraju da izvrše transakcije koje je na izvoru istovremeno izvršavalo
@@ -336,7 +336,7 @@ imala samo jednu nit primene, relay log je prestao da raste posle približno tri
 kašnjenje primene raslo i posle deset sekundi. Kašnjenje se, dakle, gomila iza relay loga, a ne u
 mreži, i to je polazište sedmog poglavlja.
 
-## Asinhrona potvrda
+## 3.6. Asinhrona potvrda
 
 Replikacija u MySQL-u je podrazumevano asinhrona [@mysql84refman]: izvor transakciju komituje i
 klijentu vraća potvrdu, a da nijedna replika ne mora da je primi. Zato na slici 3.3 postoji prozor
@@ -371,7 +371,7 @@ nastavkom `.so`. Dodaci su podrazumevano isključeni i uključuju se promenljiva
 `rpl_semi_sync_source_enabled` i `rpl_semi_sync_replica_enabled`. Izvor podrazumevano čeka potvrdu jedne
 replike [@mysql84refman].
 
-## Tačka čekanja: AFTER_SYNC i AFTER_COMMIT
+## 4.1. Tačka čekanja: AFTER_SYNC i AFTER_COMMIT
 
 Treće poglavlje pokazalo je da o ishodu transakcije odlučuje upis u binarni log. Šta drugi klijenti
 vide, međutim, ne određuje binarni log, već komitovanje u InnoDB-u, koje u dvofaznom komitovanju
@@ -383,7 +383,7 @@ istovremeno, tek pošto ju je replika potvrdila. Uz `AFTER_COMMIT` izvor čeka p
 InnoDB-u, pa drugi klijenti transakciju vide pre klijenta koji ju je upisao [@mysql84refman]. Verzije
 starije od 5.7.2, u kojoj je izbor uveden, ponašale su se kao `AFTER_COMMIT` [@mysql572relnotes].
 
-![Slika 4.1: Koraci komitovanja transakcije T na izvoru pri semisinhronoj replikaciji i dve tačke na kojima izvor može da čeka potvrdu replike. Aktivna je samo jedna, zavisno od vrednosti promenljive rpl_semi_sync_source_wait_point.](figures/04-semisync-01-tacke-cekanja.png){width=100%}
+![Slika 4.1: Dve tačke na kojima izvor može da čeka potvrdu replike; aktivnu bira promenljiva rpl_semi_sync_source_wait_point.](figures/04-semisync-01-tacke-cekanja.png){width=100%}
 
 Interval u kome drugi klijenti vide transakciju, a nijedna replika je nema, u ovom radu naziva se
 prozor vidljivosti. Na jednom računaru on traje koliko povratno putovanje (round-trip time) do
@@ -394,7 +394,7 @@ milisekunde. Uz `AFTER_SYNC` red je postao vidljiv u istom trenutku u kome je pi
 potvrdu, pa prozora nije bilo. Uz `AFTER_COMMIT` druga sesija videla je red posle pet milisekundi,
 tri sekunde pre pisca, dok ga nijedna replika nije imala.
 
-## Čitanje koje failover poništava
+## 4.2. Čitanje koje failover poništava
 
 Prozor postaje anomalija kada izvor u njemu otkaže. U drugom merenju, uz `AFTER_COMMIT`, druga
 sesija pročitala je novi red dok je pisac još čekao potvrdu. Proces izvora zatim je prinudno
@@ -438,7 +438,7 @@ starog izvora, pa je razilaženje tiho. Višak nije moguće ni jednostavno prosl
 dva čvora čiji su se logovi razišli postaju dva izvora upisa, odnosno multi-leader replikacija iz
 drugog poglavlja, sa sukobom koji niko ne razrešava.
 
-## Istek vremena i tiha degradacija
+## 4.3. Istek vremena i tiha degradacija
 
 Izvor ne čeka potvrdu neograničeno. Ako je nijedna replika ne pošalje u roku
 `rpl_semi_sync_source_timeout`, podrazumevano deset sekundi, izvor se vraća na asinhronu
@@ -457,7 +457,7 @@ upozorenje MY-011153 o isteku vremena; a jedno komitovanje traje koliko ceo iste
 povezanih semisinhronih replika, `Rpl_semi_sync_source_clients`, nije pouzdan znak: u jednom
 merenju pao je na nulu, a u drugom je ostao 2, iako su obe niti prijema bile zaustavljene.
 
-## Cena potvrde
+## 4.4. Cena potvrde
 
 Prema priručniku, semisinhrona replikacija komitovanje produžava najmanje za jedno povratno
 putovanje do replike po protokolu TCP/IP [@mysql84refman]. Tabela 4.1 prikazuje prosečno trajanje
@@ -475,7 +475,7 @@ raste i povratno putovanje, čemu se vraća šesto poglavlje.
 | 0 | 1 | 634 | 533 |
 | 0 | 2 | 61 | 124 |
 
-Table: Tabela 4.1: Prosečno trajanje komitovanja jednoredne transakcije na izvoru (node1), sa dve replike na istom računaru, MySQL 8.4.11. Svaka ćelija je prosek 300 komitovanja; prvi red je prosek tri naizmenično ponovljena para merenja.
+Table: Tabela 4.1: Prosečno trajanje komitovanja jednoredne transakcije na izvoru node1, iz 300 komitovanja po ćeliji (MySQL 8.4.11).
 
 Semisinhrona replikacija na drugo pitanje PACELC-a odgovara drugačije od asinhrone: komitovanje
 čeka jedan drugi čvor. Garancija koju time dobija uža je, međutim, nego što naziv sugeriše.
@@ -499,7 +499,7 @@ redosled se u ovom radu naziva zajednički niz (total order). Na topologiji ovog
 člana podignuta je pomoću alata MySQL Shell, kao InnoDB Cluster, čiju osnovu čini Group Replication
 [@mysqlshell84].
 
-## Certification: jedan niz, ista presuda
+## 5.1. Certification: jedan niz, ista presuda
 
 Transakcija se najpre izvršava lokalno, na članu koji ju je primio, bez koordinacije sa ostalim
 članovima. Tek pri komitovanju član grupi šalje izmenjene redove i skup upisa (write-set), odnosno
@@ -513,7 +513,7 @@ prvi po redosledu pobeđuje. „Prvi“ pri tome znači prvi u nizu, a ne prvi p
 Glasanja nema: svi članovi vide isti niz i iste podatke, pa samostalno donose istu presudu, kao na
 slici 5.1.
 
-![Slika 5.1: Certification dve sukobljene transakcije. Obe menjaju isti red, zajednički niz ih svim članovima isporučuje istim redosledom, pa svaki član samostalno komituje T_B i odbacuje T_A. Klijent A dobija grešku, a klijent B potvrdu.](figures/05-gr-01-certification.png){width=100%}
+![Slika 5.1: Certification dve sukobljene transakcije: svaki član samostalno komituje T_B i odbacuje T_A.](figures/05-gr-01-certification.png){width=100%}
 
 Pošto se sukob prepoznaje po identifikatoru reda, svaka tabela mora da ima primarni ključ ili
 njegov ekvivalent, jedinstveni ključ čije kolone ne dozvoljavaju vrednost NULL [@mysql84refman]. Na
@@ -530,7 +530,7 @@ tabele, komitovale su obe, pa se sukob utvrđuje po redu, a ne po tabeli. Gubitn
 posebnu grešku sukoba, već opštu grešku pri komitovanju, pa aplikacija mora da je prepozna i da
 transakciju ponovi.
 
-## Kvorum: manjina čeka, ne razilazi se
+## 5.2. Kvorum: manjina čeka, ne razilazi se
 
 Transakcija dobija mesto u nizu tek kada se o njemu složi većina grupe, pa grupa od tri člana
 podnosi otkaz jednog [@mysql84refman]. Ponašanje bez većine izmereno je tako što su procesi članova
@@ -550,7 +550,7 @@ upisi primaju, a o njihovom ishodu odlučuje većina.
 | `forceQuorumUsingPartitionOf()` u MySQL Shellu | kvorum obnovljen nad jednim članom |
 | isti red, posle obnove kvoruma | komitovan, oko dva minuta posle slanja |
 
-Table: Tabela 5.1: Gubitak kvoruma u grupi od tri člana. Procesi članova 3308 i 3309 prinudno su zaustavljeni, a merenje je izvedeno na preživelom članu 3307 (MySQL 8.4.11, `group_replication_unreachable_majority_timeout = 0`).
+Table: Tabela 5.1: Gubitak kvoruma, meren na članu 3307 posle prinudnog zaustavljanja članova 3308 i 3309.
 
 Ovo je ponašanje koje drugo poglavlje očekuje od konsenzusa. Manjina koja bi nastavila da prima
 upise izazvala bi split brain (razdvajanje grupe na dve nezavisne celine), odnosno dve grupe članova
@@ -568,7 +568,7 @@ obnavljanja kvoruma upis koji je čekao komitovan je, iako je njegov klijent oda
 transakcija nije bila poništena, već zadržana u komitovanju. Grupa, dakle, sama ne bira dostupnost,
 ali operater može da je izabere, i tada preuzima rizik koji je grupa odbijala da preuzme.
 
-## Jedan ili više primarnih čvorova
+## 5.3. Jedan ili više primarnih čvorova
 
 <!--
   Absence-claim check (../../NOTES.md rule 1), 2026-10-23, researcher, recorded in
@@ -603,7 +603,7 @@ zaključak izveden je iz načina rada, a ne izmeren. Multi-primary je zato oprav
 mora da prima više članova istovremeno, a sukoba je malo; u ostalim slučajevima single-primary
 pruža istu zaštitu od razilaženja, bez odbačenih transakcija koje aplikacija mora da ponavlja.
 
-## Nivo konzistentnosti: ko čeka
+## 5.4. Nivo konzistentnosti: ko čeka
 
 Komitovanje u grupi znači da je većina primila transakciju i da je transakcija dobila mesto u nizu,
 a ne da su je svi članovi primenili. Odluka i vidljivost su ponovo dva različita trenutka, kao u
@@ -626,7 +626,7 @@ primeni transakcije zaostale od prethodnog [@mysql84refman], pa se u stabilnom r
 | `AFTER` (pisac) | 0/40 | 29 | – | read-your-writes za sve čitaoce |
 | `BEFORE_AND_AFTER` (pisac) | 0/40 | 31 | – | stroga |
 
-Table: Tabela 5.2: Nivoi konzistentnosti u grupi sa jednim primarnim čvorom: upis od 5000 redova na primarnom članu 3307, zatim čitanje njegovog poslednjeg reda na sekundarnom članu 3309 odmah posle potvrde (MySQL 8.4.11). Vremena su medijane. Prva tri reda su dve serije od po 40 ponavljanja, a poslednja dva jedna serija iz ranijeg merenja, u kome vreme čitanja nije mereno. Povezivanje sa modelima izvedeno je u ovom radu.
+Table: Tabela 5.2: Nivoi konzistentnosti: upis 5000 redova na primarnom članu 3307, zatim čitanje poslednjeg reda na članu 3309 odmah posle potvrde. Vremena su medijane; poslednja dva reda su iz ranijeg merenja.
 
 Tabela 5.2 je mesto na kome se rečnik drugog poglavlja susreće sa jednim podešavanjem MySQL-a. Uz
 podrazumevani nivo i uz `EVENTUAL` čitanje sa člana 3309, izvršeno odmah posle potvrde upisa na
@@ -673,7 +673,7 @@ kopije podataka na udaljenim lokacijama upravo zbog takvog otkaza. MySQL za nju 
 petog poglavlja raširenu preko lokacija, već InnoDB ClusterSet, dokumentovan u priručniku alata
 MySQL Shell [@mysqlshell84].
 
-## Zašto se grupa ne razvlači preko lokacija
+## 6.1. Zašto se grupa ne razvlači preko lokacija
 
 Udaljenost ima cenu koju nijedno podešavanje ne uklanja. Preporuka ITU-T G.114 pri planiranju
 kašnjenja u optičkim kablovskim sistemima računa sa nekoliko mikrosekundi po kilometru
@@ -702,7 +702,7 @@ izbacuje [@mysql84refman]. Na vezi između lokacija kratak prekid ili zagušenje
 član, koji se zatim vraća u grupu i nadoknađuje propušteno. Na topologiji ovog rada, čija su sva tri
 čvora na istom računaru, to se ne može pokazati, pa se odeljak oslanja na priručnik, a ne na merenje.
 
-## InnoDB ClusterSet: grupa unutar lokacije, asinhrono između
+## 6.2. InnoDB ClusterSet: grupa unutar lokacije, asinhrono između
 
 <!--
   Shell quotes verified 2026-10-27 (researcher, rung 2): the mysql-shell/8.4 URLs serve Shell 26.7
@@ -729,9 +729,9 @@ replika-klasteru ona ne čeka. Transakcije koje se u tom
 trenutku nalaze u kanalu postoje samo na lokaciji A, što je prozor gubitka asinhrone replikacije iz
 trećeg poglavlja, ovog puta na nivou cele lokacije.
 
-![Slika 6.1: InnoDB ClusterSet na topologiji ovog rada. Unutar primarnog klastera potvrda čeka većinu, a kanal `clusterset_replication` ka replika-klasteru je asinhron, pa transakcije u kanalu čine prozor gubitka. Obe lokacije nalaze se na istom računaru, pa između njih nema stvarne udaljenosti.](figures/06-geo-01-clusterset.png){width=100%}
+![Slika 6.1: InnoDB ClusterSet na topologiji ovog rada. Kanal `clusterset_replication` je asinhron, pa transakcije u njemu čine prozor gubitka.](figures/06-geo-01-clusterset.png){width=100%}
 
-## Switchover i prinudni failover
+## 6.3. Switchover i prinudni failover
 
 Četvrto poglavlje razlikuje switchover, planiranu promenu uloga dok je stari izvor dostupan, od
 failovera posle otkaza. ClusterSet ima obe operacije, a priručnik switchover opisuje kao promenu
@@ -770,13 +770,13 @@ nije u trajanju, već u tome ko može da preda transakcije.
 | Transakcije u kanalu | predate novom primarnom | mogu biti izgubljene |
 | Stari klaster posle promene | replika-klaster, radi odmah | `INVALIDATED`, vraća se naredbom `rejoinCluster()` |
 
-Table: Tabela 6.1: Switchover i prinudni failover u ClusterSet-u na topologiji ovog rada (MySQL 8.4.11, MySQL Shell 8.4.10, jedan računar, bez opterećenja). Switchover je izveden u oba smera, a failover jednom; ranije merenje na istoj topologiji dalo je 0,48 s i 23 s.
+Table: Tabela 6.1: Switchover i prinudni failover u ClusterSet-u, bez opterećenja (MySQL 8.4.11, MySQL Shell 8.4.10).
 
 MySQL Router, podešen da prati primarni klaster, posle failovera za nekoliko sekundi sam preusmerava
 saobraćaj na novi primarni klaster [@mysqlshell84]. Automatsko je, dakle, preusmeravanje veza, a ne
 odluka o unapređenju.
 
-## Dva nivoa, dva CAP izbora
+## 6.4. Dva nivoa, dva CAP izbora
 
 Priručnik alata MySQL Shell oba izbora navodi u dve uzastopne rečenice: „InnoDB ClusterSet
 prioritizes availability over data consistency in order to maximize disaster tolerance. Consistency
@@ -809,7 +809,7 @@ malo, i od aplikacije traži da sve upise šalje izvoru, a čitanja izvoru ili r
 replikacija podrazumevano asinhrona, pa čitalac na replici može da ne vidi upis koji je izvor već
 potvrdio.
 
-## Kašnjenje jedne transakcije
+## 7.1. Kašnjenje jedne transakcije
 
 Kašnjenje replikacije ovde se definiše za pojedinačnu transakciju, preko tri vremenske oznake
 (timestamps) koje MySQL beleži u tabelama šeme `performance_schema`: t0, trenutak komitovanja na
@@ -826,7 +826,7 @@ imala je samo jednu nit primene. Relay log je dostigao konačnu veličinu za man
 kašnjenje je raslo još tridesetak sekundi, koliko je jednoj niti trebalo da sve primeni (slika
 7.1). Zaostatak se, dakle, gomila iza relay loga, a ne u mreži.
 
-## Seconds_Behind_Source i vremenske oznake
+## 7.2. Seconds_Behind_Source i vremenske oznake
 
 <!--
   Quotes verified 2026-10-28 (researcher, rung 1): refman 8.4 SHOW REPLICA STATUS (definition,
@@ -862,7 +862,7 @@ razlika t2 − t0 sadrži i razliku satova dva računara. Više decimala čini m
 i tačnijim. Na topologiji ovog rada sve tri instance rade na istom računaru, pa je razlika satova
 nula po konstrukciji, a ne zato što ju je MySQL ispravio.
 
-![Slika 7.1: Prirodno kašnjenje replike 3309 pri naletu od 2000 jednorednih upisa u tabelu `visits` na izvoru 3307, uz jednu nit primene na replici (MySQL 8.4.11, uzorak na svakih 250 ms). Kašnjenje nije izazvano podešavanjem `SOURCE_DELAY`. Plava linija je stvarno kašnjenje iz tabela `performance_schema` (t2 − t0), a crvena polje `Seconds_Behind_Source`. Sve tri instance rade na istom računaru, pa razlika satova ne utiče na merenje.](figures/07-skaliranje-01-kasnjenje.png){width=100%}
+![Slika 7.1: Kašnjenje replike 3309 pri naletu od 2000 upisa, uz jednu nit primene: stvarno kašnjenje t2 − t0 (plavo) i `Seconds_Behind_Source` (crveno).](figures/07-skaliranje-01-kasnjenje.png){width=100%}
 
 Dok kašnjenje raste, `Seconds_Behind_Source` ga prati sa odstupanjem do jedne sekunde, što
 odgovara zaokruživanju (slika 7.1). Dok se zaostatak prazni, polje zaostaje za stvarnim padom i
@@ -871,7 +871,7 @@ kašnjenjem od oko dve milisekunde, u 31 od 360 uzoraka pokazivalo je jednu seku
 jedinice nije utvrđen, pa se navodi samo izmereno ponašanje. Ni nula ni jedinica u ovom polju,
 dakle, nisu pouzdan znak stanja replike.
 
-## Šta čitalac vidi na replici koja kasni
+## 7.3. Šta čitalac vidi na replici koja kasni
 
 Za prikaz anomalija kašnjenje je izazvano: replici 3309 postavljeno je `SOURCE_DELAY = 3`, uz koje
 se transakcija primenjuje najmanje tri sekunde posle komitovanja na izvoru [@mysql84refman], dok je
@@ -883,7 +883,7 @@ najpre sa replike 3308, koja je vratila novu vrednost, pa sa replike 3309, koja 
 prethodnu. Ako aplikacija čitanja raspoređuje na više replika, klijent tako vidi stanje koje se
 vraća unazad, što krši i monotona čitanja [@terry1994].
 
-## Čekanje na sopstveni upis
+## 7.4. Čekanje na sopstveni upis
 
 Anomaliju ne uklanja replika, već čitalac koji pre čitanja sačeka svoj upis. MySQL za to nudi dve
 funkcije. `WAIT_FOR_EXECUTED_GTID_SET(g, timeout)` čeka dok server ne primeni sve transakcije čiji
@@ -902,7 +902,7 @@ transakciju po imenu, a druga po adresi u logu jednog izvora.
 | posle `SOURCE_POS_WAIT(f, p, 10)` | izazvano | 1; nova vrednost | 4,3 s |
 | član grupe uz `BEFORE` (tabela 5.2) | prirodno | 0/80 zastarelih | 14–16 ms |
 
-Table: Tabela 7.1: Čitanje sopstvenog upisa na replici 3309 (MySQL 8.4.11). U prva četiri reda replika je asinhrona, a kašnjenje je izazvano podešavanjem `SOURCE_DELAY = 3`, dok su f i p datoteka i pozicija upisa u binarnom logu izvora; svaki red je izvršen dva puta, sa istim ishodom i vremenima koja se razlikuju za manje od 10 ms. Poslednji red je iz grupe sa jednim primarnim čvorom iz petog poglavlja, bez izazvanog kašnjenja, sa nivoom `BEFORE` na sesiji čitaoca i medijanom vremena čitanja.
+Table: Tabela 7.1: Čitanje sopstvenog upisa na replici 3309. U prva četiri reda kašnjenje je izazvano sa `SOURCE_DELAY = 3`, a f i p su datoteka i pozicija upisa u binarnom logu izvora; poslednji red je iz tabele 5.2.
 
 Uspešno čekanje u tabeli 7.1 trajalo je oko četiri sekunde, onoliko koliko je replika kasnila, u
 skladu sa formulacijom „najmanje N sekundi“ iz priručnika. Važniji je drugi red: uz istek vremena
@@ -926,7 +926,7 @@ jednu), a ako transakcija do tada nije primenjena, Router ga šalje instanci za 
 vrednosti, premeštena u posrednika. Router nije pokretan na topologiji ovog rada, pa se ovaj pasus
 oslanja samo na priručnik.
 
-## Šta skaliranje čitanja ne skalira
+## 7.5. Šta skaliranje čitanja ne skalira
 
 Svi upisi idu izvoru, a svaka replika primenjuje svaki upis [@mysql84refman]. Dodavanje replika
 zato povećava kapacitet za čitanje, ali ne menja ni kapacitet za upis ni posao primene na pojedinoj
@@ -966,7 +966,7 @@ Tabela 8.1 sabira podešavanja kojima se to bira.
 | 6. ClusterSet | `forcePrimaryCluster()` | upisi posle gubitka lokacije | transakcije u kanalu, rizik da nastane split brain |
 | 7. Replike za čitanje | `WAIT_FOR_EXECUTED_GTID_SET()` | čitanje sopstvenog upisa | čitalac, čekanjem koliko replika kasni |
 
-Table: Tabela 8.1: Podešavanja iz poglavlja 3 do 7, šta svako od njih obezbeđuje i ko to plaća. Tabela sažima prethodna poglavlja i ne uvodi nove rezultate.
+Table: Tabela 8.1: Podešavanja iz poglavlja 3 do 7: šta obezbeđuju i ko to plaća.
 
 Svaka jača garancija plaća se čekanjem, a podešavanje određuje samo ko čeka: pisac, čitalac ili,
 pri otkazu, operater. Garancije su pri tome uže od svojih naziva. Semisinhrona potvrda ne znači da

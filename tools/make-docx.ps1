@@ -20,6 +20,8 @@
       reference list; bibliography is references.bib (set in rad.md front matter).
     * Do NOT set lang: sr in rad.md - it forces the bibliography into Cyrillic.
     * Figure captions are numbered by hand in the caption text (Slika N: ...).
+    * --table-caption-position=below puts table captions under the table, like figure
+      captions (pandoc's default for tables is above).
 
   Styling:
     * --reference-doc=<course>/assets/reference-paper.docx justifies the body, centers
@@ -60,6 +62,7 @@ Push-Location $root
 try {
     pandoc naslovna.md rad.md --citeproc --csl="$course/ieee.csl" `
         --reference-doc="$course/assets/reference-paper.docx" --syntax-highlighting=tango `
+        --table-caption-position=below `
         -M title="" -M author="" -o $Out --resource-path=.
     if ($LASTEXITCODE -ne 0) { throw "pandoc exited with code $LASTEXITCODE" }
     # pandoc ignores the reference doc's 'Table' style and writes its own, so the table grid is
