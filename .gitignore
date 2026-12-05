@@ -33,7 +33,7 @@ __pycache__/
 
 # ---------------------------------------------------------------------------
 # Local-only working files: kept on disk, not part of the published repo.
-# (AI-assisted workflow scaffolding, drafts, backups, deck build sources.)
+# (working notes, drafts, backups, deck build sources.)
 # ---------------------------------------------------------------------------
 /CLAUDE.md
 /TEACHING.md

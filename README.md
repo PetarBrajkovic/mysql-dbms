@@ -34,7 +34,7 @@ prezentaciju, sadržaj rada i sve lekcije, povezane navigacijom (prethodna / sle
 │   ├── tools/                  skripte koje od izlaza primera prave slike
 │   ├── nastava/
 │   │   ├── lekcije/            interaktivne lekcije (HTML, sa kvizovima)
-│   │   ├── lekcije-uzivo/      zapisi sesija sa AI tutorom (Markdown + HTML)
+│   │   ├── lekcije-uzivo/      zapisi sesija učenja (Markdown + HTML)
 │   │   ├── podsetnici/         sažete kartice za ponavljanje (HTML)
 │   │   └── viz/                ilustracije korišćene u lekcijama
 │   └── index.html              stranica teme na sajtu
@@ -50,7 +50,7 @@ prezentaciju, sadržaj rada i sve lekcije, povezane navigacijom (prethodna / sle
 Svako poglavlje nastalo je u istom ciklusu:
 
 1. **Lekcija.** Gradivo poglavlja prvo je savladano kroz interaktivnu lekciju sa objašnjenjima,
-   slikama i kvizovima, urađenu sa AI tutorom. Zapisi tih sesija nalaze se u `nastava/lekcije-uzivo/`.
+   slikama i kvizovima. Zapisi tih sesija nalaze se u `nastava/lekcije-uzivo/`.
 2. **Primeri.** Primeri iz poglavlja pokrenuti su na lokalnom MySQL 8.4 serveru. Skripte su u
    `examples/`, a slike nastale iz njihovih izlaza u `figures/`.
 3. **Pisanje.** Poglavlje je zatim napisano u `rad.md`, sa citatima u IEEE stilu iz `references.bib`.

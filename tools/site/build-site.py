@@ -187,9 +187,8 @@ def build_live(topic, items):
         body = (f"{NAV_START}{nav_html(topic, 'lekcije-uzivo', items, i)}{NAV_END}\n"
                 f'<p class="kicker">Lekcija uživo · Tema {topic["num"]}</p>\n'
                 f"<h1>{e(title)}</h1>\n"
-                f'<p class="subtitle live-intro">Zapis sesije sa AI tutorom, onako kako se odvijala: '
-                f"pitanja, objašnjenja, kvizovi i odgovori. Uvodni deo sadrži uputstva tutoru na "
-                f"engleskom.</p>\n<div class=\"live\">\n{frag}\n</div>\n"
+                f'<p class="subtitle live-intro">Zapis sesije učenja, onako kako se odvijala: '
+                f"pitanja, objašnjenja, kvizovi i odgovori.</p>\n<div class=\"live\">\n{frag}\n</div>\n"
                 f"{NAV_START}{nav_html(topic, 'lekcije-uzivo', items, i, bottom=True)}{NAV_END}")
         (folder / name).write_text(page(f"{title} — lekcija uživo", body, "../../../", MERMAID, "live-page"),
                                    encoding="utf-8", newline="")
@@ -234,7 +233,7 @@ def build_topic(topic):
     if secs["lekcije-uzivo"]:
         parts += ['<h2 id="uzivo">Lekcije uživo</h2>',
                   toc(secs["lekcije-uzivo"], "lekcije-uzivo",
-                      '<p class="muted">Zapisi sesija sa AI tutorom iz kojih su lekcije nastale.</p>')]
+                      '<p class="muted">Zapisi sesija učenja iz kojih su lekcije nastale.</p>')]
     parts += ['<h2 id="podsetnici">Podsetnici</h2>',
               toc(secs["podsetnici"], "podsetnici",
                   '<p class="muted">Sažete kartice za brzo ponavljanje, po jedna uz svaku lekciju.</p>')]
@@ -263,7 +262,7 @@ SQL primeri kojima su dobijeni rezultati iz rada i lekcije kroz koje je gradivo 
 </div>
 <h2>Kako su radovi nastajali</h2>
 <p>Svako poglavlje nastalo je u istom ciklusu. Prvo je gradivo savladano kroz <strong>lekciju</strong>:
-interaktivnu HTML stranicu sa objašnjenjima, slikama i kvizovima, urađenu sa AI tutorom.
+interaktivnu HTML stranicu sa objašnjenjima, slikama i kvizovima.
 <strong>Lekcije uživo</strong> su zapisi tih sesija, a <strong>podsetnici</strong> su sažete kartice za
 ponavljanje. Tek posle toga pisano je poglavlje. Primeri iz radova pokrenuti su na lokalnom
 MySQL 8.4 serveru, a skripte se nalaze u folderu <code>examples/</code> svake teme.</p>
