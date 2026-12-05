@@ -27,7 +27,12 @@ Student
 Učitana veština: teach
 </div>
 </div>
-<p>Lesson 0006 – ch. 6, Geo-distribuirana replikacija i InnoDB ClusterSet. Lesson half of .scratch/replikacija/issues/18-chapter-6-geo-clusterset.md. Its “Must contain” list is the scope. No rad.md prose this session. Follow ../TEACHING.md’s reading protocol. Previous record: 0007. ClusterSet numbers: 0002. Re-run examples/01-group-replication/20, 38, 39, 40 live (3306 untouched). At the end: write the lesson, the learning record and the measurements file, add a Progress entry to ticket 18, then commit and push.</p>
+<p>Lesson 0006 – ch. 6, Geo-distribuirana replikacija i InnoDB ClusterSet.<br />
+Lesson half of .scratch/replikacija/issues/18-chapter-6-geo-clusterset.md. Its “Must contain” list is the scope.<br />
+No rad.md prose this session.<br />
+Follow ../TEACHING.md’s reading protocol. Previous record: 0007. ClusterSet numbers: 0002.<br />
+Re-run examples/01-group-replication/20, 38, 39, 40 live (3306 untouched).<br />
+At the end: write the lesson, the learning record and the measurements file, add a Progress entry to ticket 18, then commit and push.</p>
 </div>
 <div class="callout callout-question">
 <div class="callout-title">
@@ -55,8 +60,10 @@ Pitanje — Naglasak
 <div class="callout-title">
 Odgovor
 </div>
-<p><strong>Da li da ovu lekciju preslikavam uživo u Obsidian?</strong> Da, nova datoteka (Recommended)</p>
-<p><strong>Na šta da lekcija stavi najveći naglasak (svih šest stavki iz tiketa 18 ostaju u obimu)?</strong> CAP isplata (Recommended)</p>
+<p><strong>Da li da ovu lekciju preslikavam uživo u Obsidian?</strong><br />
+Da, nova datoteka (Recommended)</p>
+<p><strong>Na šta da lekcija stavi najveći naglasak (svih šest stavki iz tiketa 18 ostaju u obimu)?</strong><br />
+CAP isplata (Recommended)</p>
 </div>
 <div class="callout callout-abstract">
 <div class="callout-title">
@@ -94,7 +101,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 4. Dostupnost je izabrana, a konzistentnost za upis je žrtvovana Correct answer: 3</p>
+<p>Your answer: 4. Dostupnost je izabrana, a konzistentnost za upis je žrtvovana<br />
+Correct answer: 3</p>
 <p>Manjina ne može da dobije mesto u zajedničkom nizu, pa odbija da potvrdi upis, a ne rizikuje razilaženje. Odbiti zahtev znači žrtvovati dostupnost da bi se sačuvala konzistentnost. Tolerancija na particiju nije nešto što se bira: particija se jednostavno dogodi. Latencija je deo PACELC-a i tiče se rada bez particije (grana E), a ovde particija postoji.</p>
 </div>
 <div class="callout callout-abstract">
@@ -119,7 +127,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 1. Kad svaki zahtev dobije odgovor u ograničenom vremenu Correct answer: 3</p>
+<p>Your answer: 1. Kad svaki zahtev dobije odgovor u ograničenom vremenu<br />
+Correct answer: 3</p>
 <p>Gilbert i Lynch: „every request received by a non-failing node in the system must result in a response“. Svaki zahtev, ne samo čitanje, i bilo koji čvor koji radi, ne samo većina. Nema vremenske granice: odgovor mora jednom da stigne, ali definicija ne kaže kada. Zato upis koji visi na 3307 (čvor radi) znači da sistem po CAP-u nije dostupan.</p>
 </div>
 <div class="callout callout-question">
@@ -136,9 +145,10 @@ Kviz
 </div>
 <div class="callout callout-question">
 <div class="callout-title">
-Quiz — I don’t know
+Kviz — ne znam
 </div>
-<p>Your answer: I don’t know Correct answer: 2</p>
+<p>Your answer: I don’t know<br />
+Correct answer: 2</p>
 <p>Većina koja je potvrdila T je većina unutar primarnog klastera (3307+3308), a oba čvora su nestala. Kanal ka 3309 je asinhron, pa OK nije čekao 3309: isti prozor gubitka kao kod asinhrone replikacije iz Poglavlja 3. GTID je ime transakcije i ne može da donese nešto što nijedan živi čvor nema. Prinudni failover upravo ne čeka primarni klaster; zato i postoji.</p>
 </div>
 <div class="callout callout-abstract">
@@ -163,7 +173,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 3. T nema na 3308, iako je klijent za nju dobio OK Correct answer: 3</p>
+<p>Your answer: 3. T nema na 3308, iako je klijent za nju dobio OK<br />
+Correct answer: 3</p>
 <p>Kod asinhrone replikacije izvor potvrđuje klijentu čim sam komituje i nikad ne čeka repliku. Ako padne pre slanja, T postoji samo na disku mrtvog izvora: klijent ima OK, a novi izvor nema T. To je prozor gubitka iz lekcije 0002.</p>
 </div>
 <div class="callout callout-abstract">
@@ -188,7 +199,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 2. Kod switchover-a stari izvor je živ i može da preda sve transakcije Correct answer: 2</p>
+<p>Your answer: 2. Kod switchover-a stari izvor je živ i može da preda sve transakcije<br />
+Correct answer: 2</p>
 <p>Switchover je planirana promena uloga: stari izvor radi, pa se može zaustaviti upis, sačekati da replika primeni sve i tek onda zameniti uloge — ništa se ne gubi. Failover dolazi posle otkaza: stari izvor ne može ništa da preda, pa sve što nije stiglo do replike ostaje van novog izvora. Ko pokreće prelaz (operater ili automatika) nije ono što ih razlikuje.</p>
 </div>
 <div class="callout callout-abstract">
@@ -213,7 +225,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 2. Oba klastera primaju upise i njihovi podaci se razilaze Correct answer: 2</p>
+<p>Your answer: 2. Oba klastera primaju upise i njihovi podaci se razilaze<br />
+Correct answer: 2</p>
 <p>Kvorum važi unutar jedne grupe: Beograd ima većinu svoje grupe, Niš ima većinu svoje. Između klastera nema zajedničkog kvoruma ni zajedničkog niza, pa nijedan mehanizam ne zabranjuje da oba prihvataju upise. Odsečeni Beograd ne zna da je smenjen. Shell to sam kaže pri forcePrimaryCluster: „a split-brain can happen“, i nudi fenceAllTraffic()/fenceWrites() da operater ručno ogradi stari klaster.</p>
 </div>
 <div class="callout callout-abstract">
@@ -238,7 +251,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 2. Komitovanje ne čeka, jer se primena kod ostalih radi asinhrono Correct answer: 4</p>
+<p>Your answer: 2. Komitovanje ne čeka, jer se primena kod ostalih radi asinhrono<br />
+Correct answer: 4</p>
 <p>Komitovanje u grupi traži da većina prihvati mesto transakcije u zajedničkom nizu, i to za svaku transakciju posebno. Sa tri člana većina su dva, pa primarni čeka bar jednog udaljenog člana: bar jedno povratno putovanje između regiona po komitovanju. Primena kod ostalih jeste kasnija (odluka ≠ vidljivost), ali dogovor o redosledu nije. Čitanja na podrazumevanom nivou ništa ne čekaju.</p>
 </div>
 <div class="callout callout-abstract">
@@ -263,7 +277,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 3. Većina članova mora da primi transakciju i njeno mesto u nizu Correct answer: 3</p>
+<p>Your answer: 3. Većina članova mora da primi transakciju i njeno mesto u nizu<br />
+Correct answer: 3</p>
 <p>Komitovanje u grupi = većina je primila transakciju i njeno mesto u zajedničkom nizu (XCom/Paxos), pa svaki član deterministički sertifikuje isti niz. Primena na podatke ostalih je kasnije — to je razlika odluke i vidljivosti iz lekcije 0005. Zato čak i EVENTUAL čeka mrežu: čeka većinu za redosled, ne za primenu.</p>
 </div>
 <div class="callout callout-question">
@@ -282,7 +297,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 4. Dostupnost, da bi se sačuvala konzistentnost Correct answer: 4</p>
+<p>Your answer: 4. Dostupnost, da bi se sačuvala konzistentnost<br />
+Correct answer: 4</p>
 <p>Zahtev ka čvoru koji radi nije dobio odgovor, pa je dostupnost po definiciji narušena. Dobitak je to što se dve strane ne razilaze, a to je konzistentnost.</p>
 </div>
 <div class="callout callout-abstract">
@@ -432,7 +448,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 3. Oko 10 ms Correct answer: 3</p>
+<p>Your answer: 3. Oko 10 ms<br />
+Correct answer: 3</p>
 <p>U jednom smeru 1000 km / 200 km po ms = 5 ms, a povratno putovanje je dvostruko: 10 ms. To je fizička donja granica; ruteri, svičevi i stvarni put kabla je samo povećavaju. 1 ms bi bio rezultat sa brzinom ~2000 km/ms, deset puta brže od svetlosti u staklu.</p>
 </div>
 <div class="callout callout-question">
@@ -553,7 +570,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 2. Oko 90 ms, do najbližeg drugog člana Correct answer: 2</p>
+<p>Your answer: 2. Oko 90 ms, do najbližeg drugog člana<br />
+Correct answer: 2</p>
 <p>Većina od tri su dva, a sam Frankfurt je jedan od njih. Potreban mu je još jedan član, pa čeka onog koji prvi odgovori: Virdžiniju, ~90 ms. Singapur ne mora da odgovori (160 ms bi važilo da se čekaju svi). Poruke idu paralelno, a ne redom (zato nije 250 ms). Ni 0 ms nije tačno: dogovor o redosledu se uvek čeka. Ovih ~90 ms je donja granica za SVAKO komitovanje.</p>
 </div>
 <div class="callout callout-abstract">
@@ -570,7 +588,8 @@ N = group_replication_member_expel_timeout   (podrazumevano 5 s u 8.4)</code></p
 <p>Međuregionalna veza ne mora da padne da bi „ćutala“ desetak sekundi: zagušenje, preusmeravanje rute, kratak prekid kod provajdera. Grupa ne može da razlikuje spor član od mrtvog, pa izbacuje zdrav član. Taj član posle mora ponovo da se priključi i da sustigne propušteno. Ako se to ponavlja, članstvo stalno „treperi“. Možeš da povećaš vremensko ograničenje, ali onda grupa sporije primećuje <strong>pravi</strong> otkaz. To je kompromis, a ne rešenje.</p>
 <p>Zato refman 8.4 u zahtevima za infrastrukturu kaže otvoreno:</p>
 <blockquote>
-<p><em>„MySQL Group Replication is designed to be deployed in a cluster environment where server instances are very close to each other.“</em> <em>„The performance and stability of a group can be impacted by both network latency and network bandwidth.“</em></p>
+<p><em>„MySQL Group Replication is designed to be deployed in a cluster environment where server instances are very close to each other.“</em><br />
+<em>„The performance and stability of a group can be impacted by both network latency and network bandwidth.“</em></p>
 </blockquote>
 <p>Napomena da ne bi tražio izvođenje gde ga nema: <strong>5 s je izbor projektanata</strong>, a ne posledica nečega. Podrazumevana vrednost <code>group_replication_member_expel_timeout</code> se menjala kroz verzije, i to je podesiva odluka.</p>
 <p><strong>Zaključak čvora D1:</strong> grupa se plaća mrežom na svakom komitovanju i pretpostavlja da tišina znači smrt. Oba izbora su dobra unutar jednog data centra, a loša preko regiona. Zato je potrebna druga konstrukcija za veliku razdaljinu, i to je sledeći čvor.</p>
@@ -599,7 +618,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 1. Singapur bude izbačen, iako je ispravan, pa mora ponovo da se priključi Correct answer: 1</p>
+<p>Your answer: 1. Singapur bude izbačen, iako je ispravan, pa mora ponovo da se priključi<br />
+Correct answer: 1</p>
 <p>5 s tišine stvara sumnju, a posle još 5 s (expel timeout) član se izbacuje: ukupno 10 s, manje od 12. Grupa ne razlikuje spor član od mrtvog, pa izbacuje ispravan. Upisi ne blokiraju, jer Frankfurt i Virdžinija i dalje čine većinu. Singapur ne može da primi upis jer je manjina (1 od 3), pa nema split brain-a.</p>
 </div>
 <div class="callout callout-abstract">
@@ -648,7 +668,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 2. Upise prima samo jedan klaster, a svi ostali samo čitaju Correct answer: 2</p>
+<p>Your answer: 2. Upise prima samo jedan klaster, a svi ostali samo čitaju<br />
+Correct answer: 2</p>
 <p>Sukob traži dva upisivača. Ako upise prima samo jedan klaster, na nivou ClusterSet-a postoji jedan upisivač, pa je redosled njegov red zaključavanja i certification unutar njegove grupe, i nema šta da se razilazi. Certification između klastera traži zajednički niz, dakle čekanje preko regiona, a upravo to ne želimo. „Kasniji po satu“ je strategija drugih sistema koja tiho baca upise; MySQL to ne radi. Podela tabela po klasterima je ručno deljenje podataka (sharding), a to je van obima.</p>
 </div>
 <div class="callout callout-abstract">
@@ -702,7 +723,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 1. T može da bude izgubljena, jer OK nije čekao 3309 Correct answer: 1</p>
+<p>Your answer: 1. T može da bude izgubljena, jer OK nije čekao 3309<br />
+Correct answer: 1</p>
 <p>Većina koja je potvrdila T je većina unutar primarnog klastera (3307+3308), a oba čvora su nestala. Kanal ka 3309 je asinhron, pa OK nije čekao 3309: isti prozor gubitka kao kod asinhrone replikacije, samo između klastera. GTID je ime transakcije i ne može da donese nešto što nijedan živi čvor nema. Prinudni failover upravo ne čeka primarni klaster; zato i postoji.</p>
 </div>
 <div class="callout callout-abstract">
@@ -811,7 +833,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 1. Može da ima transakcije koje novi primarni nema, pa sme nazad tek posle provere operatera Correct answer: 1</p>
+<p>Your answer: 1. Može da ima transakcije koje novi primarni nema, pa sme nazad tek posle provere operatera<br />
+Correct answer: 1</p>
 <p>Transakcije koje su komitovane na starom primarnom, a nisu stigle kroz asinhroni kanal (D3), postoje samo na njegovim diskovima. Novi primarni je u međuvremenu nastavio svoju istoriju. Kad bi se stari sam priključio, dve istorije bi se tiho spojile ili sudarile. INVALIDATED je ograda: Shell manual kaže da se stari primarni označava kao invalidated „for safety“, jer konzistentnost podataka nije zagarantovana. Verzija, broj članova i format GTID-a nemaju veze sa ovim (GTID je isti format svuda, samo različiti UUID-ovi).</p>
 </div>
 <div class="callout callout-abstract">
@@ -905,7 +928,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 3. Kad operater pokrene forcePrimaryCluster na Nišu Correct answer: 3</p>
+<p>Your answer: 3. Kad operater pokrene forcePrimaryCluster na Nišu<br />
+Correct answer: 3</p>
 <p>Izbor dostupnosti je jedna komanda operatera: forcePrimaryCluster. Na našoj topologiji 3309 je ostao super_read_only = 1 i UNAVAILABLE sve dok je nismo pokrenuli. Između klastera nema zajedničkog glasanja (zajednički niz postoji samo unutar grupe), a Router samo prati ko je primarni; on ne može da napravi upisivača od klastera koji je samo za čitanje. Zato je konzistentnost ovde bukvalno odluka operatera.</p>
 </div>
 <div class="callout callout-abstract">
@@ -930,7 +954,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 2. Konzistentnost: upis na A visi, jer A i B nisu većina Correct answer: 2</p>
+<p>Your answer: 2. Konzistentnost: upis na A visi, jer A i B nisu većina<br />
+Correct answer: 2</p>
 <p>A i B su 2 od 5, manjina, pa upis ne dobija mesto u zajedničkom nizu i visi. Grupa bira konzistentnost za upise. Uloga primarnog kaže gde se upisi primaju, a ne ko odlučuje (lekcija 0005). To što čitanje na A radi tiče se čitanja, ne upisa: CAP se procenjuje po operaciji. Greška 1180 je poraz u sukobu upisa (certification), a ne gubitak kvoruma; ovde upis ne dobija grešku, nego ne dobija ništa.</p>
 </div>
 <div class="callout callout-abstract">
@@ -950,12 +975,26 @@ Tutor (pi)
 Tutor (pi)
 </div>
 <p>Lekcija 06 je naučena, zapisana, commitovana i pushovana (<code>0a21023</code>). Otvorio sam je u pregledaču.</p>
-<p><strong>Kako je prošlo.</strong> Sva tri mesta gde si pogrešio u proveri znanja ispravljena su tokom lekcije, a na kraju si tačno odgovorio i na ponovljena pitanja: - <strong>CAP se procenjuje po operaciji.</strong> U grupi koja je izgubila većinu upis visi, i to je izbor konzistentnosti, iako čitanje i dalje radi. - <strong>Šta pokriva OK u ClusterSet-u.</strong> Samo većinu primarnog klastera. Transakcije koje su još u asinhronom kanalu mogu da se izgube. Na ovo si u proveri znanja odgovorio „ne znam“. - <strong>Grupa preko regiona.</strong> Svako komitovanje čeka bar jedno povratno putovanje do udaljenog člana. Primena kod ostalih je asinhrona, ali dogovor o redosledu nije.</p>
-<p><strong>Uživo na našoj topologiji (3306 nisam dirao):</strong> - Switchover je trajao 539 ms, a povratak 444 ms, bez gubitka podataka. - Prinudni failover je trajao 21 617 ms. Pre komande, 3309 se nije sam unapredio i odbijao je upis. Posle nje, stari klaster je ostao <code>INVALIDATED</code>. - Popravka je uspela, ali je 3308 posle skripte 40 morao ručno da se vrati u grupu (<code>rejoinInstance</code>). To skripta ne radi sama, pa sam to zapisao. - Na kraju je topologija vraćena u asinhrono stanje.</p>
+<p><strong>Kako je prošlo.</strong> Sva tri mesta gde si pogrešio u proveri znanja ispravljena su tokom lekcije, a na kraju si tačno odgovorio i na ponovljena pitanja:<br />
+- <strong>CAP se procenjuje po operaciji.</strong> U grupi koja je izgubila većinu upis visi, i to je izbor konzistentnosti, iako čitanje i dalje radi.<br />
+- <strong>Šta pokriva OK u ClusterSet-u.</strong> Samo većinu primarnog klastera. Transakcije koje su još u asinhronom kanalu mogu da se izgube. Na ovo si u proveri znanja odgovorio „ne znam“.<br />
+- <strong>Grupa preko regiona.</strong> Svako komitovanje čeka bar jedno povratno putovanje do udaljenog člana. Primena kod ostalih je asinhrona, ali dogovor o redosledu nije.</p>
+<p><strong>Uživo na našoj topologiji (3306 nisam dirao):</strong><br />
+- Switchover je trajao 539 ms, a povratak 444 ms, bez gubitka podataka.<br />
+- Prinudni failover je trajao 21 617 ms. Pre komande, 3309 se nije sam unapredio i odbijao je upis. Posle nje, stari klaster je ostao <code>INVALIDATED</code>.<br />
+- Popravka je uspela, ali je 3308 posle skripte 40 morao ručno da se vrati u grupu (<code>rejoinInstance</code>). To skripta ne radi sama, pa sam to zapisao.<br />
+- Na kraju je topologija vraćena u asinhrono stanje.</p>
 <p><strong>Šta treba proveriti pre pisanja poglavlja:</strong> adrese Shell dokumentacije sa oznakom <code>8.4</code> trenutno prikazuju sadržaj verzije 26.7. Tačne reči citata treba ponovo proveriti pre nego što uđu u <code>rad.md</code>.</p>
 <p><strong>Novo pravilo za predavanje</strong> (upisano u <code>TEACHING.md</code>): objašnjenje, pa ti napišeš „next“, pa tek onda kviz. Uzrok nestajanja teksta iz Obsidian-a nisam našao u <code>md-log.ts</code>. Dugačka objašnjenja poslata u istom potezu kao kviz nisu se upisivala, a kratka jesu. Ako hoćeš da se to popravi u samom proširenju, to je poseban zadatak.</p>
 <p><strong>Sledeće:</strong> pisanje Poglavlja 6 u zasebnoj sesiji, oko 3 strane. Na početku idu tri pitanja za ponavljanje iz zapisa 0008.</p>
-<p><strong>Napravljeno ili izmenjeno u ovoj sesiji:</strong> - <code>lessons/0006-geo-clusterset.html</code> (lekcija, pet figura iz <code>viz/viz-l06-*.png</code>, kviz od 8 pitanja) - <code>reference/clusterset.html</code> (nova referentna kartica) - <code>learning-records/0008-geo-clusterset.md</code> i red u <code>learning-records/README.md</code> - <code>.scratch/replikacija/measurements/0008-geo-clusterset.md</code> i <code>raw/0008-*.txt</code> - <code>examples/01-group-replication/43-clusterset-status.js</code> (nova skripta) - novi termini u <code>GLOSSARY.md</code> (§1b⁗’’’) - unos „Progress“ u tiketu 18</p>
+<p><strong>Napravljeno ili izmenjeno u ovoj sesiji:</strong><br />
+- <code>lessons/0006-geo-clusterset.html</code> (lekcija, pet figura iz <code>viz/viz-l06-*.png</code>, kviz od 8 pitanja)<br />
+- <code>reference/clusterset.html</code> (nova referentna kartica)<br />
+- <code>learning-records/0008-geo-clusterset.md</code> i red u <code>learning-records/README.md</code><br />
+- <code>.scratch/replikacija/measurements/0008-geo-clusterset.md</code> i <code>raw/0008-*.txt</code><br />
+- <code>examples/01-group-replication/43-clusterset-status.js</code> (nova skripta)<br />
+- novi termini u <code>GLOSSARY.md</code> (§1b⁗’’’)<br />
+- unos „Progress“ u tiketu 18</p>
 </div>
 
 </div>

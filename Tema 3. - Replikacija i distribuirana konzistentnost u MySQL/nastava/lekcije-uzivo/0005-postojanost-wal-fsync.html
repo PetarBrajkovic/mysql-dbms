@@ -27,9 +27,14 @@ Student
 Učitana veština: teach
 </div>
 </div>
-<p>Poglavlje 3, lekcija B — Postojanost: WAL, fsync, dvofazna potvrda redo log ↔︎ binarni log i matrica sync_binlog × innodb_flush_log_at_trx_commit (ticket 15, druga polovina lekcije).</p>
-<p>Lekcija A je održana (learning-records/0004-binlog-gtid-async.md) — pročitaj taj zapis prvi, u njemu je i odakle B kreće: WAL i fsync ne poznajem, kreni od nule (RAM naspram diska, write naspram fsync), pa redo log, pa zašto dva loga traže dvofaznu potvrdu, pa matrica, uz tabelu latencija iz zapisa 0001.</p>
-<p>Na početku ponovi najklimavija mesta iz lekcije A: K3 (replika ne čita tuđe datoteke, nego razgovara sa živim procesom) i prozor u kome asinhrona replikacija gubi potvrđenu transakciju.</p>
+<p>Poglavlje 3, lekcija B — Postojanost: WAL, fsync, dvofazna potvrda redo log ↔︎ binarni log<br />
+i matrica sync_binlog × innodb_flush_log_at_trx_commit (ticket 15, druga polovina lekcije).</p>
+<p>Lekcija A je održana (learning-records/0004-binlog-gtid-async.md) — pročitaj taj zapis prvi,<br />
+u njemu je i odakle B kreće: WAL i fsync ne poznajem, kreni od nule (RAM naspram diska,<br />
+write naspram fsync), pa redo log, pa zašto dva loga traže dvofaznu potvrdu, pa matrica,<br />
+uz tabelu latencija iz zapisa 0001.</p>
+<p>Na početku ponovi najklimavija mesta iz lekcije A: K3 (replika ne čita tuđe datoteke, nego<br />
+razgovara sa živim procesom) i prozor u kome asinhrona replikacija gubi potvrđenu transakciju.</p>
 <p>Ritam kao u Temi 2: objašnjenje u poruci, pa kviz na kraju. Bez prevedenih metafora.</p>
 </div>
 <div class="callout callout-question">
@@ -108,7 +113,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 1. T ne stiže na 3308, jer nit prijema nema živ proces od koga bi ga primila Correct answer: 1</p>
+<p>Your answer: 1. T ne stiže na 3308, jer nit prijema nema živ proces od koga bi ga primila<br />
+Correct answer: 1</p>
 <p>K3: replika zna samo ono što joj stigne kao poruka. Nit prijema ne otvara datoteke izvora, nego razgovara sa nit koja šalje log (binlog dump thread) u živom procesu 3307. Kad tog procesa nema, nema ni sagovornika, i nije važno to što je datoteka fizički na istom disku. Relay log replike puni isključivo njena nit prijema, i to iz te konekcije. Izvor nikada ne piše u njega. Replike međusobno ne razmenjuju log, osim ako jedna nije izričito podešena kao izvor drugoj.</p>
 </div>
 <div class="callout callout-abstract">
@@ -133,7 +139,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 3. 3307 trajno nestane pre nego što je ijedna replika primila T, a 3308 postane novi izvor Correct answer: 3</p>
+<p>Your answer: 3. 3307 trajno nestane pre nego što je ijedna replika primila T, a 3308 postane novi izvor<br />
+Correct answer: 3</p>
 <p>Prozor gubitka je period između izvorovog „OK“ i trenutka kada T stigne u relay log neke replike. Ako izvor trajno nestane u tom prozoru, T nije nigde osim na mrtvom disku, a novi izvor nikada nije video T. Za (b) je dovoljno da je T stigao u relay log: nit primene će ga primeniti i nakon pada izvora, jer je poruka već primljena. (c) je ponovno pokretanje, a ne trajni gubitak, pa T i dalje postoji u binarnom logu 3307. Da li je to garantovano posle pada, upravo je tema današnje lekcije. (d) je kašnjenje replikacije, a ne gubitak: T stiže kasnije.</p>
 </div>
 <div class="callout callout-abstract">
@@ -158,7 +165,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 2. Podaci koji su bili na disku; sve što je bilo samo u RAM-u je izgubljeno Correct answer: 2</p>
+<p>Your answer: 2. Podaci koji su bili na disku; sve što je bilo samo u RAM-u je izgubljeno<br />
+Correct answer: 2</p>
 <p>RAM je nepostojana (volatile) memorija: sadržaj mu se drži samo dok ima struje. Disk (SSD ili HDD) je postojana memorija i čuva sadržaj bez napajanja. Kod naglog nestanka struje nema „gašenja“ u kome bi se išta prepisalo, pa (c) opisuje uredno gašenje ili hibernaciju, a ne pad. Rečnik predmeta za ono što preživljava pad koristi izraz „stabilna memorija“.</p>
 </div>
 <div class="callout callout-abstract">
@@ -181,9 +189,10 @@ Kviz
 </div>
 <div class="callout callout-question">
 <div class="callout-title">
-Quiz — I don’t know
+Kviz — ne znam
 </div>
-<p>Your answer: I don’t know Correct answer: 4</p>
+<p>Your answer: I don’t know<br />
+Correct answer: 4</p>
 <p>write() samo predaje podatke operativnom sistemu, koji ih stavi u svoj keš u RAM-u (page cache) i odmah vrati uspeh. Na disk ih prepisuje kasnije, kad sam odluči. Ako struja nestane pre toga, tih 100 bajtova nema, iako je program dobio „uspelo“. Odgovor (c) opisuje baferisanje u biblioteci (npr. fwrite u C-u), što je nivo iznad write(). (d) je deo istine na nekim diskovima, ali obični keš kontrolera je takođe nepostojan.</p>
 </div>
 <div class="callout callout-abstract">
@@ -208,7 +217,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 2. Y je znatno brža, jer disk piše u blokovima i rasporedi zapise po slobodnim blokovima Correct answer: 4</p>
+<p>Your answer: 2. Y je znatno brža, jer disk piše u blokovima i rasporedi zapise po slobodnim blokovima<br />
+Correct answer: 4</p>
 <p>Disk ne piše bajt po bajt nego u blokovima, odnosno stranicama: na SSD-u su to tipično 4 KB, a InnoDB stranica ima 16 KB. Kod X, četrdesetak susednih zapisa od 100 B staje u isti blok, pa 1000 zapisa znači dvadesetak upisa blokova. Kod Y, svaki zapis „prlja“ drugi blok, pa se upisuje 1000 celih blokova da bi se promenilo 100 KB. SSD zaista nema glavu, pa je razlika manja nego kod HDD-a, ali ostaje, jer je jedinica upisa i dalje blok.</p>
 </div>
 <div class="callout callout-abstract">
@@ -233,7 +243,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 1. U stranici P, na mestu gde je red već bio Correct answer: 1</p>
+<p>Your answer: 1. U stranici P, na mestu gde je red već bio<br />
+Correct answer: 1</p>
 <p>U InnoDB-u red ima svoje mesto: tabela je B+ stablo po primarnom ključu, a red sa id = 500 živi u listu stabla, tj. u stranici P. Izmena prepisuje tu stranicu na njenom mestu. Ni disk ni operativni sistem ne biraju lokaciju, jer oni ne znaju šta je red ni ključ. Upravo zato su izmene raštrkane: 1000 UPDATE-ova po različitim ključevima pogađa do 1000 različitih stranica, koje su razbacane po datoteci.</p>
 </div>
 <div class="callout callout-abstract">
@@ -304,7 +315,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 3. Možda je izgubljen, jer je posle write() bio samo u kešu OS-a u RAM-u Correct answer: 3</p>
+<p>Your answer: 3. Možda je izgubljen, jer je posle write() bio samo u kešu OS-a u RAM-u<br />
+Correct answer: 3</p>
 <p>Posle write() zapis je u kešu operativnog sistema, u RAM-u. OS ga prepisuje na disk kad sam odluči, pa je možda već stigao, a možda nije. Otud „možda“. Restart OS-a briše RAM, pa i taj keš. (c) bi važilo za pad samo procesa mysqld, jer tada OS i njegov keš žive dalje. (d) brka write() sa baferom u samom programu: posle write() podaci su već predati OS-u.</p>
 </div>
 <div class="callout callout-abstract">
@@ -379,7 +391,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 1. Tri cele stranice na tri različita mesta, sinhrono, dok klijent čeka Correct answer: 1</p>
+<p>Your answer: 1. Tri cele stranice na tri različita mesta, sinhrono, dok klijent čeka<br />
+Correct answer: 1</p>
 <p>Jedinica upisa je blok, odnosno stranica, pa 300 promenjenih bajtova u tri stranice znači tri cela upisa od 16 KB (zato je (b) pogrešno). Stranice imaju svoja mesta u B+ stablima, pa su upisi raštrkani, a ne na kraju datoteke kao u (d). A pošto je obećanje „OK“ vezano za fsync, sve to mora da se završi pre odgovora klijentu. Varijanta (c) bi bila brza, ali tada „OK“ ništa ne garantuje.</p>
 </div>
 <div class="callout callout-abstract">
@@ -426,7 +439,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 4. Pre „OK“: opis izmena dopiši u log i fsync log; stranice upiši kasnije, a posle pada ponovi opise iz loga Correct answer: 4</p>
+<p>Your answer: 4. Pre „OK“: opis izmena dopiši u log i fsync log; stranice upiši kasnije, a posle pada ponovi opise iz loga<br />
+Correct answer: 4</p>
 <p>To je write-ahead logging (WAL): opis izmene se upisuje u log i sa fsync-om se potvrđuje na disku pre nego što se ijedna stranica zameni i pre „OK“. Dopisivanje kratkih opisa na kraj je jeftino (varijanta X), stranice se pišu kasnije i grupno, a posle pada se opisi iz loga ponove nad stranicama. (b) ne vodi računa da je u logu red bez svog mesta u B+ stablu, pa bi svako čitanje pretraživalo log. (c) gubi zbog R2: bez fsync-a log je u kešu OS-a i pad OS-a ga briše. (d) se oslanja na keš OS-a, koji pad OS-a ne preživljava.</p>
 </div>
 <div class="callout callout-abstract">
@@ -474,7 +488,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 4. Oporavak čita redo log; replikama se šalje binarni log Correct answer: 4</p>
+<p>Your answer: 4. Oporavak čita redo log; replikama se šalje binarni log<br />
+Correct answer: 4</p>
 <p>Redo log je InnoDB-ov WAL: opisuje izmene bajtova u stranicama i služi da se posle pada ponove izmene koje nisu stigle u stranice. Binarni log je log servera, sa iskazima ili redovima, i njega nit koja šalje log (binlog dump thread) šalje replikama. (c) ne može da radi zato što se stari deo redo loga briše, a opisuje stranice jednog servera. (d) je blizu nečega što će se uskoro pokazati: binarni log učestvuje u oporavku, ali samo kao arbitar koji odlučuje o nedovršenim transakcijama. Stranice se ne obnavljaju iz njega.</p>
 </div>
 <div class="callout callout-abstract">
@@ -489,7 +504,10 @@ Tutor (pi)
         ⚡ pad 3307 ovde
 2. binarni log ← T, fsync
 3. &quot;OK&quot; klijentu</code></pre>
-<p>Pratimo šta se dešava posle ponovnog pokretanja 3307: - <strong>Oporavak</strong> čita redo log, tamo zatekne T i obnovi ga. Tabele na 3307 <strong>sadrže</strong> T. - <strong>Binarni log</strong> na 3307 nema T, jer korak 2 nije stigao da se izvrši. - Šta onda dobijaju 3308 i 3309, kad se seti K3: replika zna samo ono što joj stigne kao poruka, a šalje joj se binarni log?</p>
+<p>Pratimo šta se dešava posle ponovnog pokretanja 3307:<br />
+- <strong>Oporavak</strong> čita redo log, tamo zatekne T i obnovi ga. Tabele na 3307 <strong>sadrže</strong> T.<br />
+- <strong>Binarni log</strong> na 3307 nema T, jer korak 2 nije stigao da se izvrši.<br />
+- Šta onda dobijaju 3308 i 3309, kad se seti K3: replika zna samo ono što joj stigne kao poruka, a šalje joj se binarni log?</p>
 <p>Sada iskoristi K2 iz lekcije A: isti početak + iste determinističke promene + isti redosled = isto stanje. Zapitaj se koji je od ta tri uslova ovde prekršen i šta to znači za podatke na 3307 u odnosu na 3308.</p>
 <p>Za vežbu razmisli i o obrnutom naivnom redosledu: prvo binarni log, pa pad, pa redo log nikad nije upisan. Šta tada imaju tabele 3307, a šta replike?</p>
 <p>Napiši <strong>„dalje“</strong>, pa ti šaljem pitanje.</p>
@@ -522,7 +540,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 4. 3307 ima T u tabelama, a 3308 i 3309 ga nikad ne dobiju; izvor i replike se trajno razlikuju Correct answer: 4</p>
+<p>Your answer: 4. 3307 ima T u tabelama, a 3308 i 3309 ga nikad ne dobiju; izvor i replike se trajno razlikuju<br />
+Correct answer: 4</p>
 <p>Oporavak obnavlja T iz redo loga, pa ga tabele na 3307 imaju. Replike dobijaju samo binarni log (K3), a T u njemu ne postoji, pa ga nikad ne dobiju. K2 je prekršen u uslovu „iste promene“: izvor je primenio jednu promenu više nego replike, i od tog trenutka se njihova stanja razlikuju zauvek. Niko ne dobija grešku, jer ništa ne poredi ta dva stanja. (b) je obrnuti redosled: T je u binarnom logu, ali ne i u redo logu. Tada replike imaju T, a izvor nema, što je isto razilaženje u drugom smeru. (d) bi bilo bezopasno, i upravo to stanje će dvofazna potvrda omogućiti.</p>
 </div>
 <div class="callout callout-abstract">
@@ -569,7 +588,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 2. Ako je T u redo logu kao pripremljen, uvek ga poništi Correct answer: 1</p>
+<p>Your answer: 2. Ako je T u redo logu kao pripremljen, uvek ga poništi<br />
+Correct answer: 1</p>
 <p>Binarni log je tačka odluke zato što je on ono što replike dobijaju (K3). Ako je T u njemu, replike će ga dobiti, pa ga i izvor mora komitovati. Ako nije, replike ga nikad neće dobiti, pa ga izvor mora poništiti, i klijent u tom slučaju nikad nije ni dobio „OK“. Tako se izvor uvek slaže sa svojim binarnim logom, a time i sa replikama. Priručnik za 8.4 kaže isto: server pri oporavku pročita xid vrednosti iz binarnog loga i „tells InnoDB to complete any prepared transactions that were successfully written to the binary log“. Ostale pripremljene transakcije se poništavaju. (c) i (d) ignorišu tačku odluke, pa vraćaju upravo dva naivna razilaženja.</p>
 </div>
 <div class="callout callout-abstract">
@@ -584,7 +604,9 @@ Tutor (pi)
 3. redo  ← T KOMITOVAN
 4. &quot;OK&quot;</code></pre>
 <p>Pri padu B, redo log i dalje kaže samo „pripremljen“, jer korak 3 nije stigao da se izvrši. Ali binarni log <strong>već ima T</strong>. Kad se 3307 ponovo pokrene, nit koja šalje log čita taj binarni log i šalje T replikama, a one ga primene (K3).</p>
-<p>Pogledaj šta tada radi pravilo „uvek poništi“: - <strong>pad A:</strong> poništi T, a replike ga nemaju. U redu je. - <strong>pad B:</strong> poništi T na izvoru, a replike ga imaju. To je <strong>razilaženje</strong>: isto ono iz čvora 5, samo u obrnutom smeru.</p>
+<p>Pogledaj šta tada radi pravilo „uvek poništi“:<br />
+- <strong>pad A:</strong> poništi T, a replike ga nemaju. U redu je.<br />
+- <strong>pad B:</strong> poništi T na izvoru, a replike ga imaju. To je <strong>razilaženje</strong>: isto ono iz čvora 5, samo u obrnutom smeru.</p>
 <p>Iz samog redo loga oporavak ne može da razlikuje pad A od pada B. Jedino mesto gde se ta razlika vidi je binarni log. Zato pravilo mora da ga pita: <strong>T je u binarnom logu → komituj, T nije u binarnom logu → poništi</strong>. Binarni log je tačka odluke zato što je on jedino što replike ikada vide. Izvor zato mora da se povinuje svom binarnom logu, a ne obrnuto.</p>
 <p>Ovo je unutrašnja dvofazna potvrda (internal XA) između InnoDB-a i binarnog loga. Prva faza je priprema (prepare) u redo logu, druga je odluka u binarnom logu. Priručnik za 8.4 kaže da server pri oporavku pročita xid vrednosti iz binarnog loga i „tells InnoDB to complete any prepared transactions that were successfully written to the binary log“ (<a href="https://dev.mysql.com/doc/refman/8.4/en/binary-log.html">refman, Binary Log</a>).</p>
 <p>Napiši <strong>„dalje“</strong>, pa ti šaljem jedno pitanje da proverim da li je ovo sad leglo.</p>
@@ -617,7 +639,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 4. Komituje T, jer je T u binarnom logu i replike će ga dobiti Correct answer: 4</p>
+<p>Your answer: 4. Komituje T, jer je T u binarnom logu i replike će ga dobiti<br />
+Correct answer: 4</p>
 <p>Tačka odluke je upis u binarni log, a taj upis je stigao na disk. T je time komitovan, bez obzira na to što redo log još kaže „pripremljen“ i što klijent još nije dobio „OK“. Odgovor (b) je zanimljiv: klijent koji nije dobio „OK“ ne sme da pretpostavi ni da T jeste ni da nije komitovan, jer obe ishode može da dobije posle pada. (c) je pravilo „uvek poništi“, koje bi ovde razišlo izvor i replike. (d) daje tačan ishod iz pogrešnog razloga: da je pad došao pre upisa u binarni log, izmene bi takođe bile sačuvane, a T bi ipak bio poništen.</p>
 </div>
 <div class="callout callout-abstract">
@@ -682,7 +705,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 3. T je u binarnom logu, a InnoDB je izgubio pripremu, pa replike dobiju T, a izvor ga nema Correct answer: 3</p>
+<p>Your answer: 3. T je u binarnom logu, a InnoDB je izgubio pripremu, pa replike dobiju T, a izvor ga nema<br />
+Correct answer: 3</p>
 <p>sync_binlog = 1 znači da je binarni log dobio fsync pre „OK“, pa je T na disku u njemu i replike će ga dobiti. innodb_flush_log_at_trx_commit = 2 znači da je priprema u redo logu samo prošla kroz write, dakle bila je u kešu OS-a, a nestanak struje briše taj keš (R2). Pri oporavku InnoDB nema pripremljen T, a binarni log ne može da obnovi stranice, pa tabele izvora T nemaju. (b) je red 1/0 iz matrice, odnosno obrnuta postavka. (c) brka pad mysqld sa padom OS-a: vrednost 2 štiti samo od pada procesa. (d) bi bio bezopasan ishod, ali T sa binlogom koji je dobio fsync ne može da nestane iz binarnog loga. Ovaj red matrice nisam našao doslovno u priručniku, nego je izveden iz mehanizma.</p>
 </div>
 <div class="callout callout-abstract">
@@ -719,7 +743,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 3. T je sačuvan u oba loga, jer su oba upisa bila u kešu OS-a, koji je preživeo Correct answer: 3</p>
+<p>Your answer: 3. T je sačuvan u oba loga, jer su oba upisa bila u kešu OS-a, koji je preživeo<br />
+Correct answer: 3</p>
 <p>Pri vrednosti 2 i pri sync_binlog = 0, oba loga su pri komitovanju predata OS-u kroz write. Keš OS-a pripada OS-u, a ne procesu mysqld, pa preživljava pad procesa (R2) i OS ga kasnije upiše na disk. (b) i (d) primenjuju pravilo za pad OS-a na pad procesa. Nedostatak fsync-a je opasan samo kad i keš OS-a nestane. (d) bi bilo tačno za innodb_flush_log_at_trx_commit = 0, gde ni write ne ide pri komitovanju, pa izmene ostaju u memoriji samog mysqld. Zato ova ćelija nije „nesigurna“ uopšteno: ona je sigurna od pada procesa, a nesigurna od pada OS-a i nestanka struje.</p>
 </div>
 <div class="callout callout-abstract">
@@ -804,10 +829,25 @@ Tutor (pi)
 Tutor (pi)
 </div>
 <p>Lekcija B je završena i otvorio sam je u pregledaču.</p>
-<p><strong>Kako je prošlo:</strong> - <strong>Ponavljanje iz lekcije A, 2/2 bez podsećanja.</strong> K3 se smatra naučenim: replika ne čita datoteku mrtvog izvora, nego razgovara sa živim procesom. Isto važi za prozor gubitka kod asinhrone replikacije. - <strong>WAL si izveo sam, na prvi pokušaj.</strong> - <strong>Jedna zabluda je ispravljena:</strong> „pripremljena transakcija se uvek poništava“. Na jednom serveru to radi, ali sa replikama ne. Pad A (pre upisa u binarni log) i pad B (posle njega) ostavljaju isti redo log, a razlikuje ih samo binarni log. Pitanje za pad B posle toga si rešio tačno. - <strong>Oba pitanja o matrici tačno:</strong> ćelija 2/1 pri nestanku struje i ćelija 0/2 kad padne samo <code>mysqld</code>.</p>
-<p><strong>Merenje na topologiji pre pisanja lekcije:</strong> - Kad binarni log učestvuje, redo log dobije oko <strong>2 <code>fsync</code>-a po komitovanju</strong>. Bez njega oko 1. - Vreme po komitovanju je oko 930 µs sa binarnim logom, a oko 360 µs bez njega. - Merenje se slaže sa slikom dvofaznog komitovanja, ali tačan raspored <code>fsync</code>-ova nijedan izvor nije potvrdio. Zato u radu ide kao merenje, ne kao opis mehanizma.</p>
-<p><strong>Napravljeno:</strong> - <code>lessons/0003-postojanost-wal-dvofazno-komitovanje.html</code>: lekcija sa primerom koji se pokreće i kvizom od 8 pitanja. - <code>reference/postojanost-matrica.html</code>: referentni list sa matricom. - <code>examples/02-binlog-async/04-postojanost.sql</code>: skripta je proverena na topologiji, sama čisti probnu bazu i vraća promenljive na 1/1. - <code>learning-records/0005-durability-wal-2pc.md</code> i indeks zapisa. Merenja i doslovni citati su u <code>.scratch/.../measurements/0005-…</code>. - <code>GLOSSARY.md</code> §1b‴: zaključano je <strong>„dvofazno komitovanje“</strong>. U četu sam do odluke govorio „dvofazna potvrda“, a u lekciji i zapisima je ispravljeno. - <code>../TEACHING.md</code>: novi način rada (objašnjenje kao posebna poruka, pa „dalje“, pa pitanje), jer je sistem za proveru i dalje gutao objašnjenja.</p>
-<p><strong>Dve stvari koje rad mora da označi:</strong> - Red 2/1 u matrici i kolona „pad samo <code>mysqld</code>“ su <strong>izvedeni iz mehanizma</strong>, ne citirani iz priručnika. - Za tvrdnju da su dva loga istorijska odluka treba naći citat pre nego što uđe u poglavlje 3.</p>
+<p><strong>Kako je prošlo:</strong><br />
+- <strong>Ponavljanje iz lekcije A, 2/2 bez podsećanja.</strong> K3 se smatra naučenim: replika ne čita datoteku mrtvog izvora, nego razgovara sa živim procesom. Isto važi za prozor gubitka kod asinhrone replikacije.<br />
+- <strong>WAL si izveo sam, na prvi pokušaj.</strong><br />
+- <strong>Jedna zabluda je ispravljena:</strong> „pripremljena transakcija se uvek poništava“. Na jednom serveru to radi, ali sa replikama ne. Pad A (pre upisa u binarni log) i pad B (posle njega) ostavljaju isti redo log, a razlikuje ih samo binarni log. Pitanje za pad B posle toga si rešio tačno.<br />
+- <strong>Oba pitanja o matrici tačno:</strong> ćelija 2/1 pri nestanku struje i ćelija 0/2 kad padne samo <code>mysqld</code>.</p>
+<p><strong>Merenje na topologiji pre pisanja lekcije:</strong><br />
+- Kad binarni log učestvuje, redo log dobije oko <strong>2 <code>fsync</code>-a po komitovanju</strong>. Bez njega oko 1.<br />
+- Vreme po komitovanju je oko 930 µs sa binarnim logom, a oko 360 µs bez njega.<br />
+- Merenje se slaže sa slikom dvofaznog komitovanja, ali tačan raspored <code>fsync</code>-ova nijedan izvor nije potvrdio. Zato u radu ide kao merenje, ne kao opis mehanizma.</p>
+<p><strong>Napravljeno:</strong><br />
+- <code>lessons/0003-postojanost-wal-dvofazno-komitovanje.html</code>: lekcija sa primerom koji se pokreće i kvizom od 8 pitanja.<br />
+- <code>reference/postojanost-matrica.html</code>: referentni list sa matricom.<br />
+- <code>examples/02-binlog-async/04-postojanost.sql</code>: skripta je proverena na topologiji, sama čisti probnu bazu i vraća promenljive na 1/1.<br />
+- <code>learning-records/0005-durability-wal-2pc.md</code> i indeks zapisa. Merenja i doslovni citati su u <code>.scratch/.../measurements/0005-…</code>.<br />
+- <code>GLOSSARY.md</code> §1b‴: zaključano je <strong>„dvofazno komitovanje“</strong>. U četu sam do odluke govorio „dvofazna potvrda“, a u lekciji i zapisima je ispravljeno.<br />
+- <code>../TEACHING.md</code>: novi način rada (objašnjenje kao posebna poruka, pa „dalje“, pa pitanje), jer je sistem za proveru i dalje gutao objašnjenja.</p>
+<p><strong>Dve stvari koje rad mora da označi:</strong><br />
+- Red 2/1 u matrici i kolona „pad samo <code>mysqld</code>“ su <strong>izvedeni iz mehanizma</strong>, ne citirani iz priručnika.<br />
+- Za tvrdnju da su dva loga istorijska odluka treba naći citat pre nego što uđe u poglavlje 3.</p>
 <p>Topologija (3307/3308/3309) je i dalje pokrenuta. Sledeći korak je pisanje poglavlja 3, u novoj sesiji, jer su sada obe lekcije gotove.</p>
 </div>
 <div class="callout callout-quote">
@@ -839,9 +879,20 @@ Tutor (pi)
 Tutor (pi)
 </div>
 <p>Lekcija 03 sada ima šest detaljnih slika, a pravilo je upisano u <code>teach</code> skill, pa važi za svaku sledeću lekciju. Svaku sliku sam pregledao pre ugradnje. Tri su imale greške (preklopljeni tekst i jedna boja koja je značila suprotno), pa sam ih ponovo napravio. Lekcija je otvorena u pregledaču.</p>
-<p><strong>U skillu</strong> (<code>~/.pi/agent/skills/teach/SKILL.md</code>, novi odeljak §Figures): - <strong>Obavezne slike:</strong> svaki deo lekcije koji ima oblik dobija svoju sliku. To su slojevi, vremenska linija, poređenje „pre/posle“, mehanizam, matrica ili izmereni rezultat. Tipično ih je 3–6 po lekciji. - <strong>Šta znači „detaljno“:</strong> sve je obeleženo, strelice kažu šta teče, mesto pada je ucrtano, a na kraju svake putanje piše ishod. Boje znače isto u celoj lekciji (crveno = izgubljeno, zeleno = preživi). - <strong>Merenja postaju grafikoni:</strong> brojevi se prepisuju tačno iz zapisa o merenju i uz svaki stoji podešavanje pod kojim je izmeren. - <strong>Izrada:</strong> slike se prave preko <code>svg-maker</code>/<code>mermaid-maker</code>, paralelno. Svaka ide u <code>&lt;figure&gt;</code>, sa <code>alt</code> tekstom u punim rečenicama i potpisom koji kaže zaključak i izvor podataka. - <strong>Uslov za završetak:</strong> svaki takav deo ima sliku, i ja sam pogledao svaku renderovanu sliku pre nego što lekciju proglasim gotovom.</p>
+<p><strong>U skillu</strong> (<code>~/.pi/agent/skills/teach/SKILL.md</code>, novi odeljak §Figures):<br />
+- <strong>Obavezne slike:</strong> svaki deo lekcije koji ima oblik dobija svoju sliku. To su slojevi, vremenska linija, poređenje „pre/posle“, mehanizam, matrica ili izmereni rezultat. Tipično ih je 3–6 po lekciji.<br />
+- <strong>Šta znači „detaljno“:</strong> sve je obeleženo, strelice kažu šta teče, mesto pada je ucrtano, a na kraju svake putanje piše ishod. Boje znače isto u celoj lekciji (crveno = izgubljeno, zeleno = preživi).<br />
+- <strong>Merenja postaju grafikoni:</strong> brojevi se prepisuju tačno iz zapisa o merenju i uz svaki stoji podešavanje pod kojim je izmeren.<br />
+- <strong>Izrada:</strong> slike se prave preko <code>svg-maker</code>/<code>mermaid-maker</code>, paralelno. Svaka ide u <code>&lt;figure&gt;</code>, sa <code>alt</code> tekstom u punim rečenicama i potpisom koji kaže zaključak i izvor podataka.<br />
+- <strong>Uslov za završetak:</strong> svaki takav deo ima sliku, i ja sam pogledao svaku renderovanu sliku pre nego što lekciju proglasim gotovom.</p>
 <p><strong>U kursu</strong> (<code>../TEACHING.md</code>): dodao sam uputstvo na skill. Ono kaže i da slike lekcija idu u <code>viz/</code>, a <code>figures/</code> ostaje samo za slike u <code>rad.md</code>.</p>
-<p><strong>Slike u lekciji 03:</strong> 1. <code>write</code> / <code>fsync</code> i šta briše koji pad 2. blokovi: dopisivanje na kraj naspram raštrkanog pisanja 3. WAL: komitovanje i oporavak posle pada 4. dvofazno komitovanje: padovi A i B i pravilo oporavka 5. matrica kao grafikon latencija, obojen po riziku 6. današnje merenje: <code>fsync</code>-ovi redo loga i vreme po komitovanju</p>
+<p><strong>Slike u lekciji 03:</strong><br />
+1. <code>write</code> / <code>fsync</code> i šta briše koji pad<br />
+2. blokovi: dopisivanje na kraj naspram raštrkanog pisanja<br />
+3. WAL: komitovanje i oporavak posle pada<br />
+4. dvofazno komitovanje: padovi A i B i pravilo oporavka<br />
+5. matrica kao grafikon latencija, obojen po riziku<br />
+6. današnje merenje: <code>fsync</code>-ovi redo loga i vreme po komitovanju</p>
 </div>
 <div class="callout callout-quote">
 <div class="callout-title">

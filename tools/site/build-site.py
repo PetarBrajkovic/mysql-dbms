@@ -181,7 +181,7 @@ def build_live(topic, items):
     for i, (name, title) in enumerate(items):
         md = folder / (name[:-5] + ".md")
         frag = subprocess.run(
-            ["pandoc", str(md), "-f", "markdown-tex_math_dollars-yaml_metadata_block-blank_before_blockquote",
+            ["pandoc", str(md), "-f", "markdown-tex_math_dollars-yaml_metadata_block-blank_before_blockquote+hard_line_breaks",
              "-t", "html5", "--lua-filter", str(LUA), "--wrap=none"],
             check=True, capture_output=True, text=True, encoding="utf-8").stdout
         body = (f"{NAV_START}{nav_html(topic, 'lekcije-uzivo', items, i)}{NAV_END}\n"

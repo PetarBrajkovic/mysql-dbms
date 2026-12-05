@@ -28,14 +28,38 @@ Student
 Učitana veština: teach
 </div>
 <p>Chapter 7: Multi-tenant bezbednosni modeli — the paper’s closing synthesis chapter.</p>
-<p>Ticket: .scratch/kontrola-pristupa/issues/20-multi-tenant.md (read it first; it holds the scope and the definition of done). Map: .scratch/kontrola-pristupa/map.md.</p>
-<p>This is the LESSON session only. Do not write rad.md — the chapter prose is a separate session, per the map’s pacing rule.</p>
-<p>What this chapter is: NOT a fourth access-control model. It is the synthesis where everything chapters 2–6 established gets applied to one design problem. Three tenancy patterns (database-per-tenant, schema-per-tenant, shared-schema-with-discriminator), each judged against ch. 2’s models and ch. 3’s roles, each failure mode traced back to a principle it violates. It closes the least-privilege thread that has been running since ch. 2 — land that thread explicitly here.</p>
-<p>The chapter’s sharpest idea, inherited from lesson 0005 (audit logging): the connection-pooling collision. A shared pool account blinds the database to tenant identity, which turns ch. 4’s row-level isolation into an application concern and — the part he already reached on his own — breaks attribution while every other audit criterion still holds. He identified that himself last lesson; build on it rather than re-deriving it.</p>
-<p>Read before teaching: - learning-records/README.md (the index — then open only what it points you at) - learning-records/0007-audit-logging.md — insight 6 is this chapter’s hook - .scratch/kontrola-pristupa/research/07-models-and-multitenancy.md — the grounding memo - GLOSSARY.md §1 for the locked tenant/multi-tenancy terminology - examples/00-setup/ — the Poliklinika sandbox: 3 branches, 4 roles, 12 <role>_<branch> accounts, v_my_branch_diagnoses</p>
-<p>Two retrieval items to work in, both flagged in record 0007: - ch. 5’s core-vs-plugin enforcement criterion — he got it by reasoning last time but said he was guessing. One retrieval here should make it automatic. - USER() vs CURRENT_USER() under a shared pool account, connecting back to lesson 0003.</p>
-<p>WARNING on sources: the research memos have now produced one false claim each in memos 04 and 06 (both caught and overturned). Memo 07 already had one false claim corrected in place during charting. Treat every memo-sourced factual claim as unverified — check it against the 8.4 manual or measure it on the sandbox before teaching it as fact.</p>
-<p>The sandbox is live and enforcing; the correct design (per-branch, per-role accounts) is already built. The shared-pool account stays a prose strawman — do not create it on the server.</p>
+<p>Ticket: .scratch/kontrola-pristupa/issues/20-multi-tenant.md (read it first; it holds the<br />
+scope and the definition of done). Map: .scratch/kontrola-pristupa/map.md.</p>
+<p>This is the LESSON session only. Do not write rad.md — the chapter prose is a separate<br />
+session, per the map’s pacing rule.</p>
+<p>What this chapter is: NOT a fourth access-control model. It is the synthesis where<br />
+everything chapters 2–6 established gets applied to one design problem. Three tenancy<br />
+patterns (database-per-tenant, schema-per-tenant, shared-schema-with-discriminator), each<br />
+judged against ch. 2’s models and ch. 3’s roles, each failure mode traced back to a<br />
+principle it violates. It closes the least-privilege thread that has been running since<br />
+ch. 2 — land that thread explicitly here.</p>
+<p>The chapter’s sharpest idea, inherited from lesson 0005 (audit logging): the<br />
+connection-pooling collision. A shared pool account blinds the database to tenant<br />
+identity, which turns ch. 4’s row-level isolation into an application concern and — the<br />
+part he already reached on his own — breaks attribution while every other audit criterion<br />
+still holds. He identified that himself last lesson; build on it rather than re-deriving it.</p>
+<p>Read before teaching:<br />
+- learning-records/README.md (the index — then open only what it points you at)<br />
+- learning-records/0007-audit-logging.md — insight 6 is this chapter’s hook<br />
+- .scratch/kontrola-pristupa/research/07-models-and-multitenancy.md — the grounding memo<br />
+- GLOSSARY.md §1 for the locked tenant/multi-tenancy terminology<br />
+- examples/00-setup/ — the Poliklinika sandbox: 3 branches, 4 roles, 12 <role>_<branch><br />
+accounts, v_my_branch_diagnoses</p>
+<p>Two retrieval items to work in, both flagged in record 0007:<br />
+- ch. 5’s core-vs-plugin enforcement criterion — he got it by reasoning last time but said<br />
+he was guessing. One retrieval here should make it automatic.<br />
+- USER() vs CURRENT_USER() under a shared pool account, connecting back to lesson 0003.</p>
+<p>WARNING on sources: the research memos have now produced one false claim each in memos 04<br />
+and 06 (both caught and overturned). Memo 07 already had one false claim corrected in place<br />
+during charting. Treat every memo-sourced factual claim as unverified — check it against the<br />
+8.4 manual or measure it on the sandbox before teaching it as fact.</p>
+<p>The sandbox is live and enforcing; the correct design (per-branch, per-role accounts) is<br />
+already built. The shared-pool account stays a prose strawman — do not create it on the server.</p>
 </div>
 <div class="callout callout-abstract">
 <div class="callout-title">
@@ -99,7 +123,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 2. Proverava kredencijale i vraća jedan bit; sve odluke o privilegijama donosi jezgro servera. Correct answer: 2</p>
+<p>Your answer: 2. Proverava kredencijale i vraća jedan bit; sve odluke o privilegijama donosi jezgro servera.<br />
+Correct answer: 2</p>
 <p>Kriterijum iz poglavlja 5: <strong>jezgro servera je jedino što čita stanje</strong>; plugin i komponenta sude samo o vrednostima koje su im predate. Ulaz plugina je kredencijal + <code>authentication_string</code>, izlaz je jedan bit, i radi samo pri prijavi. Izbor reda u <code>mysql.user</code> (prvi korak), opseg privilegija i svaki upis u grant tabele su posao jezgra.</p>
 </div>
 <div class="callout callout-abstract">
@@ -124,7 +149,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 4. <code>USER()</code> = <code>app_pool@10.0.0.17</code>, <code>CURRENT_USER()</code> = <code>app_pool@10.0.0.17</code> Correct answer: 3</p>
+<p>Your answer: 4. <code>USER()</code> = <code>app_pool@10.0.0.17</code>, <code>CURRENT_USER()</code> = <code>app_pool@10.0.0.17</code><br />
+Correct answer: 3</p>
 <p><code>USER()</code> je zamrznut na prijavi i beleži ono što je klijent poslao — korisničko ime i <strong>stvarni</strong> host sa koga je konekcija došla (<code>10.0.0.17</code>). <code>CURRENT_USER()</code> imenuje red iz <code>mysql.user</code> koji je prvi korak izabrao, a to je red sa džokerom (<code>10.0.0.%</code>). Ključno za poglavlje 7: ni u jednoj od te dve vrednosti nema ničega o podružnici Bar — tenant je ušao u aplikaciju, ne u bazu.</p>
 </div>
 <div class="callout callout-abstract">
@@ -149,7 +175,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 1. <code>CURRENT_USER()</code> se razlikuje, <code>USER()</code> je isti u obe. Correct answer: 4</p>
+<p>Your answer: 1. <code>CURRENT_USER()</code> se razlikuje, <code>USER()</code> je isti u obe.<br />
+Correct answer: 4</p>
 <p><code>USER()</code> je zapis o <strong>konekciji</strong> — zamrznut na prijavi, nosi stvarni klijentski host, pa se između dve mašine razlikuje. <code>CURRENT_USER()</code> imenuje <strong>red u <code>mysql.user</code></strong> koji je prvi korak izabrao; postoji samo jedan takav red (<code>izvestaj@%</code>), pa je u obe sesije identičan. Zato zajednički pul i „ubija“ identitet: jedan red, sve sesije isti <code>CURRENT_USER()</code>.</p>
 </div>
 <div class="callout callout-question">
@@ -168,7 +195,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 1. <code>USER()</code> = <code>doc_podgorica@localhost</code>, <code>CURRENT_USER()</code> = <code>dbadmin@localhost</code> Correct answer: 1</p>
+<p>Your answer: 1. <code>USER()</code> = <code>doc_podgorica@localhost</code>, <code>CURRENT_USER()</code> = <code>dbadmin@localhost</code><br />
+Correct answer: 1</p>
 <p>Izmereno na 8.4.11 u jednom redu rezultata: <code>USER()</code> = <code>doc_podgorica@localhost</code> (ko se povezao), <code>CURRENT_USER()</code> = <code>dbadmin@localhost</code> (čije se privilegije proveravaju). <code>USER()</code> je zamrznut na prijavi i <strong>nikada</strong> ne može biti definer.</p>
 </div>
 <div class="callout callout-abstract">
@@ -193,7 +221,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 3. Da, preko <code>GRANT SELECT (tenant_id)</code> koji nalog veže za sopstvenu vrednost. Correct answer: 2</p>
+<p>Your answer: 3. Da, preko <code>GRANT SELECT (tenant_id)</code> koji nalog veže za sopstvenu vrednost.<br />
+Correct answer: 2</p>
 <p>Kolona je plafon granularnosti (poglavlje 4): red nema ime, pa nema šta da stoji u grant tabeli. Pogled sa <code>WHERE</code> filtrira — a filtriranje nije autorizacija: uslov izvršava izvršilac upita, ne podsistem privilegija, i pogled izoluje samo ako nalog nema pristup osnovnoj tabeli. <code>partial_revokes</code> je isključivo na nivou šeme, a kolonska privilegija bira koje kolone, ne koje redove.</p>
 </div>
 <div class="callout callout-question">
@@ -212,7 +241,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 1. Koje kolone nalog sme da čita; redovi nisu ni na koji način ograničeni. Correct answer: 1</p>
+<p>Your answer: 1. Koje kolone nalog sme da čita; redovi nisu ni na koji način ograničeni.<br />
+Correct answer: 1</p>
 <p>Kolonska privilegija je red u <code>mysql.columns_priv</code> sa imenom kolone — ona bira <strong>koje kolone</strong>, nikad koje redove ni koje vrednosti. <code>nurse_podgorica</code> sa ovim grantom uredno čita <code>icd_code</code> dijagnoza iz Nikšića. A <code>SELECT *</code> na 8.4.11 ne prolazi neomeđeno — izmereno je <code>ERROR 1142</code>, čime je tvrdnja iz buga #41354 oborena na ovom serveru.</p>
 </div>
 <div class="callout callout-abstract">
@@ -237,7 +267,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 3. Ništa se ne sužava — nivoi se kombinuju logičkim <code>OR</code>. Correct answer: 3</p>
+<p>Your answer: 3. Ništa se ne sužava — nivoi se kombinuju logičkim <code>OR</code>.<br />
+Correct answer: 3</p>
 <p>Nivoi se komponuju po pravilu <code>(global − restrictions) OR db OR table OR column OR routine</code> (8.4 refman 8.2.7). Uži grant zato <strong>nikada</strong> ne sužava širi; princip najmanjih privilegija se sprovodi tako što se širi grant uopšte ne dodeli. Ovo je tačno razlog zašto se pool nalog ne može „popraviti” dodavanjem uskih prava.</p>
 </div>
 <div class="callout callout-abstract">
@@ -315,7 +346,9 @@ Tutor (pi)
 <div class="callout-title">
 Tutor (pi)
 </div>
-<p><strong>Provereno, pre plana:</strong> - MySQL 8.4 manual: <em>„<code>CREATE SCHEMA</code> is a synonym for <code>CREATE DATABASE</code>.”</em> → <strong>memorandum 07 greši</strong> kad <em>schema-per-tenant</em> opisuje kao „prefiksi tabela”. U MySQL-u šema <strong>jeste</strong> baza, pa srednji obrazac nije treći mehanizam nego isti mehanizam pod drugim imenom. - Primarni izvori imenuju obrasce <strong>silo / bridge / pool</strong> (AWS) odnosno <em>standalone / database-per-tenant / sharded multi-tenant</em> (Azure) — ni jedan ne zove srednji obrazac „schema-per-tenant”. To je ime iz PostgreSQL/Oracle sveta, gde šema i baza <strong>nisu</strong> isto.</p>
+<p><strong>Provereno, pre plana:</strong><br />
+- MySQL 8.4 manual: <em>„<code>CREATE SCHEMA</code> is a synonym for <code>CREATE DATABASE</code>.”</em> → <strong>memorandum 07 greši</strong> kad <em>schema-per-tenant</em> opisuje kao „prefiksi tabela”. U MySQL-u šema <strong>jeste</strong> baza, pa srednji obrazac nije treći mehanizam nego isti mehanizam pod drugim imenom.<br />
+- Primarni izvori imenuju obrasce <strong>silo / bridge / pool</strong> (AWS) odnosno <em>standalone / database-per-tenant / sharded multi-tenant</em> (Azure) — ni jedan ne zove srednji obrazac „schema-per-tenant”. To je ime iz PostgreSQL/Oracle sveta, gde šema i baza <strong>nisu</strong> isto.</p>
 <hr />
 <h2 id="plan-lekcije">Plan lekcije</h2>
 <p>Tvoja tri poda (jezgro vs. plugin, <code>OR</code>-kompozicija, kolonski plafon) su čvrsta — na njima gradim, ne ispod njih. Dva nova korena moram da postavim: <strong><code>CURRENT_USER()</code> imenuje izabrani red, ne konekciju</strong> (tu ti je model invertovan, a ceo argument o pulu visi o njemu) i <strong>šema = baza u MySQL-u</strong> (činjenica iz manuala, prihvata se zdravo za gotovo).</p>
@@ -429,7 +462,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 1. Jednu. Correct answer: 1</p>
+<p>Your answer: 1. Jednu.<br />
+Correct answer: 1</p>
 <p><code>CURRENT_USER()</code> imenuje izabrani red u <code>mysql.user</code>, a red je jedan — dakle jedna vrednost, ma koliko ljudi, podružnica ili mašina stajalo iza nje. Broj mašina bi menjao <code>USER()</code>, ne <code>CURRENT_USER()</code>. To je cela mehanika sudara oko pula: identitet koji baza ima nije identitet koji je aplikaciji bitan.</p>
 </div>
 <div class="callout callout-abstract">
@@ -479,7 +513,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 2. Kao razlika u subjektu (različiti nalozi) ili razlika u objektu (različiti objekti). Correct answer: 2</p>
+<p>Your answer: 2. Kao razlika u subjektu (različiti nalozi) ili razlika u objektu (različiti objekti).<br />
+Correct answer: 2</p>
 <p>Ostaju samo dve koordinate koje se mogu razlikovati po podružnici: subjekat i objekat. Uslov nad vrednostima nije deo trojke — to je filtriranje, a filtriranje nije autorizacija (pogl. 4). Atribut sesije baza pri proveri privilegija ne gleda (to bi bio ABAC). Oznaka poverljivosti je MAC, a MySQL nema oznake — to je već utvrđeno u poglavlju 2.</p>
 </div>
 <div class="callout callout-abstract">
@@ -511,7 +546,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 1. Sve — grant imenuje tabelu, a tabela sadrži redove svih podružnica. Correct answer: 1</p>
+<p>Your answer: 1. Sve — grant imenuje tabelu, a tabela sadrži redove svih podružnica.<br />
+Correct answer: 1</p>
 <p>Domašaj naloga se meri onim što mu grant dozvoljava, ne onim što aplikacija stvarno pošalje. Grant imenuje tabelu, pa nalog sme celu tabelu — svih 60 podružnica. Uslov <code>WHERE</code> je samo ono što aplikacija <em>trenutno</em> radi; promeni upit, i podaci su tu. „Grant nad tuđim redovima” ne postoji kao pojam, a širi grant nije potreban jer je tabelarni već dovoljno širok.</p>
 </div>
 <div class="callout callout-abstract">
@@ -542,7 +578,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 4. Isti mehanizam kao database-per-tenant, pod drugim imenom. Correct answer: 4</p>
+<p>Your answer: 4. Isti mehanizam kao database-per-tenant, pod drugim imenom.<br />
+Correct answer: 4</p>
 <p>Ako su reči sinonimi, onda su i obrasci isti — „šema po tenantu” u MySQL-u <em>jeste</em> „baza po tenantu”. Više šema unutar jedne baze je PostgreSQL/Oracle model i u MySQL-u ne postoji. Prefiksi tabela i pogledi po tenantu su stvarni dizajni, ali nijedan nije ono što ime „schema-per-tenant” opisuje — upravo tu memorandum 07 greši.</p>
 </div>
 <div class="callout callout-abstract">
@@ -572,7 +609,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 3. Ništa u pogledu izolacije — vrednost postavlja isti klijent koji se ograničava. Correct answer: 3</p>
+<p>Your answer: 3. Ništa u pogledu izolacije — vrednost postavlja isti klijent koji se ograničava.<br />
+Correct answer: 3</p>
 <p>Ovo je Pattern B iz poglavlja 4 i pada iz istog razloga: <code>@tenant_id</code> je obična korisnička promenljiva koju postavlja klijent, pa je isti taj klijent može postaviti na bilo šta. Mera koju ograničavani sam sebi dodeljuje nije kontrola pristupa. Nije stvar ni čitanja/upisa ni životnog veka konekcije — mehanizam ne postoji ni u jednom trenutku.</p>
 </div>
 <div class="callout callout-abstract">
@@ -600,7 +638,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 3. Trajnost i otpornost na izmenu; izolacija i atribucija ostaju nepopravljene. Correct answer: 3</p>
+<p>Your answer: 3. Trajnost i otpornost na izmenu; izolacija i atribucija ostaju nepopravljene.<br />
+Correct answer: 3</p>
 <p>Trajnost i otpornost na izmenu se kupuju nizvodno — to su problemi postavke. Atribucija se ne kupuje: u zapis odlazi samo ime pool naloga, jer podružnica nikada nije stigla do servera, pa nema šta da se potpiše ni arhivira. Izolacija se logovanjem ne popravlja uopšte — log beleži, ne odbija.</p>
 </div>
 <div class="callout callout-abstract">
@@ -677,7 +716,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 2. MySQL sprovodi da pool nalog sme <code>diagnoses</code>; koja podružnica — sprovodi aplikacija. Correct answer: 2</p>
+<p>Your answer: 2. MySQL sprovodi da pool nalog sme <code>diagnoses</code>; koja podružnica — sprovodi aplikacija.<br />
+Correct answer: 2</p>
 <p>MySQL i dalje sprovodi punu DAC proveru — samo nad koordinatama koje ima: da li taj nalog sme tu tabelu i tu operaciju. Ono što ne sprovodi je granica po podružnici, jer ona nije ni subjekat ni objekat. Zato „ne sprovodi ništa” nije tačno (privilegije rade), pogled samo filtrira, a log nije uzrok nego druga posledica istog gubitka informacije.</p>
 </div>
 <div class="callout callout-abstract">
@@ -697,7 +737,10 @@ Tutor (pi)
 Tutor (pi)
 </div>
 <p><strong>Lekcija 06 je gotova i otvorena u pregledaču.</strong></p>
-<p>Napisano: - <code>lessons/0006-multi-tenant.html</code> — 7 odeljaka + 6 pitanja za samoproveru (na <code>assets/quiz.js</code>, bez ijednog novog inline skripta) - <code>reference/06-multi-tenant.html</code> — kartica: dve funkcije identiteta, tabela obrazaca po domašaju, sudar oko pula, dve krpe koje ne rade, i dve rečenice za odbranu - <code>learning-records/0008-multi-tenant.md</code> + indeks u <code>learning-records/README.md</code> dopunjen sa četiri nova stalna ograničenja i jednom ispravkom</p>
+<p>Napisano:<br />
+- <code>lessons/0006-multi-tenant.html</code> — 7 odeljaka + 6 pitanja za samoproveru (na <code>assets/quiz.js</code>, bez ijednog novog inline skripta)<br />
+- <code>reference/06-multi-tenant.html</code> — kartica: dve funkcije identiteta, tabela obrazaca po domašaju, sudar oko pula, dve krpe koje ne rade, i dve rečenice za odbranu<br />
+- <code>learning-records/0008-multi-tenant.md</code> + indeks u <code>learning-records/README.md</code> dopunjen sa četiri nova stalna ograničenja i jednom ispravkom</p>
 <p><strong>Šta je sesija promenila u odnosu na plan:</strong></p>
 <ol type="1">
 <li><strong>Ispravka protiv memoranduma 07.</strong> <em>Schema-per-tenant</em> nije treći obrazac na MySQL-u — <code>CREATE SCHEMA</code> je sinonim za <code>CREATE DATABASE</code>. Rad mora da izloži <strong>dva</strong> sprovodiva obrasca plus degenerisani srednji, i da otvoreno kaže odakle je trojna podela pozajmljena. To je četvrta lažna tvrdnja uhvaćena u memorandumima.</li>
@@ -754,9 +797,13 @@ Tutor (pi)
 Tutor (pi)
 </div>
 <p><strong>Slika 7.1 je gotova</strong> — i to je tačno ona jedna koju budžet iz <code>figures/README.md</code> daje poglavlju 7.</p>
-<p><code>figures/07-multi-tenant-01-obrasci-stablo-odluke.png</code> <code>figures/raw/07-multi-tenant-01-obrasci-stablo-odluke.mmd</code> (izvor, reproducibilno)</p>
+<p><code>figures/07-multi-tenant-01-obrasci-stablo-odluke.png</code><br />
+<code>figures/raw/07-multi-tenant-01-obrasci-stablo-odluke.mmd</code> (izvor, reproducibilno)</p>
 <p>Šta slika radi — i zašto baš stablo, a ne četiri kolone: <strong>crta izvođenje, ne spisak.</strong> Dva pitanja („razlikuju li se objekti?“, „razlikuju li se nalozi?”) iscrpljuju sve mogućnosti, pa četiri obrasca ispadaju kao listovi. To je isti retorički potez kao četiri kriterijuma iz poglavlja 6: profesor ne može da pita „zašto baš ta četiri”, jer nisu izabrana nego prebrojana.</p>
-<p>U slici su i tri stvari iz same lekcije: - <strong>žuti čvor na desnoj grani</strong> — <em>granica pada na RED, a red nema ime</em>: mesto gde plafon iz poglavlja 4 udara - <strong>plavo naspram crvenog</strong> — ne „dobro/loše”, nego <strong>ko sprovodi</strong>: jezgro ili aplikacija - <strong>žuta napomena uz SILO</strong> — <code>CREATE SCHEMA</code> je sinonim za <code>CREATE DATABASE</code>, ispravka protiv memoranduma 07, vidljiva na samoj slici</p>
+<p>U slici su i tri stvari iz same lekcije:<br />
+- <strong>žuti čvor na desnoj grani</strong> — <em>granica pada na RED, a red nema ime</em>: mesto gde plafon iz poglavlja 4 udara<br />
+- <strong>plavo naspram crvenog</strong> — ne „dobro/loše”, nego <strong>ko sprovodi</strong>: jezgro ili aplikacija<br />
+- <strong>žuta napomena uz SILO</strong> — <code>CREATE SCHEMA</code> je sinonim za <code>CREATE DATABASE</code>, ispravka protiv memoranduma 07, vidljiva na samoj slici</p>
 <p>Dodatno: slika je ubačena i u <code>lessons/0006-multi-tenant.html</code> (odeljak 3), a titl za <code>rad.md</code> je zapisan u <code>learning-records/0008-multi-tenant.md</code> da ga sesija pisanja ne izmišlja ponovo. Tamo je zabeležena i jedna zamka rasporeda — isprekidana veza mora da visi o SILO čvoru, jer čim se zakači za romb, Mermaid okrene grane i pool završi levo.</p>
 <p>Ostatak ticket-a 20 (SQL u <code>examples/</code>, srpska proza, <code>references.bib</code>) ide u sledeću sesiju, po pravilu tempa.</p>
 </div>

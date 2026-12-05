@@ -27,7 +27,13 @@ Student
 Učitana veština: teach
 </div>
 </div>
-<p>Chapter 7 – Skaliranje čitanja i kašnjenje replikacije (ticket 19, lesson half). Read .scratch/replikacija/issues/19-chapter-7-read-scaling.md, learning-records/README.md, records 0001 + 0007, and memo 06. Cover: lag defined and coming from the applier, not the receiver; the three reasons Seconds_Behind_Source is unreliable vs the performance_schema timestamps; the read-your-writes and monotonic-reads problems on an async replica (induced with SOURCE_DELAY, BEFORE only mentioned as the fix); WAIT_FOR_EXECUTED_GTID_SET() / SOURCE_POS_WAIT(); what read scaling doesn’t scale. Run live on 3307–3309 (start with topology.ps1, async state), including the one natural-lag burst to figures/raw/*.csv. No chapter writing this session.</p>
+<p>Chapter 7 – Skaliranje čitanja i kašnjenje replikacije (ticket 19, lesson half). Read<br />
+.scratch/replikacija/issues/19-chapter-7-read-scaling.md, learning-records/README.md, records 0001 + 0007, and memo<br />
+06. Cover: lag defined and coming from the applier, not the receiver; the three reasons Seconds_Behind_Source is<br />
+unreliable vs the performance_schema timestamps; the read-your-writes and monotonic-reads problems on an async replica<br />
+(induced with SOURCE_DELAY, BEFORE only mentioned as the fix); WAIT_FOR_EXECUTED_GTID_SET() / SOURCE_POS_WAIT(); what<br />
+read scaling doesn’t scale. Run live on 3307–3309 (start with topology.ps1, async state), including the one<br />
+natural-lag burst to figures/raw/*.csv. No chapter writing this session.</p>
 </div>
 <div class="callout callout-question">
 <div class="callout-title">
@@ -82,7 +88,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 2. Relay log je već primio ceo nalet, a nit primene još zaostaje Correct answer: 2</p>
+<p>Your answer: 2. Relay log je već primio ceo nalet, a nit primene još zaostaje<br />
+Correct answer: 2</p>
 <p>Nit prijema samo kopira bajtove u relay log (jeftino, sekvencijalno). Nit primene mora da izvrši svaku transakciju i da je komituje, a to je skupo. Zato se kašnjenje gomila iza relay loga, na strani niti primene. Izmereno u ticketu 10: Relay_Log_Space je prestao da raste posle ~3 s, a kašnjenje je raslo dalje do 10 s.</p>
 </div>
 <div class="callout callout-question">
@@ -99,9 +106,10 @@ Kviz
 </div>
 <div class="callout callout-question">
 <div class="callout-title">
-Quiz — I don’t know
+Kviz — ne znam
 </div>
-<p>Your answer: I don’t know Correct answer: 1</p>
+<p>Your answer: I don’t know<br />
+Correct answer: 1</p>
 <p>Refman 8.4 (SHOW REPLICA STATUS): to je razlika između trenutne vremenske oznake replike i vremenske oznake koju je izvor upisao uz događaj koji nit primene trenutno obrađuje. Računa se na replici, njenim satom, i gleda samo nit primene. Iz te definicije proizlaze sve njegove slabosti.</p>
 </div>
 <div class="callout callout-question">
@@ -120,7 +128,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 4. Monotona čitanja Correct answer: 4</p>
+<p>Your answer: 4. Monotona čitanja<br />
+Correct answer: 4</p>
 <p>Klijent ništa nije upisao, pa read-your-writes nema na šta da se odnosi. Ali drugo čitanje vidi stanje starije od prvog: vreme je za tog klijenta „krenulo unazad“. To je kršenje monotonih čitanja. Konačna konzistentnost nije prekršena, jer 3309 će na kraju stići do iste vrednosti.</p>
 </div>
 <div class="callout callout-question">
@@ -137,9 +146,10 @@ Kviz
 </div>
 <div class="callout callout-question">
 <div class="callout-title">
-Quiz — I don’t know
+Kviz — ne znam
 </div>
-<p>Your answer: I don’t know Correct answer: 2</p>
+<p>Your answer: I don’t know<br />
+Correct answer: 2</p>
 <p>Samo izvor zna ime (GTID) transakcije koju je upravo komitovao. Replika mora da čeka da se ta transakcija primeni (gtid_executed), a ne samo primi (relay log): primljeno, a neprimenjeno, još nije vidljivo. To je upravo WAIT_FOR_EXECUTED_GTID_SET(). SERIALIZABLE je lokalna izolovanost na jednom serveru i ne zna ništa o tome šta replika još nije primenila.</p>
 </div>
 <div class="callout callout-question">
@@ -158,7 +168,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 1. Ništa, jer je transakcija samo u relay logu i još nije primenjena Correct answer: 1</p>
+<p>Your answer: 1. Ništa, jer je transakcija samo u relay logu i još nije primenjena<br />
+Correct answer: 1</p>
 <p>Relay log je fajl koji čeka na primenu, a ne podatak u tabelama. Upit vidi samo ono što je nit primene komitovala u InnoDB-u, odnosno ono što je u gtid_executed. Ni READ UNCOMMITTED to ne menja: on vidi nekomitovane redove u InnoDB-u, a ova transakcija u InnoDB još nije ni ušla. Zato važi „primljeno, a neprimenjeno“.</p>
 </div>
 <div class="callout callout-question">
@@ -177,7 +188,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 2. 1 000, isto koliko i izvor Correct answer: 2</p>
+<p>Your answer: 2. 1 000, isto koliko i izvor<br />
+Correct answer: 2</p>
 <p>Replika je kopija celog skupa podataka, pa mora da ponovi svaki upis. Svaka replika primenjuje svih 1 000 upisa/s, bez obzira na to koliko replika ima. Dodavanjem replika dele se čitanja, a ne upisi. Ako nit primene neke replike ne može da izdrži 1 000/s, kašnjenje te replike raste bez granice.</p>
 </div>
 <div class="callout callout-question">
@@ -194,9 +206,10 @@ Kviz
 </div>
 <div class="callout callout-question">
 <div class="callout-title">
-Quiz — I don’t know
+Kviz — ne znam
 </div>
-<p>Your answer: I don’t know Correct answer: 1</p>
+<p>Your answer: I don’t know<br />
+Correct answer: 1</p>
 <p>Ista mašina ne znači isti posao po jedinici vremena. Izvor je 16 transakcija izvršavao uporedo, a jedna nit primene mora da ih izvrši jednu po jednu. Njena propusnost je gornja granica, a ako je brzina upisa iznad te granice, kašnjenje raste linearno. Zato se pravi više niti primene (ticket 10: 40,5 s → 4,95 s sa 4 niti, ali za idealan slučaj nezavisnih upisa).</p>
 </div>
 <div class="callout callout-question">
@@ -223,8 +236,10 @@ Pitanje — POS_WAIT
 <div class="callout-title">
 Odgovor
 </div>
-<p><strong>Ko pokreće primere na topologiji tokom lekcije?</strong> Ti pokrećeš, ja čitam (Recommended)</p>
-<p><strong>Koliko duboko da obradimo SOURCE_POS_WAIT()?</strong> Kratko, kao stariji rođak (Recommended)</p>
+<p><strong>Ko pokreće primere na topologiji tokom lekcije?</strong><br />
+Ti pokrećeš, ja čitam (Recommended)</p>
+<p><strong>Koliko duboko da obradimo SOURCE_POS_WAIT()?</strong><br />
+Kratko, kao stariji rođak (Recommended)</p>
 </div>
 <div class="callout callout-abstract">
 <div class="callout-title">
@@ -265,7 +280,9 @@ Tutor (pi)
 <p>## Čvor R2: šta je tačno kašnjenje replikacije</p>
 <p><strong>Zašto nam treba.</strong> „Replika kasni“ je nejasna rečenica. Kasni u čemu: u bajtovima, u događajima, u sekundama? Aplikaciju zanima samo jedno: <strong>koliko su stari podaci koje čitam sa replike</strong>. Na to pitanje može da se odgovori samo za konkretnu transakciju, pa i definicija mora da bude za konkretnu transakciju.</p>
 <p><strong>Definicija.</strong> Za transakciju $T$:</p>
-<p>$$ (T) = t_{}(T) - t_{}(T) $$</p>
+<p>$$<br />
+(T) = t_{}(T) - t_{}(T)<br />
+$$</p>
 <p>To je razlika dva trenutka, od kojih svaki pripada jednoj transakciji. Ništa se ne „procenjuje“.</p>
 <p><strong>Razlaganje po fazama.</strong> Između ta dva trenutka $T$ prolazi kroz dve faze koje već znaš iz lekcije 02:</p>
 <pre><code>izvor COMMIT ──[prijem: mreža + upis u relay log]──▶ u relay logu ──[primena: izvrši + komituj]──▶ vidljiva
@@ -298,7 +315,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 2. 1 498 ms, jer se prijem ne računa u kašnjenje Correct answer: 3</p>
+<p>Your answer: 2. 1 498 ms, jer se prijem ne računa u kašnjenje<br />
+Correct answer: 3</p>
 <p>Kašnjenje je od komitovanja na izvoru do primene na replici: 01,500 − 00,000 = 1 500 ms. Od toga prijem traje 2 ms, a primena 1 498 ms. Prijem je deo kašnjenja, samo što je ovde mali. Opcija „2 ms“ meša „primljeno“ sa „vidljivo“: u 00,002 T je u relay logu, ali je SELECT još ne vidi.</p>
 </div>
 <div class="callout callout-abstract">
@@ -336,7 +354,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 3. 1 000 ms, od komita na izvoru do primene Correct answer: 3</p>
+<p>Your answer: 3. 1 000 ms, od komita na izvoru do primene<br />
+Correct answer: 3</p>
 <p>Kašnjenje je uvek t₂ − t₀ = 1 000 ms. Ovde se raspodela obrnula: prijem nosi 900 ms, a primena samo 100 ms. Ko meri samo primenu (100 ms), potceniće kašnjenje deset puta. Ko meri samo to da li nit primene zaostaje za relay logom, prijaviće 0. Upravo to radi Seconds_Behind_Source na sporoj mreži.</p>
 </div>
 <div class="callout callout-abstract">
@@ -347,7 +366,8 @@ Tutor (pi)
 <p><strong>Zašto nam treba.</strong> To je broj koji svi gledaju (<code>SHOW REPLICA STATUS</code>), i to je prvo što će profesor pitati: „Kako znate koliko replika kasni?“ Da bi se znalo kad mu se ne sme verovati, treba znati <strong>šta on zaista računa</strong>. Nećemo učiti spisak mana napamet, nego ćemo ih izvesti iz definicije.</p>
 <p><strong>Definicija</strong> (refman 8.4, <code>SHOW REPLICA STATUS</code>, preveo sam je):</p>
 <blockquote>
-<p>Kada replika aktivno obrađuje izmene, ovo polje pokazuje razliku između <strong>trenutne vremenske oznake na replici</strong> i <strong>originalne vremenske oznake zapisane na izvoru za događaj koji se trenutno obrađuje</strong> na replici. Kada se nijedan događaj trenutno ne obrađuje, vrednost je <strong>0</strong>.</p>
+<p>Kada replika aktivno obrađuje izmene, ovo polje pokazuje razliku između <strong>trenutne vremenske oznake na replici</strong> i <strong>originalne vremenske oznake zapisane na izvoru za događaj koji se trenutno obrađuje</strong> na replici.<br />
+Kada se nijedan događaj trenutno ne obrađuje, vrednost je <strong>0</strong>.</p>
 </blockquote>
 <p>„Događaj koji se trenutno obrađuje“ je događaj u <strong>niti primene</strong>. Prevedeno na naše oznake:</p>
 <pre><code>Seconds_Behind_Source = sada (sat REPLIKE) − t₀ (sat IZVORA) onog što nit primene trenutno radi
@@ -419,7 +439,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 3. 0, jer nit primene trenutno ne obrađuje nijedan događaj Correct answer: 3</p>
+<p>Your answer: 3. 0, jer nit primene trenutno ne obrađuje nijedan događaj<br />
+Correct answer: 3</p>
 <p>Formula gleda samo ono što nit primene trenutno radi, a ona ovde nema posla, pa je vrednost 0. Replika je pritom 30 s iza izvora. Refman to kaže izričito: na sporoj mreži polje „često pokazuje 0, čak i kad nit prijema kasni za izvorom“, i „korisno je samo za brze mreže“. To je slabost 1: polje ne vidi fazu prijema. NULL dolazi tek kad nit primene ne radi uopšte (ili kad je relay log ispražnjen, a i nit prijema stoji), a ovde obe niti rade.</p>
 </div>
 <div class="callout callout-abstract">
@@ -444,7 +465,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 4. Oko 3, jer se pomeraj sata replike oduzima od stvarnog kašnjenja Correct answer: 1</p>
+<p>Your answer: 4. Oko 3, jer se pomeraj sata replike oduzima od stvarnog kašnjenja<br />
+Correct answer: 1</p>
 <p>Formula oduzima oznaku sa sata izvora od „sada“ po satu replike. Ako sat replike skoči 4 s unapred, „sada“ je veće za 4 s, pa polje pokazuje oko 1 + 4 = 5. Refman: razlika satova se izračuna jednom, kad se nit prijema pokrene, i pretpostavlja se da ostaje konstantna; „svaka promena, uključujući NTP ažuriranja“, čini rezultat manje pouzdanim. To je slabost 2: dva sata. Važna ograda za kasnije: svako merenje koje oduzima vreme izvora od vremena replike ima ovu slabost, i to važi i za performance_schema.</p>
 </div>
 <div class="callout callout-abstract">
@@ -483,7 +505,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 4. Manje od stvarnog: replika deluje kao da ne kasni Correct answer: 4</p>
+<p>Your answer: 4. Manje od stvarnog: replika deluje kao da ne kasni<br />
+Correct answer: 4</p>
 <p>„Sada“ po satu replike opadne za 5 s, pa razlika ispada 3 − 5 = −2. Polje ne prikazuje negativne vrednosti (u izvornom kodu se negativna razlika svodi na 0), pa replika koja stvarno kasni 3 s izgleda kao da ne kasni. Ovo je opasniji smer, jer lažno „0“ niko ne istražuje. Napomena: to da se negativno svodi na 0 nije citat iz priručnika. Bitan je smer greške (naniže), a on sledi iz formule.</p>
 </div>
 <div class="callout callout-abstract">
@@ -554,7 +577,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 3. Nije, jer sa 4 niti primene vrednost ne odgovara nijednoj konkretnoj transakciji Correct answer: 3</p>
+<p>Your answer: 3. Nije, jer sa 4 niti primene vrednost ne odgovara nijednoj konkretnoj transakciji<br />
+Correct answer: 3</p>
 <p>Brza mreža otklanja slabost 1, a usklađeni satovi slabost 2. Slabost 3 dolazi iz podrazumevane vrednosti replica_parallel_workers = 4: računa se od Exec_Source_Log_Pos, tačke bez rupa, koja „možda ne odražava poziciju poslednje komitovane transakcije“. Kolega je sredio dva od tri uslova.</p>
 </div>
 <div class="callout callout-abstract">
@@ -636,7 +660,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 4. Oko 10 ms, jer performance_schema meri u mikrosekundama Correct answer: 2</p>
+<p>Your answer: 4. Oko 10 ms, jer performance_schema meri u mikrosekundama<br />
+Correct answer: 2</p>
 <p>END_APPLY je zapisan satom replike, a ORIGINAL_COMMIT satom izvora. Pomeraj od +2 s prelazi pravo u rezultat, isto kao kod Seconds_Behind_Source. To što se obe oznake odnose na istu transakciju rešava slabosti 1 i 3, a ne slabost 2. Mikrosekunde daju preciznost, a ne tačnost: pogrešnu vrednost samo izmere na šest decimala.</p>
 </div>
 <div class="callout callout-abstract">
@@ -682,7 +707,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 3. Usklađivanje satova obe mašine preko NTP-a pre merenja Correct answer: 3</p>
+<p>Your answer: 3. Usklađivanje satova obe mašine preko NTP-a pre merenja<br />
+Correct answer: 3</p>
 <p>Sve tri metode (Seconds_Behind_Source, performance_schema, heartbeat) oduzimaju oznaku izvora od oznake replike, pa sve nasleđuju razliku satova. Promena metode tu ne pomaže. Pomaže samo uklanjanje same razlike: NTP, ili jedna mašina kao kod nas. Više niti primene smanjuje stvarno kašnjenje, ali ne menja grešku merenja.</p>
 </div>
 <div class="callout callout-abstract">
@@ -740,7 +766,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 1. Raste ravnomerno, korak u korak sa kašnjenjem, sve dok se nalet ne primeni Correct answer: 2</p>
+<p>Your answer: 1. Raste ravnomerno, korak u korak sa kašnjenjem, sve dok se nalet ne primeni<br />
+Correct answer: 2</p>
 <p>Nit prijema samo kopira bajtove i završi za otprilike isto vreme kao izvor, pa relay log skoči i stane. Kašnjenje posle toga raste samo zbog niti primene. Zašto ne opada ravnomerno: MySQL relay log ne skraćuje red po red, nego briše cele fajlove tek kad su potpuno primenjeni (relay_log_purge), pa se Relay_Log_Space ne smanjuje tokom primene unutar jednog fajla. To je detalj implementacije, ne princip, ali objašnjava zašto ravan deo traje do kraja.</p>
 </div>
 <div class="callout callout-abstract">
@@ -766,7 +793,9 @@ Tutor (pi)
  43–49     1            1–2                  …           ← replika je stigla izvor, a SBS kaže 1</code></pre>
 <p><strong>1. Relay log (tvoj promašaj).</strong> Relay log je skočio sa 285 KB na 969 KB za oko pola sekunde, a posle toga je rastao samo za 333 B po heartbeat redu. Za to vreme kašnjenje je raslo do <strong>31 s</strong>. Nit prijema je ceo nalet povukla za ~0,5 s. Ostalih 30 s je čisto kašnjenje <strong>primene</strong>. Ako je relay log rastao korak u korak sa kašnjenjem, to bi značilo da prijem ne stiže da prati. Ovde se desilo suprotno: prijem je završio skoro odmah, a niti primene je ostalo da radi. Zašto <code>Relay_Log_Space</code> ne opada dok se primenjuje: MySQL briše relay log po celim fajlovima, kad su potpuno primenjeni, a ne red po red. To je detalj implementacije.</p>
 <p><strong>2. Neravnoteža propusnosti.</strong> Izvor je komitovao 2 000 transakcija za <strong>598 ms</strong> (oko 3 300 u sekundi, 4 sesije uz grupno komitovanje). Jedna nit primene ih je ponavljala oko 33 s (oko 60 u sekundi). Kašnjenje zato raste skoro tačno <strong>1 s po sekundi</strong>: nalet je stigao odjednom, a primena ide svojim tempom. Napomena: nisam merio zašto baš oko 16 ms po transakciji <code>visits</code> na repliki. Tvrdim samo odnos, ne uzrok tog broja.</p>
-<p><strong>3. <code>Seconds_Behind_Source</code> naspram pravog kašnjenja.</strong> Dok kašnjenje raste, SBS ga prati prilično verno, uz grešku do oko 1 s, jer zaokružuje na cele sekunde. Na dva mesta se razilaze: - <strong>pri pražnjenju</strong> SBS <strong>precenjuje</strong> pravo kašnjenje za do <strong>4,2 s</strong> (14 naspram 11,5); - <strong>kad je replika stigla izvor</strong> (pravo kašnjenje 1–2 ms), SBS pokazuje <strong>1</strong> u <strong>30 od 219</strong> uzoraka, u nizovima od nekoliko sekundi.</p>
+<p><strong>3. <code>Seconds_Behind_Source</code> naspram pravog kašnjenja.</strong> Dok kašnjenje raste, SBS ga prati prilično verno, uz grešku do oko 1 s, jer zaokružuje na cele sekunde. Na dva mesta se razilaze:<br />
+- <strong>pri pražnjenju</strong> SBS <strong>precenjuje</strong> pravo kašnjenje za do <strong>4,2 s</strong> (14 naspram 11,5);<br />
+- <strong>kad je replika stigla izvor</strong> (pravo kašnjenje 1–2 ms), SBS pokazuje <strong>1</strong> u <strong>30 od 219</strong> uzoraka, u nizovima od nekoliko sekundi.</p>
 <p>Deo te razlike sigurno objašnjavaju cele sekunde. Oznaka događaja u binarnom logu je u celim sekundama, pa razlika dve zaokružene vrednosti može da bude 1 i kad je prošlo 2 ms. Da li ostatak objašnjava slabost 3 (kontrolna tačka <code>Exec_Source_Log_Pos</code>, a i jedna nit primene u 8.4 radi uz koordinatora), <strong>nisam proverio</strong>. To je hipoteza, ne nalaz. Potvrđeno je samo ono što je izmereno: kaže 1 kad je pravo kašnjenje 2 ms.</p>
 <p>Ovo je ista pojava koju je ticket 10 video sa SBS = 3 na replici koja nije imala šta da radi.</p>
 <p>Napiši „next“.</p>
@@ -793,7 +822,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 1. Više niti primene na 3309, npr. vraćanje replica_parallel_workers na 4 Correct answer: 1</p>
+<p>Your answer: 1. Više niti primene na 3309, npr. vraćanje replica_parallel_workers na 4<br />
+Correct answer: 1</p>
 <p>Nit prijema je završila za 0,5 s, pa mreža i veličina relay loga ovde nisu usko grlo. Svih 30 s posle toga troši nit primene. Samo veća propusnost primene skraćuje kašnjenje, recimo više niti primene za nezavisne transakcije (ticket 10: 40,5 s → 4,95 s sa 4 niti, idealan slučaj). Promena metode merenja menja broj na ekranu, ne kašnjenje.</p>
 </div>
 <div class="callout callout-abstract">
@@ -820,7 +850,10 @@ B. monotona čitanja
    3307: UPDATE … SET v = 2
    isti klijent čita 3308  →  v = 2
    pa čita 3309            →  v = 1   ← vreme za klijenta ide unazad</code></pre>
-<p><strong>Povezivanje sa onim što već znaš:</strong> - <strong>A</strong> je tvoja dijagnoza iz provere znanja: „primljeno, a neprimenjeno“. Kašnjenje iz R2 je dužina tog prozora (ovde oko 4 s). Klijent je čitao unutar prozora. Anomaliju ne pravi replika koja „ne radi“. Pravi je <strong>ruter koji upis šalje na izvor, a čitanje na repliku, bez čekanja.</strong> - <strong>B</strong> ne traži nikakav upis tog klijenta. Dovoljno je da on čita sa dve replike koje različito kasne. Read-your-writes je ovde potpuno nebitan, a monotona čitanja su ipak prekršena. - Obe su <strong>sesijske garancije</strong> iz poglavlja 2 (Terry et al.). Asinhrona replika ne daje ni jednu ni drugu, nego samo konačnu konzistentnost: 3309 će na kraju stići do istog stanja.</p>
+<p><strong>Povezivanje sa onim što već znaš:</strong><br />
+- <strong>A</strong> je tvoja dijagnoza iz provere znanja: „primljeno, a neprimenjeno“. Kašnjenje iz R2 je dužina tog prozora (ovde oko 4 s). Klijent je čitao unutar prozora. Anomaliju ne pravi replika koja „ne radi“. Pravi je <strong>ruter koji upis šalje na izvor, a čitanje na repliku, bez čekanja.</strong><br />
+- <strong>B</strong> ne traži nikakav upis tog klijenta. Dovoljno je da on čita sa dve replike koje različito kasne. Read-your-writes je ovde potpuno nebitan, a monotona čitanja su ipak prekršena.<br />
+- Obe su <strong>sesijske garancije</strong> iz poglavlja 2 (Terry et al.). Asinhrona replika ne daje ni jednu ni drugu, nego samo konačnu konzistentnost: 3309 će na kraju stići do istog stanja.</p>
 <p>Za Group Replication ovaj prozor zatvara <code>group_replication_consistency = 'BEFORE'</code>, izmereno u poglavlju 5 (0 od 40 zastarelih čitanja). Poglavlje 7 samo upućuje napred na to. Asinhrona replikacija nema takav prekidač na serveru, pa sledeći čvor gradi alat za nju.</p>
 <p>Napiši „next“.</p>
 </div>
@@ -846,7 +879,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 1. Kršenje monotonih čitanja, ako drugo čitanje ode na repliku koja više kasni Correct answer: 1</p>
+<p>Your answer: 1. Kršenje monotonih čitanja, ako drugo čitanje ode na repliku koja više kasni<br />
+Correct answer: 1</p>
 <p>Bez sopstvenog upisa read-your-writes nema na šta da se primeni. Ali nasumični ruter može prvo da pošalje A na 3308 (novije stanje), a zatim na 3309 (starije), i tada A vidi kako stanje ide unazad. To je slučaj B iz eksperimenta. Konačna konzistentnost se ne krši, jer obe replike na kraju dođu do istog stanja. Zastarelo čitanje može da dobije i neko ko samo čita.</p>
 </div>
 <div class="callout callout-abstract">
@@ -920,7 +954,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 1. Svoj upis, jer funkcija ignoriše istek vremena dok upis ne bude primenjen Correct answer: 3</p>
+<p>Your answer: 1. Svoj upis, jer funkcija ignoriše istek vremena dok upis ne bude primenjen<br />
+Correct answer: 3</p>
 <p>Posle 2 s funkcija vrati 1 (istek vremena) i odmah pusti sesiju dalje. Upis će biti primenjen tek posle oko 3–4 s. SELECT ne zna ništa o čekanju i čita ono što trenutno postoji, a to je zastarela vrednost. To je slučaj C iz eksperimenta (timeout 1 s → v je ostao star). Bez provere povratne vrednosti istek vremena znači tihu anomaliju.</p>
 </div>
 <div class="callout callout-abstract">
@@ -964,7 +999,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 2. Pozvati funkciju sa timeout 0; ako vrati 1, isti SELECT poslati na izvor 3307 Correct answer: 4</p>
+<p>Your answer: 2. Pozvati funkciju sa timeout 0; ako vrati 1, isti SELECT poslati na izvor 3307<br />
+Correct answer: 4</p>
 <p>Timeout 2 ograničava čekanje. Povratna vrednost 1 znači da upis na 3309 još nije primenjen, pa je jedino mesto gde se sigurno vidi izvor. Timeout 0 čeka neograničeno, pa krši uslov od 2 s (a „vrati 1“ se tada nikad ne desi). Ponovljeni SELECT na 3309 odmah posle 1 i dalje vidi staro. Vrednost 0 znači uspeh, pa slanje na izvor tada samo baca rad replike.</p>
 </div>
 <div class="callout callout-abstract">
@@ -995,7 +1031,9 @@ Tutor (pi)
 </tbody>
 </table>
 <p>Refman doslovno: „podrazumevani timeout je 0 sekundi, i tada funkcija <strong>uvek čeka</strong> dok sve transakcije iz skupa ne budu primenjene.“ Zašto je MySQL odabrao baš to značenje, priručnik ne obrazlaže, pa ga ne izvodi, nego ga zapamti kao činjenicu. Ako ti treba „samo proveri, ne čekaj“, za to postoji druga funkcija: <code>GTID_SUBSET(g, @@GLOBAL.gtid_executed)</code>, koja odmah vraća 1 ili 0.</p>
-<p>Zato je timeout 0 u prethodnom pitanju dvostruko pogrešan: - sesija bi visila koliko god je potrebno (ovde oko 4 s, a ako replika stane, zauvek), pa je uslov „nikad duže od 2 s“ prekršen; - grana „ako vrati 1“ nikad ne bi bila izvršena, jer funkcija sa timeoutom 0 ne vraća 1.</p>
+<p>Zato je timeout 0 u prethodnom pitanju dvostruko pogrešan:<br />
+- sesija bi visila koliko god je potrebno (ovde oko 4 s, a ako replika stane, zauvek), pa je uslov „nikad duže od 2 s“ prekršen;<br />
+- grana „ako vrati 1“ nikad ne bi bila izvršena, jer funkcija sa timeoutom 0 ne vraća 1.</p>
 <p>Napiši „next“.</p>
 </div>
 <div class="callout callout-quote">
@@ -1020,7 +1058,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 2. Visi neograničeno, jer 0 znači čekanje dok g ne bude primenjen Correct answer: 2</p>
+<p>Your answer: 2. Visi neograničeno, jer 0 znači čekanje dok g ne bude primenjen<br />
+Correct answer: 2</p>
 <p>Timeout 0 je ovde „čekaj zauvek“. Nit primene stoji, g nikad ne uđe u gtid_executed, pa sesija visi. NULL kada nit primene ne radi je ponašanje SOURCE_POS_WAIT(), ne GTID funkcije: refman za WAIT_FOR_EXECUTED_GTID_SET navodi samo 0/1, a „svaki drugi neuspeh daje grešku“. Za proveru bez čekanja služi GTID_SUBSET(g, @<span class="citation" data-cites="GLOBAL.gtid_executed">@GLOBAL.gtid_executed</span>).</p>
 </div>
 <div class="callout callout-abstract">
@@ -1049,7 +1088,9 @@ SOURCE_POS_WAIT(&#39;node1-bin.000017&#39;, 4, 3)   → odmah NULL</code></pre>
 <li><p><strong>Upisi.</strong> Svaka replika je kopija <strong>celog</strong> skupa podataka, pa ponavlja <strong>svaki</strong> upis (tvoj tačan odgovor u proveri znanja: 1 000/s na svakoj replici). Pet replika daje pet puta više kapaciteta za čitanje i <strong>isti</strong> kapacitet za upis, plus pet puta više ukupnog rada na primeni. Refman: skaliranje replikacijom „najbolje radi u okruženju sa velikim brojem čitanja i malim brojem upisa“.</p></li>
 <li><p><strong>Propusnost niti primene.</strong> Ovo je dublje ograničenje, i video si ga uživo: izvor je komitovao 2 000 transakcija za 0,6 s, uporedo, uz grupno komitovanje, a jedna nit primene ih je ponavljala oko 33 s. Ako je stalna brzina upisa na izvoru $W$ (transakcija u sekundi), a nit primene replike može najviše $A$, onda:</p></li>
 </ol>
-<p>$$ W A ;;  W &gt; A ;;  (1 - )  $$</p>
+<p>$$<br />
+W A ;;  W &gt; A ;;  (1 - ) <br />
+$$</p>
 <p>Za nalet: $A $/s naspram $W ,300$/s, pa raste skoro 1 s u sekundi, kao što je i izmereno. Dodavanje replika ne podiže $A$. Svaka nova replika ima <strong>istu</strong> granicu, jer svaka mora da primeni svih $W$. $A$ podižu samo više niti primene, kad su transakcije nezavisne, ili brži disk.</p>
 <ol start="3" type="1">
 <li><strong>Veza sa anomalijama.</strong> Kašnjenje je dužina prozora u kom se dešavaju read-your-writes i monotona čitanja (D3), i koliko čitalac plaća za <code>WAIT_FOR_EXECUTED_GTID_SET</code> (D4). Kad je $W &gt; A$, prozor raste bez granice. Tada svako čekanje ističe, svaki prelazak na izvor šalje čitanja nazad na izvor, i skaliranje čitanja se samo od sebe raspada.</li>
@@ -1079,7 +1120,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 4. Kašnjenje ostaje isto, ali svako čitanje čeka kraće zbog više replika Correct answer: 2</p>
+<p>Your answer: 4. Kašnjenje ostaje isto, ali svako čitanje čeka kraće zbog više replika<br />
+Correct answer: 2</p>
 <p>Svaka replika mora da primeni svih 2 000/s, a može 1 500/s. Kašnjenje zato raste za 0,25 s svake sekunde na svakoj replici, bez obzira na to koliko ih ima. Kad kašnjenje pređe 1 s, svaki WAIT ističe i čitanje prelazi na izvor, pa deset replika ne pomaže ničim. Upisi se ne dele među replikama. Opcija „manje čitanja“ zvuči razumno: rasterećena replika zaista može malo brže da primenjuje, ali to ne podiže granicu niti primene sa 1 500 na 2 000 po pretpostavci zadatka.</p>
 </div>
 <div class="callout callout-abstract">
@@ -1120,7 +1162,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 3. Poraste tokom naleta, pa se posle njega postepeno smanji na blizu nule Correct answer: 3</p>
+<p>Your answer: 3. Poraste tokom naleta, pa se posle njega postepeno smanji na blizu nule<br />
+Correct answer: 3</p>
 <p>Tokom naleta W = 1 600 &gt; A = 1 000, pa zaostatak raste za 600 transakcija svake sekunde, ukupno 1 800. Posle naleta W = 800 &lt; A = 1 000, pa replika svake sekunde smanji zaostatak za 200 i isprazni ga za oko 9 s. To je oblik iz našeg merenja: rast, vrh, pa pražnjenje. Kašnjenje bez granice raste samo kad je W &gt; A stalno. Prosek ne sprečava rast, jer se zaostatak gomila u svakom trenutku kad je W &gt; A.</p>
 </div>
 <div class="callout callout-abstract">
@@ -1199,8 +1242,16 @@ Tutor (pi)
 </table>
 <p>Za vrednost 1 dok je kašnjenje 2 ms imam samo hipotezu za uzrok, nisam je proverio. U rad ide samo izmerena vrednost.</p>
 <p>Krive se jasno razilaze samo pri pražnjenju i kad replika miruje. Dok kašnjenje raste, <code>Seconds_Behind_Source</code> ga prati uz grešku do oko 1 s.</p>
-<p><strong>Šta je napravljeno:</strong> - <strong>Lekcija:</strong> <code>lessons/0007-skaliranje-citanja.html</code>, sa 6 figura i kvizom od 8 pitanja. Pitanja su napravljena od tačaka na kojima si grešio. - <strong>Referentni list:</strong> <code>reference/kasnjenje-i-citanje.html</code>. - <strong>Skripte:</strong> u <code>examples/04-read-scaling/</code> (nalet, uzorkivač, anomalije). Sve same vraćaju topologiju u početno stanje. - <strong>Slika 7.1:</strong> napravio sam i sliku za rad, <code>figures/07-skaliranje-01-kasnjenje.png</code>, preko <code>tools/make-lag-plot.py</code>. Skripta prekida rad ako se dve krive ne razilaze. Sirovi podaci su u <code>figures/raw/07-skaliranje-01-kasnjenje.csv</code>. - <strong>Zapisi:</strong> <code>learning-records/0009-read-scaling-lag.md</code> (i nov red u indeksu) i <code>.scratch/replikacija/measurements/0009-read-scaling-lag.md</code>. Ažurirani su <code>GLOSSARY.md</code> (novi pojmovi za poglavlje 7) i ticket 19.</p>
-<p><strong>Za početak sledeće sesije (pisanje poglavlja 7), kratko ponavljanje tri tačke na kojima si grešio:</strong> 1. Timeout 0 znači čekaj zauvek. 2. <code>performance_schema</code> ne rešava razliku satova između izvora i replike. 3. Kad izvor upisuje brže nego što replika primenjuje, više replika ne pomaže.</p>
+<p><strong>Šta je napravljeno:</strong><br />
+- <strong>Lekcija:</strong> <code>lessons/0007-skaliranje-citanja.html</code>, sa 6 figura i kvizom od 8 pitanja. Pitanja su napravljena od tačaka na kojima si grešio.<br />
+- <strong>Referentni list:</strong> <code>reference/kasnjenje-i-citanje.html</code>.<br />
+- <strong>Skripte:</strong> u <code>examples/04-read-scaling/</code> (nalet, uzorkivač, anomalije). Sve same vraćaju topologiju u početno stanje.<br />
+- <strong>Slika 7.1:</strong> napravio sam i sliku za rad, <code>figures/07-skaliranje-01-kasnjenje.png</code>, preko <code>tools/make-lag-plot.py</code>. Skripta prekida rad ako se dve krive ne razilaze. Sirovi podaci su u <code>figures/raw/07-skaliranje-01-kasnjenje.csv</code>.<br />
+- <strong>Zapisi:</strong> <code>learning-records/0009-read-scaling-lag.md</code> (i nov red u indeksu) i <code>.scratch/replikacija/measurements/0009-read-scaling-lag.md</code>. Ažurirani su <code>GLOSSARY.md</code> (novi pojmovi za poglavlje 7) i ticket 19.</p>
+<p><strong>Za početak sledeće sesije (pisanje poglavlja 7), kratko ponavljanje tri tačke na kojima si grešio:</strong><br />
+1. Timeout 0 znači čekaj zauvek.<br />
+2. <code>performance_schema</code> ne rešava razliku satova između izvora i replike.<br />
+3. Kad izvor upisuje brže nego što replika primenjuje, više replika ne pomaže.</p>
 <p>Ako ti nešto u lekciji nije jasno, pitaj.</p>
 </div>
 

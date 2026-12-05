@@ -7,7 +7,7 @@ local titles = {
   { "^YOU$", "Student" },
   { "^Quiz — correct ✓$", "Kviz — tačno ✓" },
   { "^Quiz — incorrect ✗$", "Kviz — netačno ✗" },
-  { "^Quiz — I don't know$", "Kviz — ne znam" },
+  { "^Quiz — I don.-t know$", "Kviz — ne znam" },
   { "^Quiz — cancelled$", "Kviz — prekinut" },
   { "^Quiz$", "Kviz" },
   { "^Answer$", "Odgovor" },

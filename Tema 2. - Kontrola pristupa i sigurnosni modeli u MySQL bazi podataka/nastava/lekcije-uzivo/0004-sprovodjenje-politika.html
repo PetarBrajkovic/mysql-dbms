@@ -27,7 +27,14 @@ Student
 <div class="callout-title">
 Učitana veština: teach
 </div>
-<p>Chapter 5. Sprovođenje bezbednosnih politika — where is the enforcement point in MySQL’s security-policy machinery. Pluggable authentication (caching_sha2_password) verifies credentials only; the server core decides everything else. Cover password policy (validate_password, expiration, reuse, dual passwords), account policy (FAILED_LOGIN_ATTEMPTS, resource limits), and connection policy (REQUIRE SSL, host-based access control) — not as a list of mechanisms but building toward that one distinction. Ground it in research memo 05 (security policy enforcement) and GLOSSARY.md §1’s authentication/authorization split. Enterprise Firewall is the one commercial mechanism among the fourteen — name it as theory, don’t demo it.</p>
+<p>Chapter 5. Sprovođenje bezbednosnih politika — where is the enforcement point in MySQL’s<br />
+security-policy machinery. Pluggable authentication (caching_sha2_password) verifies credentials<br />
+only; the server core decides everything else. Cover password policy (validate_password, expiration,<br />
+reuse, dual passwords), account policy (FAILED_LOGIN_ATTEMPTS, resource limits), and connection<br />
+policy (REQUIRE SSL, host-based access control) — not as a list of mechanisms but building toward<br />
+that one distinction. Ground it in research memo 05 (security policy enforcement) and<br />
+GLOSSARY.md §1’s authentication/authorization split. Enterprise Firewall is the one commercial<br />
+mechanism among the fourteen — name it as theory, don’t demo it.</p>
 </div>
 <div class="callout callout-question">
 <div class="callout-title">
@@ -80,9 +87,10 @@ Kviz
 </div>
 <div class="callout callout-question">
 <div class="callout-title">
-Quiz — I don’t know
+Kviz — ne znam
 </div>
-<p>Your answer: I don’t know Correct answer: 3</p>
+<p>Your answer: I don’t know<br />
+Correct answer: 3</p>
 <p>Note: prvi put cujem za ACCOUNT LOCK</p>
 <p>Plugin je samo verifikator kredencijala. Status zaključanosti, isteklost lozinke, REQUIRE SSL, host-matching i resursna ograničenja su odluke jezgra servera u Fazi 1 (refman, „Access Control, Stage 1”). Uspešna autentifikacija ne otključava ništa; samo uspešna prijava resetuje brojač neuspelih pokušaja kod <code>FAILED_LOGIN_ATTEMPTS</code>.</p>
 </div>
@@ -108,7 +116,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 2. Faza 1 pri uspostavljanju veze odlučuje da li se smeš povećati; Faza 2 pri svakom zahtevu da li smeš baš tu radnju nad tim objektom Correct answer: 2</p>
+<p>Your answer: 2. Faza 1 pri uspostavljanju veze odlučuje da li se smeš povećati; Faza 2 pri svakom zahtevu da li smeš baš tu radnju nad tim objektom<br />
+Correct answer: 2</p>
 <p>Note: pise povecati, pretpostavlajam da treba da pise povezati, molim te pripazi na srpski jezik ako pises da nije hrvatski ili bosanski</p>
 <p>Faza 1 je kontrola veze (connection verification): host+korisnik+kredencijali, jednom, pri konektovanju. Faza 2 je kontrola zahteva (request verification): za svaku pojedinačnu naredbu, i tu se primenjuje OR-kompozicija nivoa (global − restrictions) OR db OR table OR column OR routine. Ništa se ne kešira po sesiji — zato <code>REVOKE</code> odmah deluje na već otvorenu sesiju kod dinamičkih privilegija.</p>
 </div>
@@ -135,7 +144,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 1. Server spaja privilegije oba reda, pa nalog dobija <code>SELECT</code> Correct answer: 3</p>
+<p>Your answer: 1. Server spaja privilegije oba reda, pa nalog dobija <code>SELECT</code><br />
+Correct answer: 3</p>
 <p>Note: Nisam siguran ali ako moram da pretpostavim rekao bih 1.</p>
 <p>Nalog nije „korisnik”, nego par korisnik+host, i u Fazi 1 server bira <strong>tačno jedan</strong> red — prvi po sortiranju od najspecifičnijeg hosta (literalni IP/ime, pa CIDR/maska, pa džokeri, pa prazan string). Privilegije se ne spajaju između redova <code>mysql.user</code>. Zato <code>'doc'@'localhost'</code> sa samo <code>USAGE</code> „zaklanja” širi red.</p>
 </div>
@@ -160,9 +170,10 @@ Kviz
 </div>
 <div class="callout callout-question">
 <div class="callout-title">
-Quiz — I don’t know
+Kviz — ne znam
 </div>
-<p>Your answer: I don’t know Correct answer: 3</p>
+<p>Your answer: I don’t know<br />
+Correct answer: 3</p>
 <p><code>validate_password</code> je <strong>komponenta</strong> (<code>INSTALL COMPONENT 'file://component_validate_password'</code>), a ne plugin i ne deo jezgra: server je poziva kao politiku nad tekstom lozinke pri <code>CREATE USER</code>/<code>ALTER USER</code>/<code>SET PASSWORD</code>. Autentifikacioni plugin nikad ne vidi lozinku u tom trenutku — on samo verifikuje pri prijavi. To je treća tačka sprovođenja: jezgro / komponenta / plugin.</p>
 </div>
 <div class="callout callout-abstract">
@@ -234,7 +245,8 @@ Tutor (pi)
 <p>Iz lekcije 02 već držiš: nalog nije korisnik, nego par <code>'ime'@'host'</code>, i to je jedan red u <code>mysql.user</code>. Sada dodajemo ono što si u sondiranju promašio.</p>
 <p>Kad se klijent poveže, više redova može da se poklopi — <code>'doc'@'localhost'</code> i <code>'doc'@'%'</code> oba odgovaraju konekciji sa same mašine. Server tada <strong>ne spaja</strong> ništa. Priručnik kaže doslovno:</p>
 <blockquote>
-<p>„Whenever the server reads the <code>user</code> table into memory, it sorts the rows. When a client attempts to connect, the server looks through the rows in sorted order. <strong>The server uses the first row that matches the client host name and user name.</strong>” — <a href="https://dev.mysql.com/doc/refman/8.4/en/connection-access.html">8.2.4 Access Control, Stage 1</a></p>
+<p>„Whenever the server reads the <code>user</code> table into memory, it sorts the rows. When a client attempts to connect, the server looks through the rows in sorted order. <strong>The server uses the first row that matches the client host name and user name.</strong>”<br />
+— <a href="https://dev.mysql.com/doc/refman/8.4/en/connection-access.html">8.2.4 Access Control, Stage 1</a></p>
 </blockquote>
 <p>Sortiranje ide od najspecifičnijeg hosta ka najširem: literalni IP ili ime hosta → IP u CIDR notaciji → IP sa mrežnom maskom → <code>%</code> → prazan string (koji takođe znači „bilo koji host”, ali sortira <em>iza</em> <code>%</code>). Unutar istog hosta, neanonimni korisnici idu pre anonimnih.</p>
 <p><strong>Gde ti je bila greška, i zašto je vredna.</strong> Rekao si da se privilegije oba reda spajaju. To nije nasumična greška — to je <strong>tačno pravilo iz lekcije 02, primenjeno na pogrešnom mestu</strong>. OR-kompozicija (<code>global OR db OR table OR column</code>) važi u Fazi 2, i ona kombinuje <strong>nivoe jednog već izabranog naloga</strong>. Izbor reda je Faza 1 i tamo nema nikakvog OR-a — tamo je „prvi koji se poklopi, i gotovo”.</p>
@@ -256,7 +268,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 1. <code>'app'@'192.168.1.0/24'</code> — CIDR je precizniji od golog IP-a jer opisuje mrežu Correct answer: 3</p>
+<p>Your answer: 1. <code>'app'@'192.168.1.0/24'</code> — CIDR je precizniji od golog IP-a jer opisuje mrežu<br />
+Correct answer: 3</p>
 <p>Sortiranje ide od najspecifičnijeg: literalni IP → CIDR → maska → <code>%</code> → prazan string. Server uzima prvi poklopljeni red i tu staje. Ostala dva reda postoje u tabeli, ali za ovu konekciju ne znače ništa — nema spajanja privilegija između redova <code>mysql.user</code>. To je Faza 1; OR-kompozicija nivoa je Faza 2 i radi unutar već izabranog naloga.</p>
 </div>
 <div class="callout callout-abstract">
@@ -317,9 +330,10 @@ Kviz
 </div>
 <div class="callout callout-question">
 <div class="callout-title">
-Quiz — I don’t know
+Kviz — ne znam
 </div>
-<p>Your answer: I don’t know Correct answer: 4</p>
+<p>Your answer: I don’t know<br />
+Correct answer: 4</p>
 <p>Note: Nisam siguran da rec anačini znaci nesto</p>
 <p>Pošto server uzima prvi poklopljeni red i tu staje, redosled sortiranja je jedini način da se izrazi izuzetak. Da je obrnuto, <code>'doc'@'%'</code> bi uvek pobedio i uži zapis ne bi mogao nikad da se aktivira — pravilo za celu mrežu bi progutalo svako pojedinačno podešavanje. Rezervnog pokušaja nema: ako izabrani red nema privilegiju, dobija se odbijanje, ne prelazak na širi red.</p>
 </div>
@@ -347,7 +361,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 2. <code>SELECT</code> ne uspeva — izabran je red sa <code>USAGE</code> i server se ne vraća na širi red Correct answer: 2</p>
+<p>Your answer: 2. <code>SELECT</code> ne uspeva — izabran je red sa <code>USAGE</code> i server se ne vraća na širi red<br />
+Correct answer: 2</p>
 <p>Uži red je izabran u Fazi 1 i to je jedini nalog koji dalje postoji za tu sesiju. <code>USAGE</code> znači „nema nijedne privilegije” — ali dozvoljava povezivanje, pa se veza uspostavlja i tek <code>SELECT</code> pada u Fazi 2. Ovo je standardni obrazac za isključivanje jedne mašine: dodaj uži red bez privilegija.</p>
 </div>
 <div class="callout callout-abstract">
@@ -360,7 +375,8 @@ Tutor (pi)
 <p><strong>Zašto sad.</strong> Taj jedan red ima mnogo kolona: <code>authentication_string</code>, <code>account_locked</code>, <code>password_expired</code>, <code>ssl_type</code>, <code>max_questions</code>, <code>password_last_changed</code>… Pitanje celog poglavlja je: <strong>koliko tih kolona plugin sme da čita?</strong></p>
 <p>Priručnik opisuje šta se dešava:</p>
 <blockquote>
-<p>„The server then authenticates the client, determining from the account row which authentication plugin applies to the client: … the server invokes that plugin to authenticate the user, and <strong>the plugin returns a status to the server indicating whether the user provided the correct password</strong> and is permitted to connect.” — <a href="https://dev.mysql.com/doc/refman/8.4/en/pluggable-authentication.html">8.2.17 Pluggable Authentication</a></p>
+<p>„The server then authenticates the client, determining from the account row which authentication plugin applies to the client: … the server invokes that plugin to authenticate the user, and <strong>the plugin returns a status to the server indicating whether the user provided the correct password</strong> and is permitted to connect.”<br />
+— <a href="https://dev.mysql.com/doc/refman/8.4/en/pluggable-authentication.html">8.2.17 Pluggable Authentication</a></p>
 </blockquote>
 <p>Pažljivo pročitaj šta tu piše, a još pažljivije šta <strong>ne</strong> piše. Plugin ne bira red — server ga je već izabrao, i iz njega je pročitao <em>koji plugin uopšte pozvati</em>. Plugin ne odlučuje o pristupu. Plugin dobija dve stvari — kredencijal koji je klijent poslao i sačuvani <code>authentication_string</code> — i vraća <strong>jedan bit</strong>: poklapa se / ne poklapa se.</p>
 <p>Tri posledice, sve iz te iste rečenice:</p>
@@ -385,9 +401,10 @@ Kviz
 </div>
 <div class="callout callout-question">
 <div class="callout-title">
-Quiz — I don’t know
+Kviz — ne znam
 </div>
-<p>Your answer: I don’t know Correct answer: 2</p>
+<p>Your answer: I don’t know<br />
+Correct answer: 2</p>
 <p>Note: Ne znam o kakvom plugin-u je rec, ali ako moram da pretpostavim rekoa bih 4.</p>
 <p><code>REQUIRE</code> je zapisan u izabranom redu <code>mysql.user</code> (kolona <code>ssl_type</code> i prateće), pa je to odluka jezgra nad stanjem naloga, u Fazi 1. Plugin vidi samo kredencijal i <code>authentication_string</code> — sertifikat i TLS stanje veze nisu u njegovom vidnom polju. Ovde ide i ispravka memoranduma 05, dole.</p>
 </div>
@@ -441,7 +458,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 2. Zato što zahteva pamćenje ishoda ranijih pokušaja, a plugin samo upoređuje kredencijal sa <code>authentication_string</code> Correct answer: 2</p>
+<p>Your answer: 2. Zato što zahteva pamćenje ishoda ranijih pokušaja, a plugin samo upoređuje kredencijal sa <code>authentication_string</code><br />
+Correct answer: 2</p>
 <p>Plugin je funkcija bez pamćenja: ulaz je kredencijal + <code>authentication_string</code>, izlaz je jedan bit. Brojanje uzastopnih promašaja traži stanje koje traje između pokušaja povezivanja — a to stanje drži jezgro. Po istoj logici jezgro drži i brojače resursa. Uspešna prijava resetuje brojač neuspelih pokušaja.</p>
 </div>
 <div class="callout callout-abstract">
@@ -504,7 +522,8 @@ Tutor (pi)
 <p>Time smo dobili i <strong>spinu 5. poglavlja</strong>: autentifikacija je pluggable — to je tačno ono za šta je proširivost i napravljena. Sprovođenje politike nije pluggable ni u jednoj tački, jer politika po prirodi govori o stanju naloga, a ne o tačnosti tajne.</p>
 <p>Dodatni detalj koji ovo lepo zaoštrava, iz priručnika:</p>
 <blockquote>
-<p>„The server checks credentials first, then account locking state.” — <a href="https://dev.mysql.com/doc/refman/8.4/en/connection-access.html">8.2.4 Access Control, Stage 1</a></p>
+<p>„The server checks credentials first, then account locking state.”<br />
+— <a href="https://dev.mysql.com/doc/refman/8.4/en/connection-access.html">8.2.4 Access Control, Stage 1</a></p>
 </blockquote>
 <p>Dakle zaključan nalog sa <strong>tačnom</strong> lozinkom prolazi kroz plugin uspešno, pa ga jezgro odbije odmah posle. To je tvoje prvo sondažno pitanje, sad izvedeno umesto pogođeno.</p>
 </div>
@@ -524,7 +543,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 1. Samo LDAP provera; zaključavanje ostaje odluka jezgra bez obzira na plugin Correct answer: 1</p>
+<p>Your answer: 1. Samo LDAP provera; zaključavanje ostaje odluka jezgra bez obzira na plugin<br />
+Correct answer: 1</p>
 <p>Note: spina i sondažno nisu srpske reči, upotrebi neke druge nadalje</p>
 <p>LDAP je drugi način da se odgovori na isto pitanje — „da li je ovaj kredencijal ispravan” — pa savršeno staje u ulogu plugina (MySQL ima <code>authentication_ldap_simple</code>; SASL varijanta je komercijalna). Zaključavanje traži pamćenje ishoda između pokušaja, što je stanje jezgra, pa ga nikakva zamena plugina ne dodiruje.</p>
 </div>
@@ -542,7 +562,8 @@ Tutor (pi)
 <p>Dakle politika nad <em>vrednošću lozinke</em> nema gde da stane — i MySQL zato otvara treće mesto: <strong>komponentu</strong>. To je modul koji se učitava u server i koji jezgro poziva kad mu zatreba mišljenje:</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>INSTALL COMPONENT <span class="st">&#39;file://component_validate_password&#39;</span>;</span></code></pre></div>
 <blockquote>
-<p>„The <code>validate_password</code> component serves to improve security by requiring account passwords and enabling strength testing of potential passwords. … <code>validate_password</code> checks the password against the current password policy and rejects the password if it is weak (the statement returns an <code>ER_NOT_VALID_PASSWORD</code> error). <strong>This applies to the <code>ALTER USER</code>, <code>CREATE USER</code>, and <code>SET PASSWORD</code> statements.</strong>” — <a href="https://dev.mysql.com/doc/refman/8.4/en/validate-password.html">8.4.3 The Password Validation Component</a></p>
+<p>„The <code>validate_password</code> component serves to improve security by requiring account passwords and enabling strength testing of potential passwords. … <code>validate_password</code> checks the password against the current password policy and rejects the password if it is weak (the statement returns an <code>ER_NOT_VALID_PASSWORD</code> error). <strong>This applies to the <code>ALTER USER</code>, <code>CREATE USER</code>, and <code>SET PASSWORD</code> statements.</strong>”<br />
+— <a href="https://dev.mysql.com/doc/refman/8.4/en/validate-password.html">8.4.3 The Password Validation Component</a></p>
 </blockquote>
 <p>Podrazumevana podešavanja (sistemske promenljive <code>validate_password.*</code>): dužina 8, po jedno veliko/malo slovo, jedna cifra, jedan specijalni znak, <code>check_user_name</code> uključen. Može i rečnik zabranjenih reči preko <code>dictionary_file</code>.</p>
 <p><strong>Razlika plugin / komponenta, u jednoj rečenici:</strong> plugin odgovara na pitanje <em>„da li si ti taj”</em>, komponenta na pitanje <em>„da li je ova vrednost prihvatljiva”</em>. Prvi gleda identitet, drugi gleda podatak. Ni jedan ni drugi ne odlučuju o pristupu objektu — to ostaje Faza 2.</p>
@@ -564,7 +585,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 1. U komponenti <code>validate_password</code>, jer se sve provere nad tekstom nove lozinke stiču na istom mestu Correct answer: 4</p>
+<p>Your answer: 1. U komponenti <code>validate_password</code>, jer se sve provere nad tekstom nove lozinke stiču na istom mestu<br />
+Correct answer: 4</p>
 <p>Kriterijum: odluci treba istorija lozinki tog naloga, a to je stanje u tabeli <code>mysql.password_history</code> kojom upravlja jezgro. <code>validate_password</code> sudi isključivo o sastavu same vrednosti (dužina, znakovi, rečnik) i ne zna ništa o nalogu i njegovoj prošlosti. Provera se dešava pri postavljanju, ne pri narednoj prijavi.</p>
 </div>
 <div class="callout callout-abstract">
@@ -622,7 +644,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 4. Oboje sude isključivo o vrednostima koje im jezgro prosledi i sami ne čitaju stanje naloga Correct answer: 4</p>
+<p>Your answer: 4. Oboje sude isključivo o vrednostima koje im jezgro prosledi i sami ne čitaju stanje naloga<br />
+Correct answer: 4</p>
 <p>To je poenta celog poglavlja: proširivi delovi su funkcije nad prosleđenim ulazom, bez pristupa stanju. Vremenski se razlikuju (plugin radi pri prijavi, komponenta pri postavljanju lozinke), pa ih trenutak ne spaja. Zato nijedna politika koja zavisi od stanja naloga ne može biti proširiva.</p>
 </div>
 <div class="callout callout-abstract">
@@ -701,7 +724,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 4. Jer se lozinka ne može istovremeno promeniti u svim aplikacijama koje koriste isti nalog Correct answer: 4</p>
+<p>Your answer: 4. Jer se lozinka ne može istovremeno promeniti u svim aplikacijama koje koriste isti nalog<br />
+Correct answer: 4</p>
 <p>Priručnik navodi upravo taj scenario: mnogo servera, više aplikacija, periodična izmena kredencijala. Bez sekundarne lozinke postoji prozor u kom je nova lozinka na serveru, a stara još u konfiguraciji aplikacija — i sve padaju. Promena lozinke ne prekida već otvorene sesije, pa problem nije u njima nego u narednim povezivanjima.</p>
 </div>
 <div class="callout callout-abstract">
@@ -712,7 +736,8 @@ Tutor (pi)
 <h2 id="čvor-6-enterprise-firewall-jedini-izuzetak">Čvor 6 — Enterprise Firewall, jedini izuzetak</h2>
 <p>Od četrnaest mehanizama iz memoranduma 05, trinaest radi na besplatnom serveru. Četrnaesti ne — i vredi ga imenovati baš zato što <strong>ne staje u kriterijum</strong>.</p>
 <blockquote>
-<p>„MySQL Enterprise Edition includes MySQL Enterprise Firewall, an application-level firewall that enables database administrators to permit or deny SQL statement execution based on matching against <strong>lists of accepted statement patterns</strong>. … Each MySQL account registered with the firewall has its own statement allowlist.” — <a href="https://dev.mysql.com/doc/refman/8.4/en/firewall.html">8.4.7 MySQL Enterprise Firewall</a> (komercijalno izdanje)</p>
+<p>„MySQL Enterprise Edition includes MySQL Enterprise Firewall, an application-level firewall that enables database administrators to permit or deny SQL statement execution based on matching against <strong>lists of accepted statement patterns</strong>. … Each MySQL account registered with the firewall has its own statement allowlist.”<br />
+— <a href="https://dev.mysql.com/doc/refman/8.4/en/firewall.html">8.4.7 MySQL Enterprise Firewall</a> (komercijalno izdanje)</p>
 </blockquote>
 <p>Sve što smo do sada videli odlučuje na osnovu <strong>identiteta</strong> (ko si) ili <strong>objekta</strong> (nad čim radiš). Firewall odlučuje na osnovu <strong>oblika same naredbe</strong>: nalog se prvo pusti da radi u režimu učenja, napravi se spisak dozvoljenih obrazaca naredbi, i posle toga naredba koja ne liči ni na jedan obrazac biva odbijena — čak i ako nalog ima svaku potrebnu privilegiju.</p>
 <p>To je zato zanimljivo za rad: SQL injekcija ne krši nijednu privilegiju. Napadnuta aplikacija radi pod svojim potpuno legitimnim nalogom; samo je naredba drugačija nego inače. Nijedan mehanizam iz naše tabele to ne vidi — DAC sudi o paru (subjekat, objekat), a tu se ni subjekat ni objekat nisu promenili.</p>
@@ -734,7 +759,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 2. Odlučuje na osnovu oblika same naredbe, a ne na osnovu identiteta ni objekta Correct answer: 2</p>
+<p>Your answer: 2. Odlučuje na osnovu oblika same naredbe, a ne na osnovu identiteta ni objekta<br />
+Correct answer: 2</p>
 <p>Kontrola pristupa u MySQL-u sudi o paru (subjekat, objekat). Firewall uvodi treću dimenziju — tekst naredbe upoređen sa naučenim spiskom obrazaca — pa hvata napad u kom su i subjekat i objekat legitimni, a promenjen je samo upit. Radi posle Faze 1, nad naredbama već povezanog naloga, i ništa ne dodaje privilegijama.</p>
 </div>
 <div class="callout callout-abstract">
@@ -759,7 +785,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 1. Veza se odbija — izabran je uži red, a njegov <code>REQUIRE X509</code> proverava jezgro u Fazi 1 Correct answer: 1</p>
+<p>Your answer: 1. Veza se odbija — izabran je uži red, a njegov <code>REQUIRE X509</code> proverava jezgro u Fazi 1<br />
+Correct answer: 1</p>
 <p>Dva pravila zajedno: Faza 1 bira tačno jedan red (najuži host pobeđuje, nema povratka na širi), a <code>REQUIRE</code> je stanje u tom redu koje čita jezgro. Plugin vidi samo kredencijal i <code>authentication_string</code>, pa sertifikat nije njegov posao.</p>
 </div>
 <div class="callout callout-abstract">
@@ -847,8 +874,15 @@ Tutor (pi)
 <div class="callout-title">
 Student
 </div>
-<p>13:50:14 SELECT * FROM poliklinika.pacijent LIMIT 1 Error Code: 1146. Table ‘poliklinika.pacijent’ doesn’t exist 0.000 sec validate_password.changed_characters_percentage 0 validate_password.check_user_name ON validate_password.dictionary_file<br />
-validate_password.length 8 validate_password.mixed_case_count 1 validate_password.number_count 1 validate_password.policy MEDIUM validate_password.special_char_count 1 13:52:00 CREATE USER ‘slaba’@‘localhost’ IDENTIFIED BY ‘abc’ Error Code: 1819. Your password does not satisfy the current policy requirements 0.000 sec</p>
+<p>13:50:14 SELECT * FROM poliklinika.pacijent LIMIT 1 Error Code: 1146. Table ‘poliklinika.pacijent’ doesn’t exist 0.000 sec<br />
+validate_password.changed_characters_percentage 0<br />
+validate_password.check_user_name ON<br />
+validate_password.dictionary_file<br />
+validate_password.length 8<br />
+validate_password.mixed_case_count 1<br />
+validate_password.number_count 1<br />
+validate_password.policy MEDIUM<br />
+validate_password.special_char_count 1 13:52:00 CREATE USER ‘slaba’@‘localhost’ IDENTIFIED BY ‘abc’ Error Code: 1819. Your password does not satisfy the current policy requirements 0.000 sec</p>
 </div>
 <div class="callout callout-abstract">
 <div class="callout-title">
@@ -907,7 +941,8 @@ Tutor (pi)
 <div class="callout-title">
 Student
 </div>
-<p>probni@localhost 1 1 Pacijent 001 1967-12-23 Not sure if I did everyhting correct?</p>
+<p>probni@localhost 1 1 Pacijent 001 1967-12-23<br />
+Not sure if I did everyhting correct?</p>
 </div>
 <div class="callout callout-abstract">
 <div class="callout-title">
@@ -924,7 +959,8 @@ Tutor (pi)
 <p>Rekao sam: „uži red sa <code>USAGE</code> potpuno zaklanja širi red”. To važi <strong>samo za globalne privilegije</strong> iz <code>mysql.user</code>. Ne važi za privilegije na nivou baze i tabele — a upravo takvu smo dodelili (<code>GRANT SELECT ON poliklinika.*</code>).</p>
 <p>Razlog je da <strong>Faza 2 ne koristi red koji je Faza 1 izabrala.</strong> Ona radi svoje, nezavisno poklapanje u <code>mysql.db</code>:</p>
 <blockquote>
-<p>„The server looks in the <code>db</code> table for a match on the <code>Host</code>, <code>Db</code>, and <code>User</code> columns. <strong>The <code>Host</code> and <code>User</code> columns are matched to the connecting user’s host name and MySQL user name.</strong> … The wildcard characters <code>%</code> and <code>_</code> can be used in the <code>Host</code> and <code>Db</code> columns.” — <a href="https://dev.mysql.com/doc/refman/8.4/en/request-access.html">8.2.7 Access Control, Stage 2: Request Verification</a></p>
+<p>„The server looks in the <code>db</code> table for a match on the <code>Host</code>, <code>Db</code>, and <code>User</code> columns. <strong>The <code>Host</code> and <code>User</code> columns are matched to the connecting user’s host name and MySQL user name.</strong> … The wildcard characters <code>%</code> and <code>_</code> can be used in the <code>Host</code> and <code>Db</code> columns.”<br />
+— <a href="https://dev.mysql.com/doc/refman/8.4/en/request-access.html">8.2.7 Access Control, Stage 2: Request Verification</a></p>
 </blockquote>
 <p>Dakle <code>GRANT SELECT ON poliklinika.* TO 'probni'@'%'</code> upisuje red u <code>mysql.db</code> sa <code>Host='%'</code>, a <code>%</code> se poklapa sa klijentom koji dolazi sa <code>localhost</code>. Privilegija stiže iz reda koji <strong>nije</strong> onaj kojim si se autentifikovao. Zato <code>CURRENT_USER()</code> kaže <code>probni@localhost</code>, a <code>SELECT</code> svejedno radi.</p>
 <h2 id="tačna-podela-u-dve-rečenice">Tačna podela, u dve rečenice</h2>
@@ -1046,7 +1082,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 3. <code>CURRENT_USER()</code> je <code>app@localhost</code>, a <code>SELECT</code> nad <code>poliklinika</code> prolazi Correct answer: 3</p>
+<p>Your answer: 3. <code>CURRENT_USER()</code> je <code>app@localhost</code>, a <code>SELECT</code> nad <code>poliklinika</code> prolazi<br />
+Correct answer: 3</p>
 <p>Dve nezavisne stvari. Faza 1 bira uži red i <code>CURRENT_USER()</code> ga imenuje. Faza 2 privilegiju nad bazom traži sama, u <code>mysql.db</code>, gde se <code>Host</code> poredi sa hostom klijenta i sme da bude <code>%</code> — pa grant dat širem nalogu važi. Zato <code>CURRENT_USER()</code> imenuje nalog kojim si se autentifikovao, ali ne ograničava domet sesije.</p>
 </div>
 <div class="callout callout-abstract">

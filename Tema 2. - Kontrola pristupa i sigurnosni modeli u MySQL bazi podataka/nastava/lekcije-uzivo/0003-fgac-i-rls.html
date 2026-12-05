@@ -95,9 +95,10 @@ Kviz
 </div>
 <div class="callout callout-question">
 <div class="callout-title">
-Quiz — I don’t know
+Kviz — ne znam
 </div>
-<p>Your answer: I don’t know Correct answer: 3</p>
+<p>Your answer: I don’t know<br />
+Correct answer: 3</p>
 <p>Najuži nivo imenovanja objekta u grant tabelama je kolona (<code>mysql.columns_priv</code>): globalno → baza → tabela → kolona (+ rutine). Reda nema, jer red nije objekat sa imenom — on se identifikuje sadržajem, a grant tabela ume da zapiše samo ime. To je tačno rupa iz koje izrasta cela priča o RLS-u.</p>
 </div>
 <div class="callout callout-abstract">
@@ -122,7 +123,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 1. Sve kolone tabele Correct answer: 1</p>
+<p>Your answer: 1. Sve kolone tabele<br />
+Correct answer: 1</p>
 <p>Nivoi se sastavljaju po <code>OR</code>: $(-) db table column routine$. Uža dodela nikada ne sužava širu — svaki red u grant tabeli tvrdi „sme”, nijedan ne tvrdi „i ništa više”. To je nosivi čvor prošle lekcije.</p>
 </div>
 <div class="callout callout-abstract">
@@ -147,7 +149,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 1. Prolazi — pristup tabeli se proverava prema nalogu koji je pogled kreirao Correct answer: 1</p>
+<p>Your answer: 1. Prolazi — pristup tabeli se proverava prema nalogu koji je pogled kreirao<br />
+Correct answer: 1</p>
 <p>Kod <code>SQL SECURITY DEFINER</code> server proverava pristup izvornim tabelama pod nalogom iz <code>DEFINER</code> klauzule, a pozivalac treba samo privilegiju na samom pogledu. To je mehanizam pozajmljenog identiteta — i tačno ono što omogućava da pogled bude sigurnosna granica, a ne samo skraćenica.</p>
 </div>
 <div class="callout callout-abstract">
@@ -170,9 +173,10 @@ Kviz
 </div>
 <div class="callout callout-question">
 <div class="callout-title">
-Quiz — I don’t know
+Kviz — ne znam
 </div>
-<p>Your answer: I don’t know Correct answer: 4</p>
+<p>Your answer: I don’t know<br />
+Correct answer: 4</p>
 <p>Bez <code>WITH CHECK OPTION</code> MySQL ne proverava da li upisani red zadovoljava <code>WHERE</code> iz pogleda. Red ode u baznu tabelu (privilegije se proveravaju pod definer-om) i postane „nevidljiv” kroz sam pogled. Zato je <code>WITH CHECK OPTION</code> obavezan deo svake RLS emulacije koja dozvoljava pisanje.</p>
 </div>
 <div class="callout callout-abstract">
@@ -195,9 +199,10 @@ Kviz
 </div>
 <div class="callout callout-question">
 <div class="callout-title">
-Quiz — I don’t know
+Kviz — ne znam
 </div>
-<p>Your answer: I don’t know Correct answer: 3</p>
+<p>Your answer: I don’t know<br />
+Correct answer: 3</p>
 <p>Note: Nisam bas siguran sta je SQL SECURITY DEFINER</p>
 <p><code>CURRENT_USER()</code> je nalog čije se privilegije trenutno proveravaju — u definer kontekstu to je definer. <code>USER()</code> je nalog i host koji su se stvarno povezali i nikad se ne menja. Posledica za RLS emulaciju je ozbiljna: filter po <code>CURRENT_USER()</code> unutar <code>DEFINER</code> pogleda filtrira po pogrešnoj osobi.</p>
 </div>
@@ -312,7 +317,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 2. Zato što ništa uže od kolone nema ime kojim bi grant tabela mogla da ga zapiše Correct answer: 2</p>
+<p>Your answer: 2. Zato što ništa uže od kolone nema ime kojim bi grant tabela mogla da ga zapiše<br />
+Correct answer: 2</p>
 <p>Nivoi prate imenovanje objekta: <code>baza.tabela.kolona</code> (+ globalno, + rutine). Grant tabela ima kolone za imena, i ništa drugo — pa se privilegija može vezati samo za ono što ime ima. Ćelija, red, vremenski prozor: nemaju ime, nemaju gde da se upišu.</p>
 </div>
 <div class="callout callout-abstract">
@@ -341,7 +347,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 4. Red se identifikuje uslovom nad svojim sadržajem, a kolona fiksnim imenom iz šeme Correct answer: 4</p>
+<p>Your answer: 4. Red se identifikuje uslovom nad svojim sadržajem, a kolona fiksnim imenom iz šeme<br />
+Correct answer: 4</p>
 <p>Ime kolone je deo šeme: postoji pre podataka, ne menja se kad se podaci menjaju, i može se zapisati kao <code>VARCHAR</code>. Red nema takvo ime — „redovi doktora iz Nikšića” je <strong>uslov nad sadržajem</strong> (<code>tenant_id = 2</code>), predikat, a ne identifikator. Zanimljivo je da je i „ima ih previše” tačno kao opažanje, ali nije uzrok: čak i kad bi ih bilo tri, i dalje ne bi imali ime.</p>
 </div>
 <div class="callout callout-abstract">
@@ -376,7 +383,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 3. Uvodi novi nivo provere privilegija, uži od kolone, koji se proverava po redu Correct answer: 1</p>
+<p>Your answer: 3. Uvodi novi nivo provere privilegija, uži od kolone, koji se proverava po redu<br />
+Correct answer: 1</p>
 <p>Ništa se u mehanizmu privilegija ne menja — nema novog nivoa ni nove kolone. Pogled je samo još jedan imenovan objekat u šemi, a njegova definicija nosi predikat. Privilegija i dalje govori o imenu; ime sad slučajno znači „samo ovi redovi”.</p>
 </div>
 <div class="callout callout-abstract">
@@ -431,7 +439,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 1. Sve redove tabele <code>diagnoses</code>, upitom direktno nad tabelom Correct answer: 1</p>
+<p>Your answer: 1. Sve redove tabele <code>diagnoses</code>, upitom direktno nad tabelom<br />
+Correct answer: 1</p>
 <p>Filter živi u telu pogleda i pokreće se samo kad se upit piše nad pogledom. Grant na tabeli je zaseban red u grant tabeli i po OR-kompoziciji stoji sam za sebe — <code>SELECT * FROM diagnoses</code> prolazi i vraća sve podružnice. Pogled izoluje <strong>samo</strong> ako bazna tabela nije dostupna.</p>
 </div>
 <div class="callout callout-abstract">
@@ -469,7 +478,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 3. Zato što se kod <code>INVOKER</code> bezbednosti privilegije proveravaju samo pri kreiranju pogleda, ne pri upitu Correct answer: 4</p>
+<p>Your answer: 3. Zato što se kod <code>INVOKER</code> bezbednosti privilegije proveravaju samo pri kreiranju pogleda, ne pri upitu<br />
+Correct answer: 4</p>
 <p>Filter i dalje radi — <code>INVOKER</code> pogled uredno vraća samo svoje redove. Problem je što je taj pogled tada samo pogodnost: da bi ga uopšte koristio, nalogu su potrebne privilegije na baznim tabelama, pa ih može zaobići jednim direktnim upitom. Granicu pravi tek <code>DEFINER</code>, jer on dozvoljava da se pozivaocu bazna tabela oduzme.</p>
 </div>
 <div class="callout callout-abstract">
@@ -501,7 +511,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 3. Čiji se nalog koristi pri proveri prava na tabele koje telo pogleda čita Correct answer: 3</p>
+<p>Your answer: 3. Čiji se nalog koristi pri proveri prava na tabele koje telo pogleda čita<br />
+Correct answer: 3</p>
 <p>Provera se dešava uvek, u drugoj fazi, po svakom zahtevu, na istim nivoima. <code>SQL SECURITY</code> bira isključivo <strong>subjekat</strong> provere: definer ili pozivalac.</p>
 </div>
 <div class="callout callout-abstract">
@@ -528,7 +539,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 2. <code>CURRENT_USER()</code> → <code>doc_niksic@...</code>, <code>USER()</code> → <code>dbadmin@localhost</code> Correct answer: 1</p>
+<p>Your answer: 2. <code>CURRENT_USER()</code> → <code>doc_niksic@...</code>, <code>USER()</code> → <code>dbadmin@localhost</code><br />
+Correct answer: 1</p>
 <p><code>CURRENT_USER()</code> prati subjekat provere prava — u definer kontekstu to je definer. <code>USER()</code> prijavljuje nalog i host koji su se stvarno povezali i ne menja se nikad, ni u jednom kontekstu. To je isti par koji si sreo u zapisu o audit logu: opšti log beleži nalog koji se povezao, nikad efektivni definer nalog.</p>
 </div>
 <div class="callout callout-abstract">
@@ -565,7 +577,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 2. <code>dbadmin@localhost</code> Correct answer: 1</p>
+<p>Your answer: 2. <code>dbadmin@localhost</code><br />
+Correct answer: 1</p>
 <p><code>USER()</code> je ono što je klijent doneo pri konekciji — ime plus <strong>stvarni</strong> host — i ne menja ga ni definer kontekst ni wildcard uparivanje. <code>doc_niksic@%</code> bi bio <code>CURRENT_USER()</code> u običnom kontekstu, a <code>dbadmin@localhost</code> je <code>CURRENT_USER()</code> u ovom, definer kontekstu.</p>
 </div>
 <div class="callout callout-abstract">
@@ -627,7 +640,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 3. <code>CURRENT_USER()</code> Correct answer: 3</p>
+<p>Your answer: 3. <code>CURRENT_USER()</code><br />
+Correct answer: 3</p>
 <p><code>USER()</code> je zamrznut pri loginu. <code>CURRENT_USER()</code> prati subjekat provere prava, pa se menja čim se uđe u definer kontekst — i vraća na staro po izlasku.</p>
 </div>
 <div class="callout callout-abstract">
@@ -652,7 +666,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 2. <code>USER()</code> → <code>nurse_podgorica@10.0.0.7</code>, <code>CURRENT_USER()</code> → <code>dbadmin@localhost</code> Correct answer: 2</p>
+<p>Your answer: 2. <code>USER()</code> → <code>nurse_podgorica@10.0.0.7</code>, <code>CURRENT_USER()</code> → <code>dbadmin@localhost</code><br />
+Correct answer: 2</p>
 <p><code>USER()</code> je zamrznut pri loginu, pa ostaje <code>nurse_podgorica</code> sa stvarnim hostom. <code>CURRENT_USER()</code> je subjekat provere prava, a u <code>SQL SECURITY DEFINER</code> telu to je definer. Treća opcija bi bila tačna da je pogled <code>SQL SECURITY INVOKER</code>.</p>
 </div>
 <div class="callout callout-abstract">
@@ -688,7 +703,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 3. Podatak po kome se filtrira dolazi od klijenta, a ne od servera Correct answer: 3</p>
+<p>Your answer: 3. Podatak po kome se filtrira dolazi od klijenta, a ne od servera<br />
+Correct answer: 3</p>
 <p>Kod A identitet garantuje sam server: nalog je autentifikovan i klijent ga ne može falsifikovati. Kod B i C server prima broj — iz <code>SET</code> naredbe ili iz parametra — i nema načina da zna da li je taj broj zaslužen. Zaštita se seli iz baze u aplikaciju.</p>
 </div>
 <div class="callout callout-abstract">
@@ -722,7 +738,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 3. Server odbije upis, jer red ne zadovoljava uslov iz definicije pogleda Correct answer: 2</p>
+<p>Your answer: 3. Server odbije upis, jer red ne zadovoljava uslov iz definicije pogleda<br />
+Correct answer: 2</p>
 <p>Bez <code>WITH CHECK OPTION</code> uslov pogleda ne učestvuje u putanji upisa. Prava se proveravaju po definer-u, pa upis prolazi, a red završi izvan opsega pogleda — vidljiv svima ostalima, nevidljiv onom ko ga je uneo.</p>
 </div>
 <div class="callout callout-abstract">
@@ -754,7 +771,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 2. Ažurivi pogledi ne bi mogli da postoje, jer se uslov ne može izračunati pre upisa Correct answer: 4</p>
+<p>Your answer: 2. Ažurivi pogledi ne bi mogli da postoje, jer se uslov ne može izračunati pre upisa<br />
+Correct answer: 4</p>
 <p>Klauzula postoji baš zato što podrazumevano ponašanje ne proverava upis. Njeno postojanje je najjednostavniji dokaz da uslov pogleda sam po sebi ne ograničava pisanje. (<code>CASCADED</code>/<code>LOCAL</code> uređuju samo koliko duboko se proverava, ne da li se proverava.)</p>
 </div>
 <div class="callout callout-abstract">
@@ -813,7 +831,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 1. Izmena prođe i red nestane iz pogleda Correct answer: 1</p>
+<p>Your answer: 1. Izmena prođe i red nestane iz pogleda<br />
+Correct answer: 1</p>
 <p>Bez klauzule server ne poredi novi red sa uslovom pogleda. Izmena se izvrši, red i dalje postoji u <code>patients</code>, ali ispadne iz opsega pogleda — nalog ga više ne vidi niti može da ga vrati. Sa <code>WITH CHECK OPTION</code> isti <code>UPDATE</code> bi pao na <code>ERROR 1369</code>.</p>
 </div>
 <div class="callout callout-abstract">
@@ -848,7 +867,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 4. Politika se ne može vezati za tabelu, nego samo za pristupni put, pa svaka druga putanja mora ručno da se zatvori Correct answer: 4</p>
+<p>Your answer: 4. Politika se ne može vezati za tabelu, nego samo za pristupni put, pa svaka druga putanja mora ručno da se zatvori<br />
+Correct answer: 4</p>
 <p>Filtriranje po sadržaju je trivijalno — to je običan <code>WHERE</code>. Kolone-privilegije postoje. Pogledi se uredno dodeljuju. Jedino što stvarno nedostaje je mesto na koje bi se politika zakačila tako da važi bez obzira na to kojim putem se tabeli prilazi.</p>
 </div>
 <div class="callout callout-abstract">
@@ -932,7 +952,11 @@ Tutor (pi)
 <div class="callout-title">
 Student
 </div>
-<p>ko_se_konektovao cija_se_prava_proveravaju doc_podgorica@localhost dbadmin@localhost 12:19:34 INSERT INTO v_bez_provere VALUES (1, 3) 1 row(s) affected 0.000 sec 12:19:40 INSERT INTO v_sa_proverom VALUES (2, 3) Error Code: 1369. CHECK OPTION failed ‘poliklinika.v_sa_proverom’ 0.000 sec 12:19:51 SELECT * FROM t_proba LIMIT 0, 1000 1 row(s) returned 0.000 sec / 0.000 sec 12:19:59 SELECT * FROM v_bez_provere LIMIT 0, 1000 0 row(s) returned 0.000 sec / 0.000 sec</p>
+<p>ko_se_konektovao cija_se_prava_proveravaju<br />
+doc_podgorica@localhost dbadmin@localhost 12:19:34 INSERT INTO v_bez_provere VALUES (1, 3) 1 row(s) affected 0.000 sec<br />
+12:19:40 INSERT INTO v_sa_proverom VALUES (2, 3) Error Code: 1369. CHECK OPTION failed ‘poliklinika.v_sa_proverom’ 0.000 sec<br />
+12:19:51 SELECT * FROM t_proba LIMIT 0, 1000 1 row(s) returned 0.000 sec / 0.000 sec<br />
+12:19:59 SELECT * FROM v_bez_provere LIMIT 0, 1000 0 row(s) returned 0.000 sec / 0.000 sec</p>
 </div>
 <div class="callout callout-abstract">
 <div class="callout-title">

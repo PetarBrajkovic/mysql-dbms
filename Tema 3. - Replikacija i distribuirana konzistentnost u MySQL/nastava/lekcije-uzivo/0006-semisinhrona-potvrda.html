@@ -27,10 +27,20 @@ Student
 Učitana veština: teach
 </div>
 </div>
-<p>Chapter 4 – Semisinhrona replikacija i značenje potvrde (ticket 16, .scratch/replikacija/issues/16-chapter-4-semisync.md). Lesson half only; do not write the paper prose this session.</p>
-<p>Teach me what a semisync acknowledgement actually means: - AFTER_SYNC vs AFTER_COMMIT: what each waits for, and the window where a client can read a transaction that a failover then erases. - The timeout that silently degrades semisync back to async, and how an operator could notice. - Why acknowledgement cost is a network-distance story (the 2×2 durability matrix from tickets 10 and 15).</p>
-<p>You may re-teach any distributed-systems background I’ve forgotten (acks, durability, failover). Lessons get the long theory budget. Everything in Serbian must follow serbian-grammar, with no Croatianisms and the terms from GLOSSARY.md.</p>
-<p>Run the visibility-window and failed-source-rejoin measurements (memo 04 claims 2, 3 and 6) as part of the lesson, so I see them live, not just read about them. Use the 3307/3308/3309 sandbox in the async state. Start the instances with examples/00-setup/topology.ps1, and leave port 3306 alone. Use mysqlsh JS with held sessions for the sub-second window.</p>
+<p>Chapter 4 – Semisinhrona replikacija i značenje potvrde (ticket 16,<br />
+.scratch/replikacija/issues/16-chapter-4-semisync.md). Lesson half only; do not write the paper prose this session.</p>
+<p>Teach me what a semisync acknowledgement actually means:<br />
+- AFTER_SYNC vs AFTER_COMMIT: what each waits for, and the window where a client can read a transaction that a<br />
+failover then erases.<br />
+- The timeout that silently degrades semisync back to async, and how an operator could notice.<br />
+- Why acknowledgement cost is a network-distance story (the 2×2 durability matrix from tickets 10 and 15).</p>
+<p>You may re-teach any distributed-systems background I’ve forgotten (acks, durability, failover). Lessons get the<br />
+long theory budget. Everything in Serbian must follow serbian-grammar, with no Croatianisms and the terms from<br />
+GLOSSARY.md.</p>
+<p>Run the visibility-window and failed-source-rejoin measurements (memo 04 claims 2, 3 and 6) as part of the lesson,<br />
+so I see them live, not just read about them. Use the 3307/3308/3309 sandbox in the async state. Start the instances<br />
+with examples/00-setup/topology.ps1, and leave port 3306 alone. Use mysqlsh JS with held sessions for the sub-second<br />
+window.</p>
 </div>
 <div class="callout callout-question">
 <div class="callout-title">
@@ -85,7 +95,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 1. Komituje T, jer se T nalazi u binarnom logu Correct answer: 1</p>
+<p>Your answer: 1. Komituje T, jer se T nalazi u binarnom logu<br />
+Correct answer: 1</p>
 <p>Binarni log je jedina tačka odluke dvofaznog komitovanja. Pripremljena transakcija koja postoji u binarnom logu se komituje (tačka pada B), a ona koje nema u binarnom logu se poništava (tačka A). Razlog: čim je T u binarnom logu, replike su je možda već preuzele, pa bi njeno poništavanje razdvojilo izvor i replike.</p>
 </div>
 <div class="callout callout-question">
@@ -104,7 +115,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 4. Samo pad operativnog sistema ili nestanak struje Correct answer: 4</p>
+<p>Your answer: 4. Samo pad operativnog sistema ili nestanak struje<br />
+Correct answer: 4</p>
 <p>Sa sync_binlog = 0 binarni log se upisuje pozivom write(), pa podaci stoje u kešu operativnog sistema. Pad procesa mysqld ne briše keš OS-a, pa OS ipak upiše te podatke na disk. Pad operativnog sistema ili nestanak struje briše keš, pa se gubi deo binarnog loga koji nije prošao fsync.</p>
 </div>
 <div class="callout callout-abstract">
@@ -127,9 +139,10 @@ Kviz
 </div>
 <div class="callout callout-question">
 <div class="callout-title">
-Quiz — I don’t know
+Kviz — ne znam
 </div>
-<p>Your answer: I don’t know Correct answer: 3</p>
+<p>Your answer: I don’t know<br />
+Correct answer: 3</p>
 <p>Potvrdu šalje nit prijema kada upiše događaje transakcije u relay log (i nad njim uradi flush). Nit primene to tek kasnije primenjuje, pa potvrđena transakcija ne mora biti vidljiva na replici. Provera sukoba je pojam iz Group Replication-a, ne iz semisinhrone replikacije.</p>
 </div>
 <div class="callout callout-question">
@@ -146,9 +159,10 @@ Kviz
 </div>
 <div class="callout callout-question">
 <div class="callout-title">
-Quiz — I don’t know
+Kviz — ne znam
 </div>
-<p>Your answer: I don’t know Correct answer: 4</p>
+<p>Your answer: I don’t know<br />
+Correct answer: 4</p>
 <p>Note: Pretpostavljam 4. ili 3.</p>
 <p>Samo nit prijema razgovara sa izvorom: preuzima događaje od niti koja šalje log i upisuje ih u relay log. Nit primene čita isključivo lokalni relay log. Bez niti prijema ništa novo ne ulazi u relay log, pa T ne stiže na 3309 sve dok se nit prijema ne pokrene.</p>
 </div>
@@ -168,7 +182,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 2. Čim je red upisan u binarni log Correct answer: 4</p>
+<p>Your answer: 2. Čim je red upisan u binarni log<br />
+Correct answer: 4</p>
 <p>Vidljivost za druge sesije određuje InnoDB: red postaje vidljiv kada InnoDB komituje transakciju. Upis u binarni log to ne čini (to je još priprema pa odluka u dvofaznom komitovanju), a trenutak kada klijent A primi OK je zaseban događaj koji može doći i kasnije. Upravo taj razmak između komitovanja u InnoDB-u i odgovora klijentu je tema današnje lekcije.</p>
 </div>
 <div class="callout callout-question">
@@ -185,9 +200,10 @@ Kviz
 </div>
 <div class="callout callout-question">
 <div class="callout-title">
-Quiz — I don’t know
+Kviz — ne znam
 </div>
-<p>Your answer: I don’t know Correct answer: 4</p>
+<p>Your answer: I don’t know<br />
+Correct answer: 4</p>
 <p>Obično čitanje (SELECT bez zaključavanja) u InnoDB-u čita snimak podataka i vidi samo transakcije koje je InnoDB već komitovao. Pripremljena transakcija nije komitovana, pa je B ne vidi i ne čeka na nju. Binarni log odlučuje šta će oporavak uraditi posle pada, a o vidljivosti za druge sesije odlučuje InnoDB.</p>
 </div>
 <div class="callout callout-question">
@@ -206,7 +222,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 3. T je izgubljena, iako je klijent dobio OK Correct answer: 3</p>
+<p>Your answer: 3. T je izgubljena, iako je klijent dobio OK<br />
+Correct answer: 3</p>
 <p>Asinhroni izvor šalje OK pre nego što je ijedna replika videla transakciju. Mrtav izvor ne šalje ništa, a novi izvor ne može da čita njegov disk, pa je T izgubljena na novom izvoru. Šta se dešava kada se stari izvor vrati i ima T u svom binarnom logu, deo je današnje lekcije.</p>
 </div>
 <div class="callout callout-question">
@@ -225,7 +242,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 2. Grešku posle oko 1 s, transakcija je poništena Correct answer: 3</p>
+<p>Your answer: 2. Grešku posle oko 1 s, transakcija je poništena<br />
+Correct answer: 3</p>
 <p>Posle isteka vremena izvor prestaje da čeka, komituje i vraća običan OK; klijent ne saznaje da potvrde nije bilo. Izvor se istovremeno prebacuje u asinhroni režim i u njemu ostaje dok se replika ne vrati. To je izmereno na našoj topologiji (zapis 0001): prvi COMMIT je trajao 1 004 293 µs, drugi 782 µs.</p>
 </div>
 <div class="callout callout-abstract">
@@ -327,7 +345,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 4. U relay logu, ali nije primenjena na tabele Correct answer: 4</p>
+<p>Your answer: 4. U relay logu, ali nije primenjena na tabele<br />
+Correct answer: 4</p>
 <p>Nit prijema radi nezavisno od niti primene: preuzima T od izvora i upisuje je u relay log. Pošto je nit primene zaustavljena, T ostaje u stanju (b): u relay logu je, ali nije primenjena, pa nije vidljiva na replici.</p>
 </div>
 <div class="callout callout-abstract">
@@ -369,7 +388,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 1. Sesija B ne vidi T; posle pada oporavak komituje T Correct answer: 1</p>
+<p>Your answer: 1. Sesija B ne vidi T; posle pada oporavak komituje T<br />
+Correct answer: 1</p>
 <p>Ova dva odgovora daju dva različita dela sistema. Vidljivost određuje InnoDB: T još nije komitovana u InnoDB-u, pa je B ne vidi (i ne čeka na nju, jer čita snimak). Oporavak određuje binarni log: T je u binarnom logu, pa je oporavak komituje.</p>
 </div>
 <div class="callout callout-abstract">
@@ -413,7 +433,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 1. Kad nit prijema upiše T u relay log i uradi fsync Correct answer: 1</p>
+<p>Your answer: 1. Kad nit prijema upiše T u relay log i uradi fsync<br />
+Correct answer: 1</p>
 <p>Stanje (a) je samo u memoriji, pa nestaje sa padom procesa. Primena (c) bi bila sigurna, ali je nepotrebno spora: za oporavak je dovoljno da T bude na disku replike, jer nit primene posle ponovnog pokretanja nastavlja iz relay loga. Najraniji siguran trenutak je (b). Upravo to piše u priručniku za 8.4: „The replica acknowledges receipt of a transaction’s events only after the events have been written to its relay log and flushed to disk.“ Napomena: odgovor bez fsync-a bi preživeo pad procesa replike, ali ne i pad njenog operativnog sistema (lekcija 0005), pa se MySQL odlučio za fsync.</p>
 </div>
 <div class="callout callout-abstract">
@@ -458,7 +479,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 1. Samo u AFTER_COMMIT Correct answer: 1</p>
+<p>Your answer: 1. Samo u AFTER_COMMIT<br />
+Correct answer: 1</p>
 <p>U AFTER_COMMIT izvor čeka između koraka 3 i 4: InnoDB je već komitovao T, pa je B vidi, dok A još čeka OK. U AFTER_SYNC izvor čeka između koraka 2 i 3: T je u binarnom logu, ali je InnoDB još nije komitovao, pa je B ne vidi. Priručnik za AFTER_COMMIT: „other clients can see the committed transaction before the committing client.“</p>
 </div>
 <div class="callout callout-abstract">
@@ -551,7 +573,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 1. A dobija grešku veze; red 2001 ne postoji na 3308 Correct answer: 1</p>
+<p>Your answer: 1. A dobija grešku veze; red 2001 ne postoji na 3308<br />
+Correct answer: 1</p>
 <p>A nikad nije dobio OK: njegova veza je pukla dok je čekao potvrdu, pa A dobija grešku veze i ne zna da li je upis uspeo. Red 2001 nikad nije stigao na 3308, jer je nit prijema bila zaustavljena, pa ga novi izvor nema. Anomalija je u sesiji B: B je pročitala red i možda je na osnovu njega već nešto uradila, a sada taj red ne postoji. Pisac nije izgubio ništa što mu je potvrđeno, ali je čitalac video podatak koji je failover izbrisao.</p>
 </div>
 <div class="callout callout-abstract">
@@ -601,9 +624,10 @@ Kviz
 </div>
 <div class="callout callout-question">
 <div class="callout-title">
-Quiz — I don’t know
+Kviz — ne znam
 </div>
-<p>Your answer: I don’t know Correct answer: 3</p>
+<p>Your answer: I don’t know<br />
+Correct answer: 3</p>
 <p>Note: Nisam siguran, idealno bi bilo da ga preuzume od 3307</p>
 <p>Red je bio komitovan u InnoDB-u (i u binarnom logu), pa ga oporavak zadržava. Povezivanje po GTID-u proverava samo da li replika ima GTID-ove sa UUID-om novog izvora koje sam izvor nema (greška 1885). Višak na 3307 nosi UUID samog 3307, pa ga ta provera ne vidi. Zato očekujem da povezivanje prođe bez greške, a da se podaci tiho razlikuju. Replikacija teče samo od izvora ka replici, pa 3308 ništa ne preuzima od 3307. Ovo je predviđanje. Sada ga merimo.</p>
 </div>
@@ -667,7 +691,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 4. Oporavak komituje id = 3001; 3307 opet ima višak Correct answer: 4</p>
+<p>Your answer: 4. Oporavak komituje id = 3001; 3307 opet ima višak<br />
+Correct answer: 4</p>
 <p>AFTER_SYNC čeka posle koraka 2: transakcija je već upisana u binarni log i nad njim je urađen fsync, a u InnoDB-u je samo pripremljena. Pravilo oporavka iz lekcije 0005 kaže da se pripremljena transakcija koja postoji u binarnom logu komituje. Oporavak ne zna ništa o semisinhronoj replikaciji ni o potvrdi, pa komituje transakciju koju niko nije potvrdio i niko nije video. Klijenti su zaštićeni (failover je bez gubitka), ali stari izvor ponovo ima višak. Zato priručnik i za AFTER_SYNC kaže da se stari izvor mora odbaciti.</p>
 </div>
 <div class="callout callout-abstract">
@@ -826,7 +851,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 2. Preko noći je 4 120 komitova dobilo OK bez potvrde Correct answer: 2</p>
+<p>Your answer: 2. Preko noći je 4 120 komitova dobilo OK bez potvrde<br />
+Correct answer: 2</p>
 <p>no_tx broji komitove koji su završeni bez potvrde replike, tj. u periodu kada se izvor vratio na asinhroni režim. Klijenti su za njih dobili običan OK, pa niko nije prijavio grešku. Status ON pokazuje samo da je semisinhrona replikacija ponovo uključena sada; brojač ostaje kao jedini trag. Te transakcije nisu nužno izgubljene: replike su ih kasnije preuzele kad su se vratile. Ali da je izvor pao u tom periodu, mogle su biti izgubljene, kao kod asinhrone replikacije.</p>
 </div>
 <div class="callout callout-abstract">
@@ -837,7 +863,9 @@ Tutor (pi)
 <p><strong>Motivacija:</strong> memo 04 je tvrdio da semisinhrona replikacija pravi commit 10 do 1000 puta sporijim. U zapisu 0001 je na našoj topologiji izmereno nešto sasvim drugo. Ko je u pravu? Oboje, i razlog je jednostavan.</p>
 <p><strong>Bezuslovna istina (priručnik):</strong> usporenje je „at least the TCP/IP roundtrip time to send the commit to the replica and wait for the acknowledgment of receipt by the replica“. Potvrda je <strong>jedno povratno putovanje</strong> preko mreže (plus fsync relay loga na replici).</p>
 <p><strong>Komitovanje je zbir delova:</strong></p>
-<p>$$ t_{} t_{} + t_{} + t_{} $$</p>
+<p>$$<br />
+t_{} t_{} + t_{} + t_{}<br />
+$$</p>
 <p>Matrica iz lekcije 0005 određuje prva dva sabirka. Mreža određuje treći. Merenje iz zapisa 0001 (300 komitova po polju, loopback, na našoj topologiji):</p>
 <table>
 <colgroup>
@@ -914,7 +942,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 4. Commit postaje znatno sporiji, potvrda nadjača fsync Correct answer: 4</p>
+<p>Your answer: 4. Commit postaje znatno sporiji, potvrda nadjača fsync<br />
+Correct answer: 4</p>
 <p>Potvrda košta najmanje jedno povratno putovanje do replike. Na loopback-u je to desetine mikrosekundi i nestaje pored dva fsync-a (~900 µs). Na 1000 km povratno putovanje je najmanje ~10 ms (svetlost u vlaknu ~200 000 km/s), pa postaje dominantan trošak komitovanja. Merenje na loopback-u ne kaže da je potvrda besplatna, nego da je na toj udaljenosti jeftinija od diska.</p>
 </div>
 <div class="callout callout-abstract">
@@ -995,7 +1024,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 4. Deo od 50 transakcija sa OK-om može biti izgubljen Correct answer: 4</p>
+<p>Your answer: 4. Deo od 50 transakcija sa OK-om može biti izgubljen<br />
+Correct answer: 4</p>
 <p>Posle prvog isteka vremena izvor je prešao u asinhroni režim, pa su klijenti dobijali OK bez ikakve potvrde. Garancija bez gubitka koju daje AFTER_SYNC važi samo dok je semisinhrona replikacija zaista uključena. Za transakcije komitovane u asinhronom periodu važi pravilo asinhrone replikacije: ako replika nije stigla da ih preuzme, failover ih briše iako je klijent dobio OK.</p>
 </div>
 <div class="callout callout-abstract">
@@ -1045,18 +1075,37 @@ Tutor (pi)
 Tutor (pi)
 </div>
 <p>Lekcija je gotova i otvorena u pregledaču. Sva četiri merenja (M1–M4) urađena su uživo. Prozu za rad nisam pisao, to ide u sledećoj sesiji.</p>
-<p><strong>Šta su merenja pokazala</strong> (claims 2, 3 i 6 iz memoa 04): - <strong>Prozor vidljivosti:</strong> pod <code>AFTER_SYNC</code> je 0 ms, a pod <code>AFTER_COMMIT</code> 3005 ms. Potvrdu sam namerno zadržao tako što sam zaustavio niti prijema, a istek vremena je bio 3000 ms. - <strong>Anomalija pod <code>AFTER_COMMIT</code> se ponavlja:</strong> sesija B je pročitala red id = 2001. Posle pada procesa i failover-a na 3308 taj red ne postoji ni na jednom serveru koji radi. Pisac je dobio grešku veze, a ne OK, pa je anomalija kod čitaoca. - <strong>Stari izvor (claim 6):</strong> posle pada pod oba režima ima transakciju koju novi izvor nema. Pod <code>AFTER_SYNC</code> ju je oporavak komitovao iako je niko nije potvrdio ni video. - <strong>Ponovno povezivanje prolazi bez ijedne greške:</strong> Yes/Yes, <code>Seconds_Behind_Source</code> 0, a <code>CHECKSUM TABLE</code> se razlikuje. Claim 6 je tačan po suštini, ali ne po mehanizmu: memo očekuje greške replikacije, a razlika u podacima je tiha.</p>
-<p><strong>Ispravke memoa 04:</strong> - <code>Rpl_semi_sync_source_timeouted</code> ne postoji u 8.4. - <code>Rpl_semi_sync_source_clients</code> nije pouzdan signal: ostao je 2 i sa zaustavljenim nitima prijema. - Memo navodi pet signala, ne sedam kako piše u ticketu. Novu listu od sedam signala, napravljenu iz onoga što server zaista prikazuje, upisao sam u zapis merenja.</p>
-<p><strong>Dve tvrdnje koje sam izrekao iz sećanja</strong> treba proveriti pre nego što uđu u rad. Označene su u zapisu merenja: - da je <code>AFTER_COMMIT</code> bio jedini način rada pre MySQL-a 5.7.2; - da 8.4 nema mehanizam koji pri oporavku odbacuje transakcije bez potvrde. Ovo je tvrdnja o odsustvu, proverena samo u priručniku, a izvori drugog nivoa još nisu.</p>
+<p><strong>Šta su merenja pokazala</strong> (claims 2, 3 i 6 iz memoa 04):<br />
+- <strong>Prozor vidljivosti:</strong> pod <code>AFTER_SYNC</code> je 0 ms, a pod <code>AFTER_COMMIT</code> 3005 ms. Potvrdu sam namerno zadržao tako što sam zaustavio niti prijema, a istek vremena je bio 3000 ms.<br />
+- <strong>Anomalija pod <code>AFTER_COMMIT</code> se ponavlja:</strong> sesija B je pročitala red id = 2001. Posle pada procesa i failover-a na 3308 taj red ne postoji ni na jednom serveru koji radi. Pisac je dobio grešku veze, a ne OK, pa je anomalija kod čitaoca.<br />
+- <strong>Stari izvor (claim 6):</strong> posle pada pod oba režima ima transakciju koju novi izvor nema. Pod <code>AFTER_SYNC</code> ju je oporavak komitovao iako je niko nije potvrdio ni video.<br />
+- <strong>Ponovno povezivanje prolazi bez ijedne greške:</strong> Yes/Yes, <code>Seconds_Behind_Source</code> 0, a <code>CHECKSUM TABLE</code> se razlikuje. Claim 6 je tačan po suštini, ali ne po mehanizmu: memo očekuje greške replikacije, a razlika u podacima je tiha.</p>
+<p><strong>Ispravke memoa 04:</strong><br />
+- <code>Rpl_semi_sync_source_timeouted</code> ne postoji u 8.4.<br />
+- <code>Rpl_semi_sync_source_clients</code> nije pouzdan signal: ostao je 2 i sa zaustavljenim nitima prijema.<br />
+- Memo navodi pet signala, ne sedam kako piše u ticketu. Novu listu od sedam signala, napravljenu iz onoga što server zaista prikazuje, upisao sam u zapis merenja.</p>
+<p><strong>Dve tvrdnje koje sam izrekao iz sećanja</strong> treba proveriti pre nego što uđu u rad. Označene su u zapisu merenja:<br />
+- da je <code>AFTER_COMMIT</code> bio jedini način rada pre MySQL-a 5.7.2;<br />
+- da 8.4 nema mehanizam koji pri oporavku odbacuje transakcije bez potvrde. Ovo je tvrdnja o odsustvu, proverena samo u priručniku, a izvori drugog nivoa još nisu.</p>
 <p>Topologija je vraćena u asinhrono stanje mirovanja i <code>gtid_executed</code> je identičan na sva tri čvora. Prazna tabela <code>poliklinika.semisync_demo</code> je ostala, a briše se sa <code>09-restore.ps1 -DropTable</code>. Port 3306 nije diran.</p>
 <p>Ako ti nešto iz lekcije nije jasno, pitaj ovde.</p>
-<p>Fajlovi su u <code>C:\Faks\Sistemi Baza\Tema 3. - Replikacija i distribuirana konzistentnost u MySQL\</code>: - <code>lessons\0004-semisinhrona-potvrda.html</code> (lekcija, 5 slika iz <code>viz\viz-l04-*</code>) - <code>reference\semisinhrona-potvrda.html</code> - <code>examples\03-semisync\</code> (<code>01</code>–<code>04</code>, <code>09-restore.ps1</code>, <code>README.md</code>) - <code>learning-records\0006-semisync-acknowledgement.md</code> (indeks i stalna ograničenja ažurirani) - <code>.scratch\replikacija\measurements\0006-semisync-acknowledgement.md</code> - <code>GLOSSARY.md</code> (§1b, nova potsekcija sa terminima za poglavlje 4) - <code>.scratch\replikacija\issues\16-chapter-4-semisync.md</code> (dodat komentar o rezultatima)</p>
+<p>Fajlovi su u <code>C:\Faks\Sistemi Baza\Tema 3. - Replikacija i distribuirana konzistentnost u MySQL\</code>:<br />
+- <code>lessons\0004-semisinhrona-potvrda.html</code> (lekcija, 5 slika iz <code>viz\viz-l04-*</code>)<br />
+- <code>reference\semisinhrona-potvrda.html</code><br />
+- <code>examples\03-semisync\</code> (<code>01</code>–<code>04</code>, <code>09-restore.ps1</code>, <code>README.md</code>)<br />
+- <code>learning-records\0006-semisync-acknowledgement.md</code> (indeks i stalna ograničenja ažurirani)<br />
+- <code>.scratch\replikacija\measurements\0006-semisync-acknowledgement.md</code><br />
+- <code>GLOSSARY.md</code> (§1b, nova potsekcija sa terminima za poglavlje 4)<br />
+- <code>.scratch\replikacija\issues\16-chapter-4-semisync.md</code> (dodat komentar o rezultatima)</p>
 </div>
 <div class="callout callout-quote">
 <div class="callout-title">
 Student
 </div>
-<p>cd examples\03-semisync .\01-semisync-on.ps1 # semisync ON, 2 clients, AFTER_SYNC .\02-window.ps1 -WaitPoint AFTER_SYNC -Id 1001 # writer = separate mysqlsh process, .\02-window.ps1 -WaitPoint AFTER_COMMIT -Id 1002 # reader = held mys ovo mi je malo iseceno jer je u sekcijij za pokreni ovo a nema scroll bar horizontalni</p>
+<p>cd examples\03-semisync<br />
+.\01-semisync-on.ps1 # semisync ON, 2 clients, AFTER_SYNC<br />
+.\02-window.ps1 -WaitPoint AFTER_SYNC -Id 1001 # writer = separate mysqlsh process,<br />
+.\02-window.ps1 -WaitPoint AFTER_COMMIT -Id 1002 # reader = held mys ovo mi je malo iseceno jer je u sekcijij za pokreni ovo a nema scroll bar horizontalni</p>
 </div>
 <div class="callout callout-abstract">
 <div class="callout-title">
@@ -1103,7 +1152,11 @@ Tutor (pi)
 Tutor (pi)
 </div>
 <p>U zajednički <code>../assets/lesson.css</code> sam dodao široki prikaz i proverio ga u pregledaču bez prozora (headless Edge, širina 1600 px). Raspored je kakav smo hteli: tekst je ostao uzak, a slike i kod su široki.</p>
-<p>Na šta se promena odnosi: - <strong>Tekst:</strong> ostaje u koloni od 42rem (oko 820 px), da red i dalje ima udobnih 70 do 80 znakova. - <strong>Slike, blokovi koda, „Pokreni u PowerShell-u“ okviri i uporedne tabele:</strong> šire se na <strong>62rem (oko 1200 px)</strong> i centrirani su na tekst. Na manjem ekranu nikad nisu širi od prozora. - <strong>Pasusi unutar okvira „Pokreni…“ i natpisi ispod slika:</strong> zadržavaju širinu teksta, pa se i oni čitaju lako. - <strong>Štampa:</strong> ostaje kako je bila, bez širenja.</p>
+<p>Na šta se promena odnosi:<br />
+- <strong>Tekst:</strong> ostaje u koloni od 42rem (oko 820 px), da red i dalje ima udobnih 70 do 80 znakova.<br />
+- <strong>Slike, blokovi koda, „Pokreni u PowerShell-u“ okviri i uporedne tabele:</strong> šire se na <strong>62rem (oko 1200 px)</strong> i centrirani su na tekst. Na manjem ekranu nikad nisu širi od prozora.<br />
+- <strong>Pasusi unutar okvira „Pokreni…“ i natpisi ispod slika:</strong> zadržavaju širinu teksta, pa se i oni čitaju lako.<br />
+- <strong>Štampa:</strong> ostaje kako je bila, bez širenja.</p>
 <p>Pošto je stylesheet zajednički, promena odmah važi za sve lekcije i kartice za podsećanje, i iz Tema 1 i 2. Uzane definicione tabele (<code>table.exp</code>) namerno nisam širio, jer bi sa samo dve kolone kratkog teksta delovale prazno.</p>
 <p>Osveži lekciju u pregledaču (Ctrl+F5) da vidiš promenu.</p>
 </div>

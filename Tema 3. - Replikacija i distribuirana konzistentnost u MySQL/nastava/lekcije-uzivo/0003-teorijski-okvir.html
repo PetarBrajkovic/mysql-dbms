@@ -27,12 +27,25 @@ Student
 Učitana veština: teach
 </div>
 </div>
-<p>Lesson 1 of Tema 3, for the map ticket “Chapter 2 - Teorijski okvir: modeli konzistentnosti, CAP/PACELC i konsenzus” (.scratch/replikacija/issues/14-chapter-2-theory.md). This session teaches only; the Serbian prose for rad.md is written in a separate later session.</p>
-<p>Follow the reading protocol in ../TEACHING.md exactly: MISSION.md, ../TEACHING.md, NOTES.md, learning-records/README.md (index only), GLOSSARY.md term tables plus §2a (Ch. 2) and §3 (theory budget), and ../assets/LESSON-TEMPLATE.html. Also read ticket 14 itself. For sources, read .scratch/replikacija/research/07-theory-and-geo.md and 07b-bibliography-verified.md. They are the backing for this chapter, so the usual .scratch exclusion is lifted for these two files only.</p>
-<p>What the lesson must make me understand, in this order of dependency: 1. Consistency models: strong (linearizable), causal, eventual, plus read-your-writes and monotonic reads. These are the vocabulary every later chapter uses without redefining. 2. CAP as proved by Gilbert &amp; Lynch, and why it is NOT “pick two”. Cover memo 07’s four standard misreadings. 3. PACELC, and why its else-branch (latency vs consistency with no partition) is what every MySQL knob trades. 4. Replication models: single-leader, multi-leader, leaderless. Use the English leader/follower vocabulary in this chapter (GLOSSARY §1d). 5. Consensus at conceptual depth only (leader election, log replication, quorum safety), no proofs. 6. The consensus-quorum vs Dynamo-quorum distinction, stated explicitly. The professor’s bullet says “Quorum-Based sistemi”, and I must not confuse the two at the defense.</p>
-<p>I have probably forgotten much of the distributed-systems background, so the lesson may spend as long as it needs on theory (map rule: lessons and the paper have different theory budgets). Probe where my knowledge edge is before teaching. Where it genuinely helps, tie a concept to the live sandbox (start it with examples\00-setup.ps1 start; ports 3307/3308/3309; 3306 is off-limits), e.g. what a “leader” and a “follower” are in our three nodes. This chapter has no MySQL feature content, so live demos are optional.</p>
-<p>Binding rules: lesson HTML is in Serbian (Latin script), terms exactly as locked in GLOSSARY.md, no re-translation. Check every Serbian line with serbian-grammar; this topic is the highest-risk one for Croatianisms. Use pdf-reader for any PDF. Apply the two research rules in ../../NOTES.md: no unverified absence claim, and walk the source ladder and record the rung.</p>
-<p>When done: the lesson in lessons/, a short learning record 0003 plus a line in learning-records/README.md (and under “Standing constraints” if anything constrains later chapters), any measurements in .scratch/replikacija/measurements/0003-<slug>.md. Then add a comment on ticket 14 saying the lesson half is done, leaving the ticket open for the writing session. Commit and push.</p>
+<p>Lesson 1 of Tema 3, for the map ticket “Chapter 2 - Teorijski okvir: modeli konzistentnosti, CAP/PACELC i konsenzus” (.scratch/replikacija/issues/14-chapter-2-theory.md). This session teaches only;<br />
+the Serbian prose for rad.md is written in a separate later session.</p>
+<p>Follow the reading protocol in ../TEACHING.md exactly: MISSION.md, ../TEACHING.md, NOTES.md, learning-records/README.md (index only), GLOSSARY.md term tables plus §2a (Ch. 2) and §3 (theory budget), and<br />
+../assets/LESSON-TEMPLATE.html. Also read ticket 14 itself. For sources, read .scratch/replikacija/research/07-theory-and-geo.md and 07b-bibliography-verified.md. They are the backing for this chapter, so<br />
+the usual .scratch exclusion is lifted for these two files only.</p>
+<p>What the lesson must make me understand, in this order of dependency:<br />
+1. Consistency models: strong (linearizable), causal, eventual, plus read-your-writes and monotonic reads. These are the vocabulary every later chapter uses without redefining.<br />
+2. CAP as proved by Gilbert &amp; Lynch, and why it is NOT “pick two”. Cover memo 07’s four standard misreadings.<br />
+3. PACELC, and why its else-branch (latency vs consistency with no partition) is what every MySQL knob trades.<br />
+4. Replication models: single-leader, multi-leader, leaderless. Use the English leader/follower vocabulary in this chapter (GLOSSARY §1d).<br />
+5. Consensus at conceptual depth only (leader election, log replication, quorum safety), no proofs.<br />
+6. The consensus-quorum vs Dynamo-quorum distinction, stated explicitly. The professor’s bullet says “Quorum-Based sistemi”, and I must not confuse the two at the defense.</p>
+<p>I have probably forgotten much of the distributed-systems background, so the lesson may spend as long as it needs on theory (map rule: lessons and the paper have different theory budgets). Probe where my<br />
+knowledge edge is before teaching. Where it genuinely helps, tie a concept to the live sandbox (start it with examples\00-setup.ps1 start; ports 3307/3308/3309; 3306 is off-limits), e.g. what a<br />
+“leader” and a “follower” are in our three nodes. This chapter has no MySQL feature content, so live demos are optional.</p>
+<p>Binding rules: lesson HTML is in Serbian (Latin script), terms exactly as locked in GLOSSARY.md, no re-translation. Check every Serbian line with serbian-grammar; this topic is the highest-risk one for<br />
+Croatianisms. Use pdf-reader for any PDF. Apply the two research rules in ../../NOTES.md: no unverified absence claim, and walk the source ladder and record the rung.</p>
+<p>When done: the lesson in lessons/, a short learning record 0003 plus a line in learning-records/README.md (and under “Standing constraints” if anything constrains later chapters), any measurements in<br />
+.scratch/replikacija/measurements/0003-<slug>.md. Then add a comment on ticket 14 saying the lesson half is done, leaving the ticket open for the writing session. Commit and push.</p>
 </div>
 <div class="callout callout-question">
 <div class="callout-title">
@@ -85,9 +98,10 @@ Kviz
 </div>
 <div class="callout callout-question">
 <div class="callout-title">
-Quiz — I don’t know
+Kviz — ne znam
 </div>
-<p>Your answer: I don’t know Correct answer: 2</p>
+<p>Your answer: I don’t know<br />
+Correct answer: 2</p>
 <p>Note: I am not sure but I would guess 1.</p>
 <p>Only linearizability respects real time across all clients: once a write has completed, every later read by anyone must see it (or something newer). Causal consistency only orders operations that are causally related, and B never saw A’s write, so the two are unrelated. Eventual consistency promises convergence only “eventually”. Read-your-writes is a per-session guarantee: it protects A’s own reads, not B’s.</p>
 </div>
@@ -105,9 +119,10 @@ Kviz
 </div>
 <div class="callout callout-question">
 <div class="callout-title">
-Quiz — I don’t know
+Kviz — ne znam
 </div>
-<p>Your answer: I don’t know Correct answer: 4</p>
+<p>Your answer: I don’t know<br />
+Correct answer: 4</p>
 <p>The same session wrote a value and then failed to see its own write. That is read-your-writes (Terry et al. 1994). Eventual consistency is not violated, because the follower will catch up. Monotonic reads is about never moving backwards relative to something you already read; here you never read the new value, you only wrote it.</p>
 </div>
 <div class="callout callout-question">
@@ -126,7 +141,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 1. Every distributed system must permanently give up one of C, A and P Correct answer: 4</p>
+<p>Your answer: 1. Every distributed system must permanently give up one of C, A and P<br />
+Correct answer: 4</p>
 <p>Gilbert &amp; Lynch proved that in an asynchronous network that can lose messages, no read/write object can be both atomically consistent (linearizable) and available in every execution. The choice only bites when a partition actually happens. “Pick two, forever” is the classic misreading. The statement about latency on a healthy network is PACELC’s else-branch, not CAP.</p>
 </div>
 <div class="callout callout-abstract">
@@ -151,7 +167,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 3. No: CAP’s C means every read sees the latest write, as with one copy Correct answer: 3</p>
+<p>Your answer: 3. No: CAP’s C means every read sees the latest write, as with one copy<br />
+Correct answer: 3</p>
 <p>Gilbert &amp; Lynch define CAP’s C as atomic (linearizable) consistency: the system behaves as though there were a single copy, and reads see the latest completed write. ACID’s C means that a transaction moves the database between states that satisfy its integrity constraints. Same letter, unrelated concepts. “Eventually the same” is eventual consistency, which is exactly what CAP’s C is NOT.</p>
 </div>
 <div class="callout callout-question">
@@ -168,9 +185,10 @@ Kviz
 </div>
 <div class="callout callout-question">
 <div class="callout-title">
-Quiz — I don’t know
+Kviz — ne znam
 </div>
-<p>Your answer: I don’t know Correct answer: 1</p>
+<p>Your answer: I don’t know<br />
+Correct answer: 1</p>
 <p>Note: I am not sure, can we do this session in Serbian</p>
 <p>That is PACELC’s Else-branch (Abadi 2012): even when the network is healthy, waiting for other replicas costs a network round-trip on every write, so you pay latency to get consistency. You measured exactly this with semisync: 61 → 124 µs with fsync turned off. Availability is not at stake when there is no partition. “Nothing” is correct about CAP but wrong about the system, and that gap is precisely what PACELC fills.</p>
 </div>
@@ -188,9 +206,10 @@ Kviz
 </div>
 <div class="callout callout-question">
 <div class="callout-title">
-Quiz — I don’t know
+Kviz — ne znam
 </div>
-<p>Your answer: I don’t know Correct answer: 1</p>
+<p>Your answer: I don’t know<br />
+Correct answer: 1</p>
 <p>Single-leader: upise prima tačno jedan čvor, pa postoji jedan redosled upisa i sukobi su nemogući. Multi-leader: upise prima više čvorova nezavisno, pa dva upisa u isti podatak mogu da stignu u različitom redosledu i nastaje sukob koji neko mora da razreši. Zastarela čitanja sa followera postoje već u single-leader modelu, pa to nije razlika. Konsenzus ne „sprečava sve sukobe“ u multi-leaderu; u MySQL multi-primary režimu certification ih otkriva, a gubitnik se poništava.</p>
 </div>
 <div class="callout callout-question">
@@ -209,7 +228,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 4. Strana sa 3 čvora nastavlja upise, strana sa 2 čvora blokira upise Correct answer: 4</p>
+<p>Your answer: 4. Strana sa 3 čvora nastavlja upise, strana sa 2 čvora blokira upise<br />
+Correct answer: 4</p>
 <p>Većina od 5 je 3. Samo jedna strana može da ima 3 čvora, jer dve disjunktne grupe ne mogu obe da imaju više od polovine. Zato upise nastavlja tačno jedna strana i ne nastaje split brain. Manjina blokira upise, tačno kao kod tebe na tiketu 11: kad si ubio dva od tri čvora, upis na preživelom čvoru je i posle 30 s bio blokiran.</p>
 </div>
 <div class="callout callout-question">
@@ -228,7 +248,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 2. Svake dve većine imaju bar jedan zajednički čvor, pa jedna zna za odluku druge Correct answer: 2</p>
+<p>Your answer: 2. Svake dve većine imaju bar jedan zajednički čvor, pa jedna zna za odluku druge<br />
+Correct answer: 2</p>
 <p>Ključno svojstvo je presek. Ako su A i B dve većine od N čvorova, onda je |A|+|B| &gt; N, pa A i B moraju da dele bar jedan čvor. Taj zajednički čvor „pamti“ odluku prve većine i prenosi je drugoj. Sa trećinom bi postojale dve disjunktne grupe koje odlučuju nezavisno, a to je split brain. Za postojanost je dovoljan i jedan čvor, pa većina nije potrebna zbog diska. Isti redosled za sve je posledica celog protokola (konsenzusa), a ne samog praga.</p>
 </div>
 <div class="callout callout-abstract">
@@ -253,7 +274,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 3. W + R &gt; N Correct answer: 3</p>
+<p>Your answer: 3. W + R &gt; N<br />
+Correct answer: 3</p>
 <p>Isti argument preseka: skup od W replika koje su potvrdile upis i skup od R replika koje čitanje pita moraju da se preseku ako je W+R &gt; N. Na primer, za N=3, W=2, R=2 imamo 4 &gt; 3. W &gt; N/2 daje presek dva upisa, a ne upisa i čitanja. Sa W=2 i R=1 čitanje može da pogodi baš repliku koja još nema upis.</p>
 </div>
 <div class="callout callout-question">
@@ -272,7 +294,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 1. Ne: presek daje svežu repliku, ali ne i jedan dogovoren redosled upisa Correct answer: 1</p>
+<p>Your answer: 1. Ne: presek daje svežu repliku, ali ne i jedan dogovoren redosled upisa<br />
+Correct answer: 1</p>
 <p>Ovo je razlika na koju profesor može da cilja. Dynamo-kvorum garantuje samo da čitanje dodirne bar jednu repliku sa najnovijom verzijom. Ne garantuje da se sve replike slože oko jednog redosleda upisa. Dva istovremena upisa mogu da stignu na različite replike različitim redosledom; Dynamo tada čuva obe verzije (vector clocks) i ostavlja aplikaciji da ih spoji. Konsenzus-kvorum se većinom dogovara o redosledu log-a, ulaz po ulaz. Kleppmann (DDIA, pogl. 9) eksplicitno kaže da Dynamo-kvorumi u opštem slučaju nisu linearizabilni.</p>
 </div>
 <div class="callout callout-abstract">
@@ -297,7 +320,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 4. Kad ulaz upiše većina čvorova, računajući i samog leadera Correct answer: 4</p>
+<p>Your answer: 4. Kad ulaz upiše većina čvorova, računajući i samog leadera<br />
+Correct answer: 4</p>
 <p>Ulaz je komitovan kad je repliciran na većinu (Ongaro &amp; Ousterhout 2014, §5.3). Uslov „svi“ bi značio da jedan mrtav čvor blokira ceo sistem. „Samo leader“ je asinhrona replikacija. „Bar jedan follower“ je semisinhrona replikacija sa rpl_semi_sync_source_wait_for_replica_count=1, i to nije konsenzus, jer jedan follower u grupi od pet nije većina.</p>
 </div>
 <div class="callout callout-question">
@@ -316,7 +340,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 2. Da novi leader sigurno ima svaki već komitovan ulaz log-a Correct answer: 2</p>
+<p>Your answer: 2. Da novi leader sigurno ima svaki već komitovan ulaz log-a<br />
+Correct answer: 2</p>
 <p>Komitovan ulaz postoji na nekoj većini. Kandidat mora da dobije glasove od većine. Te dve većine se seku, pa bar jedan glasač ima komitovan ulaz i odbiće kandidata kome ulaz nedostaje. Zato novi leader sigurno ima sve komitovano (Raft §5.4.1, „election restriction“). Dva leadera u istom mandatu sprečava nešto drugo: svaki čvor daje jedan glas po mandatu, a dve većine ne mogu biti disjunktne.</p>
 </div>
 <div class="callout callout-abstract">
@@ -356,7 +381,11 @@ Tutor (pi)
 <li><strong>Dva kvoruma.</strong> Matematika preseka je ista, ali predmet nije: konsenzus se dogovara o <strong>redosledu</strong>, a Dynamo-kvorum samo o <strong>svežini</strong> čitanja.</li>
 </ol>
 <p>Sandbox (3307 kao leader, 3308 i 3309 kao followeri) koristim samo kao primer, bez obaveznog demoa.</p>
-<p>Tokom pripreme sam proverio izvore i našao <strong>greške u memou 07</strong> koje će ući u zapis: - nivoi <code>group_replication_consistency</code> su pogrešno imenovani i opisani; - tvrdnja „asinhrona replika tokom particije nastavlja da prima upise“ je preterana; - tvrdnja „W &gt; N/2 sprečava split brain“ ne važi za Dynamo (sloppy quorum, §4.6); - strane za Lamport 2001 su 51–58, a ne 18–25.</p>
+<p>Tokom pripreme sam proverio izvore i našao <strong>greške u memou 07</strong> koje će ući u zapis:<br />
+- nivoi <code>group_replication_consistency</code> su pogrešno imenovani i opisani;<br />
+- tvrdnja „asinhrona replika tokom particije nastavlja da prima upise“ je preterana;<br />
+- tvrdnja „W &gt; N/2 sprečava split brain“ ne važi za Dynamo (sloppy quorum, §4.6);<br />
+- strane za Lamport 2001 su 51–58, a ne 18–25.</p>
 <p>Takođe sam našao <strong>primarni izvor za razliku između dva kvoruma</strong>. Abadi (2012) doslovno piše da Dynamo-sistemi <em>„cannot achieve full consistency as defined by Gilbert and Lynch, even if R + W &gt; N“</em>.</p>
 <pre class="mermaid"><code>graph TD
   T1[&quot;Istina 1: poruke kasne&lt;br/&gt;ili se gube&quot;]
@@ -417,7 +446,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 2. Ne zna ništa sigurno: B je možda pao, možda je spor, a možda je odsečen Correct answer: 2</p>
+<p>Your answer: 2. Ne zna ništa sigurno: B je možda pao, možda je spor, a možda je odsečen<br />
+Correct answer: 2</p>
 <p>Tišina je jedini signal, a ista tišina nastaje u sva tri slučaja. Svaki „timeout“ je zato pretpostavka, a ne saznanje. MySQL Group Replication ima podešavanje group_replication_member_expel_timeout baš zato što mora nekako da pogađa. Mreža ne „javlja“ da je udaljeni čvor pao. Upis je možda stigao, a možda nije, i A to ne može da razlikuje.</p>
 </div>
 <div class="callout callout-question">
@@ -436,7 +466,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 3. Samo 5, a nikakvu noviju vrednost, jer je A-ov upis poslednji Correct answer: 1</p>
+<p>Your answer: 3. Samo 5, a nikakvu noviju vrednost, jer je A-ov upis poslednji<br />
+Correct answer: 1</p>
 <p>A-ov upis se završio (dobio je OK) pre nego što je B počeo čitanje. Njegova „tačka“ je zato pre B-ove, pa B mora da vidi 5 ili nešto što je upisano posle. Novija vrednost je dozvoljena, jer je neki C mogao da upiše x=7 između. Stara vrednost bi značila da se sistem ne ponaša kao jedna kopija. Zato strogo konzistentan sistem ne sme da pusti B-a da čita sa replike koja zaostaje.</p>
 </div>
 <div class="callout callout-question">
@@ -455,7 +486,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 3. Samo 5 Correct answer: 2</p>
+<p>Your answer: 3. Samo 5<br />
+Correct answer: 2</p>
 <p>Oba upisa su se završila pre B-ovog čitanja, i to redom: prvo 5, pa 7. Jedan redosled koji poštuje stvarno vreme glasi upis 5 → upis 7 → čitanje, pa je jedini dozvoljen odgovor 7. Da su se A-ov i C-ov upis preklapali u vremenu, sistem bi smeo da ih poređa bilo kako, ali isto za sve klijente.</p>
 </div>
 <div class="callout callout-quote">
@@ -486,7 +518,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 4. Samo 7 Correct answer: 4</p>
+<p>Your answer: 4. Samo 7<br />
+Correct answer: 4</p>
 <p>Redosled koji poštuje stvarno vreme je upis 5 (:10) → upis 7 (:20) → čitanje (:30). Poslednji završen upis pre čitanja je 7, pa je to jedini dozvoljen odgovor.</p>
 </div>
 <div class="callout callout-question">
@@ -505,7 +538,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 2. Konačnu konzistentnost: 3309 će posle kašnjenja imati isti red Correct answer: 2</p>
+<p>Your answer: 2. Konačnu konzistentnost: 3309 će posle kašnjenja imati isti red<br />
+Correct answer: 2</p>
 <p>Konačna konzistentnost dozvoljava zastarela čitanja u međuvremenu. Obećava samo da će se replike na kraju složiti, a 3309 će posle 30 s zaista imati red. Zastarelo čitanje ne krši konačnu konzistentnost, ali krši strogu konzistentnost i read-your-writes, jer je isti klijent upisao red pa ga nije video. Zato je „nijedan model“ netačno: najslabiji model je ispunjen.</p>
 </div>
 <div class="callout callout-question">
@@ -522,9 +556,10 @@ Kviz
 </div>
 <div class="callout callout-question">
 <div class="callout-title">
-Quiz — I don’t know
+Kviz — ne znam
 </div>
-<p>Your answer: I don’t know Correct answer: 1</p>
+<p>Your answer: I don’t know<br />
+Correct answer: 1</p>
 <p>Sesija je već videla stanje sa 10 komentara, a zatim je dobila starije stanje sa 8, pa se vreme vratilo unazad. To krši monotona čitanja. Read-your-writes nije pogođen, jer korisnik ništa nije upisao. Konačna konzistentnost nije prekršena, jer će 3309 sustići ostale. Tipičan uzrok je razdvajanje čitanja i upisa koje svako čitanje šalje na nasumičnu repliku. Uobičajen lek je da se sesija „zalepi“ za jednu repliku.</p>
 </div>
 <div class="callout callout-question">
@@ -541,9 +576,10 @@ Kviz
 </div>
 <div class="callout callout-question">
 <div class="callout-title">
-Quiz — I don’t know
+Kviz — ne znam
 </div>
-<p>Your answer: I don’t know Correct answer: 2</p>
+<p>Your answer: I don’t know<br />
+Correct answer: 2</p>
 <p>Note: Nisam siguran koja garancija se kako zove i sta garantuje. Jasni su mi primeri ali ne mogu da odgovorim jer mi nisu poznate garancije</p>
 <p>Okidač je upis: sesija je promenila lozinku, a zatim nije videla sopstvenu promenu. Monotona čitanja ne mogu da budu prekršena prvim čitanjem, jer ne postoji ranije pročitano stanje od koga bi se išlo unazad. Ovo je tačno ona anomalija koju poglavlje 7 meri.</p>
 </div>
@@ -563,7 +599,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 3. Stroga konzistentnost Correct answer: 2</p>
+<p>Your answer: 3. Stroga konzistentnost<br />
+Correct answer: 2</p>
 <p>Okidač je prethodno čitanje, a obećanje je da se ne ide unazad. To su monotona čitanja („monotono“ = samo napred). Stroga konzistentnost to takođe obezbeđuje, ali obećava mnogo više: najnoviju vrednost za sve klijente, a ne samo „ništa starije za mene“.</p>
 </div>
 <div class="callout callout-question">
@@ -582,7 +619,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 2. Read-your-writes Correct answer: 2</p>
+<p>Your answer: 2. Read-your-writes<br />
+Correct answer: 2</p>
 <p>Okidač je tvoj upis, a to je doslovno ime read-your-writes. Uzročna i stroga konzistentnost to takođe obezbeđuju, ali su jače, pa nisu najslabiji odgovor. Monotona čitanja se pokreću prethodnim čitanjem, a ne upisom.</p>
 </div>
 <div class="callout callout-question">
@@ -601,7 +639,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 2. Uzročna konzistentnost Correct answer: 2</p>
+<p>Your answer: 2. Uzročna konzistentnost<br />
+Correct answer: 2</p>
 <p>Bojanov upis je nastao pošto je video Anin, pa Anin upis uzročno prethodi Bojanovom i svako mora prvo da vidi njega. Cecine sesijske garancije nisu prekršene: ona ništa nije upisala, i nije prvo videla Anino pitanje pa ga onda izgubila. Prekršaj je između upisa različitih klijenata, a to vidi tek uzročna konzistentnost. Konačna konzistentnost ovo dozvoljava.</p>
 </div>
 <div class="callout callout-question">
@@ -620,7 +659,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 3. Odgovori starom vrednošću i izgubi C, ili čeka 3307 i izgubi A Correct answer: 3</p>
+<p>Your answer: 3. Odgovori starom vrednošću i izgubi C, ili čeka 3307 i izgubi A<br />
+Correct answer: 3</p>
 <p>Ako 3309 odgovori, ne može da zna za x=5, jer poruka nije stigla. Vraća staru vrednost posle završenog upisa, a to krši C. Ako čeka, a particija traje, živ čvor ne odgovara, i to krši A. Treće mogućnosti nema. To je cela teorema 1 Gilbert-Lynch: u mreži koja gubi poruke nijedan algoritam ne garantuje i A i C. P ne može da se „izgubi“, jer ga nismo birali: mreža je pukla. „Privremena“ particija ne pomaže, jer niko ne zna koliko će trajati.</p>
 </div>
 <div class="callout callout-question">
@@ -639,7 +679,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 2. Sistem sa konačnom konzistentnošću je tokom particije izabrao dostupnost, 3. Dok mreža radi, CAP ne sprečava sistem da bude i strogo konzistentan i dostupan Correct answer: 2, 3</p>
+<p>Your answer: 2. Sistem sa konačnom konzistentnošću je tokom particije izabrao dostupnost, 3. Dok mreža radi, CAP ne sprečava sistem da bude i strogo konzistentan i dostupan<br />
+Correct answer: 2, 3</p>
 <p>Tačne su prve dve. Odricanje od P nije opcija, jer particija nije podešavanje sistema nego događaj u mreži. Takozvani „CA sistem“ samo ne kaže šta radi kad mreža pukne, a pukne svakako. Izbor C košta dostupnost samo tokom particije, a ne stalno.</p>
 </div>
 <div class="callout callout-question">
@@ -658,7 +699,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 2. Dostupnost, jer 3307 tokom tog čekanja ne odgovara klijentima Correct answer: 1</p>
+<p>Your answer: 2. Dostupnost, jer 3307 tokom tog čekanja ne odgovara klijentima<br />
+Correct answer: 1</p>
 <p>Istina 1: znanje da je 3308 primio upis stiže samo porukom, a poruka putuje. Zato svaki upis plaća povratni put. Ništa nije „nedostupno“: odgovor stiže, samo kasnije. Ovo si izmerio na tiketu 10 sa semisinhronom replikacijom: 61 → 124 µs kad su fsync-ovi isključeni. Cena je kašnjenje (latencija), a ne dostupnost.</p>
 </div>
 <div class="callout callout-question">
@@ -675,9 +717,10 @@ Kviz
 </div>
 <div class="callout callout-question">
 <div class="callout-title">
-Quiz — I don’t know
+Kviz — ne znam
 </div>
-<p>Your answer: I don’t know Correct answer: 3</p>
+<p>Your answer: I don’t know<br />
+Correct answer: 3</p>
 <p>Note: ne znam sta je else-grana a sta P-grana ali je ili 3. ili 4.</p>
 <p>Particije nema, pa smo u else-grani (E), a tamo se trguje latencijom, ne dostupnošću: odgovor je stigao, samo kasnije. P-grana nudi izbor A ili C, a latencija se u njoj ne pojavljuje. Zato je PACELC okvir za ceo rad: sync_binlog, AFTER_SYNC i group_replication_consistency menjaju koliko dugo komit čeka, odnosno pomeraju sistem po E-grani.</p>
 </div>
@@ -695,9 +738,10 @@ Kviz
 </div>
 <div class="callout callout-question">
 <div class="callout-title">
-Quiz — I don’t know
+Kviz — ne znam
 </div>
-<p>Your answer: I don’t know Correct answer: 4</p>
+<p>Your answer: I don’t know<br />
+Correct answer: 4</p>
 <p>Note: Ne znam sta su ove skracenice</p>
 <p>Tokom particije manjina radije blokira nego da se razdvoji, pa je u if-grani izbor C (PC). Bez particije AFTER plaća 13 ms da bi čitanja bila sveža, pa je u else-grani izbor C (EC). Napomena za rad: sa podrazumevanim EVENTUAL nivoom isti sistem je u else-grani EL. Upravo to znači da MySQL daje podešavanje, a ne model.</p>
 </div>
@@ -715,9 +759,10 @@ Kviz
 </div>
 <div class="callout callout-question">
 <div class="callout-title">
-Quiz — I don’t know
+Kviz — ne znam
 </div>
-<p>Your answer: I don’t know Correct answer: 2</p>
+<p>Your answer: I don’t know<br />
+Correct answer: 2</p>
 <p>Mreža je „pukla“ (manjina je odsečena), pa je to prvi par, koji počinje slovom P. Čvor je radije odbio da odgovori na upis nego da rizikuje razilaženje, dakle izabrao je C: PC. EC i EL su drugi par, za slučaj kad mreža radi.</p>
 </div>
 <div class="callout callout-question">
@@ -752,9 +797,10 @@ Kviz
 </div>
 <div class="callout callout-question">
 <div class="callout-title">
-Quiz — I don’t know
+Kviz — ne znam
 </div>
-<p>Your answer: I don’t know Correct answer: 4</p>
+<p>Your answer: I don’t know<br />
+Correct answer: 4</p>
 <p>Note: Nisam siguran, na osnovu cega treba da znam pravilo za Group Replication. Jel 4 odgovor</p>
 <p>Preživeli čvor je u manjini, odsečen od ostalih, i odbio je upise. To je odgovor „odbija i čuva tačnost“ na prvo pitanje. Opcije o čekanju komita su odgovori na drugo pitanje (kad mreža radi), pa ovde ne pripadaju.</p>
 </div>
@@ -774,7 +820,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 2. Ne čeka: brzo, uz rizik zastarelog čitanja Correct answer: 2</p>
+<p>Your answer: 2. Ne čeka: brzo, uz rizik zastarelog čitanja<br />
+Correct answer: 2</p>
 <p>OK stiže pre nego što ijedan follower ima upis. To je izbor brzine (latencije) umesto konzistentnosti u else-grani. Čitanje sa 3309 odmah posle toga može biti zastarelo. Opcije „odbija/odgovara“ su odgovori na prvo pitanje, o particiji.</p>
 </div>
 <div class="callout callout-question">
@@ -793,7 +840,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 4. Kupio više konzistentnosti, platio latencijom Correct answer: 4</p>
+<p>Your answer: 4. Kupio više konzistentnosti, platio latencijom<br />
+Correct answer: 4</p>
 <p>Mreža radi, pa je ovo drugo pitanje (else-grana), a tamo se bira između brzine i konzistentnosti. Odgovor je stigao, samo kasnije, pa dostupnost nije izgubljena. Svako MySQL podešavanje koje kaže „čekaj na X pre OK“ radi upravo ovo, i zato je PACELC-ova else-grana okvir celog rada.</p>
 </div>
 <div class="callout callout-question">
@@ -812,7 +860,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 4. Oba upisa su potvrđena, a ne postoji jedan redosled koji kaže koji je poslednji Correct answer: 4</p>
+<p>Your answer: 4. Oba upisa su potvrđena, a ne postoji jedan redosled koji kaže koji je poslednji<br />
+Correct answer: 4</p>
 <p>Kod jednog leadera svi upisi prolaze kroz jedan log, pa redosled postoji po konstrukciji. Kod dva leadera 3307 vidi 100 → 200, a 3308 vidi 200 → 100, i bez dodatnog pravila završe sa različitim vrednostima. To je sukob, i neko mora da ga razreši: last-write-wins, aplikacija ili, u MySQL multi-primary režimu, certification. Zastarela čitanja postoje i kod single-leadera, pa to nije nova pojava.</p>
 </div>
 <div class="callout callout-question">
@@ -831,7 +880,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 2. Dve većine se seku, a zajednički čvor ima samo jedan glas u tom mandatu Correct answer: 2</p>
+<p>Your answer: 2. Dve većine se seku, a zajednički čvor ima samo jedan glas u tom mandatu<br />
+Correct answer: 2</p>
 <p>Da bi dva kandidata pobedila u istom mandatu, oba bi morala da imaju većinu. Dve većine dele bar jedan čvor, a taj čvor bi morao da glasa dvaput, što pravilo zabranjuje. Provera „da li je stari leader mrtav“ je nemoguća (istina 2). Upravo zato protokol ne zavisi od nje, već od preseka većina. Ni pristanak starog leadera nije potreban, jer on može biti odsečen i nikad ne odgovoriti.</p>
 </div>
 <div class="callout callout-question">
@@ -850,7 +900,8 @@ Kviz
 <div class="callout-title">
 Kviz — netačno ✗
 </div>
-<p>Your answer: 3. Da: GR većinom dogovara redosled transakcija, a Dynamo-kvorum isto to radi kad je W + R veće od N Correct answer: 1</p>
+<p>Your answer: 3. Da: GR većinom dogovara redosled transakcija, a Dynamo-kvorum isto to radi kad je W + R veće od N<br />
+Correct answer: 1</p>
 <p>Matematika je ista (presek skupova), ali predmet nije. GR (Paxos) se većinom dogovara o mestu svake transakcije u globalnom redosledu (refman: „agree on the order“). Dynamo se ni o čemu ne dogovara: samo bira veličine W i R tako da se skupovi preseku. Istovremeni upisi tada ostaju kao dve verzije, i zato Abadi kaže da Dynamo ne dostiže strogu konzistentnost ni uz R + W &gt; N.</p>
 </div>
 <div class="callout callout-question">
@@ -869,7 +920,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 1. Ne zna se: nijedan čvor nikad nije odlučio koji je upis bio prvi Correct answer: 1</p>
+<p>Your answer: 1. Ne zna se: nijedan čvor nikad nije odlučio koji je upis bio prvi<br />
+Correct answer: 1</p>
 <p>Svaka replika je upise poređala po redosledu dolaska, a taj redosled je slučajan (istina 1). Nijedan korak protokola nije rekao „A je pre B“. Zato Dynamo vraća obe verzije (vector clocks pokazuju da su istovremene), a aplikacija mora da ih spoji. U konsenzusu bi leader dodelio A mesto 7, a B mesto 8 u log-u, većina bi to prihvatila, i svaka replika bi primenila 7 pa 8, sa istim krajnjim rezultatom. Tu je razlika: presek daje svežinu, a konsenzus daje redosled.</p>
 </div>
 <div class="callout callout-abstract">
@@ -894,7 +946,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 1. Odluku većine o tome na kom mestu u redosledu je svaki upis Correct answer: 1</p>
+<p>Your answer: 1. Odluku većine o tome na kom mestu u redosledu je svaki upis<br />
+Correct answer: 1</p>
 <p>Ostale tri stvari imaju oba sistema: presek, otpornost na pad jedne od tri replike i potvrdu od više replika. Jedino konsenzus ima dogovor o redosledu, i to je ono što ga čini strogo konzistentnim.</p>
 </div>
 <div class="callout callout-abstract">
@@ -919,7 +972,8 @@ Kviz
 <div class="callout-title">
 Kviz — tačno ✓
 </div>
-<p>Your answer: 4. Monotona čitanja Correct answer: 4</p>
+<p>Your answer: 4. Monotona čitanja<br />
+Correct answer: 4</p>
 <p>Okidač je prethodno čitanje (5 000), a sledeće čitanje je starije (4 200), pa je vreme za sesiju otišlo unazad. To krši monotona čitanja. Korisnik ništa nije upisao, pa read-your-writes ne važi. Konačna konzistentnost je ispunjena, jer će 3309 sustići.</p>
 </div>
 <div class="callout callout-abstract">
@@ -999,10 +1053,26 @@ Tutor (pi)
 Tutor (pi)
 </div>
 <p>Lekcija je gotova i otvorena u browser-u: <code>lessons/0001-teorijski-okvir.html</code>. Sve je commitovano i push-ovano. Tiket 14 ostaje otvoren za sesiju pisanja.</p>
-<p><strong>Šta je leglo, a šta je trebalo popraviti:</strong> - <strong>Kvorum i konsenzus</strong> si sam izveo iz preseka većina već u proveri znanja. Trebalo ih je samo imenovati. - <strong>CAP</strong>: ranije razumevanje „izaberi dva“ je oboreno kad si sam izveo teoremu na primeru 3307/3309. - <strong>Read-your-writes i monotona čitanja</strong>: primeri su ti bili jasni, ali imena nisu bila povezana sa značenjem. Pomoglo je pravilo „ime ti kaže okidač“, uz lestvicu modela. - <strong>PACELC</strong>: sam pojam si razumeo, ali su te zbunjivale skraćenice. Zato je u lekciji i kartici predstavljen kao dva obična pitanja, a slova su samo prečica. - <strong>Dva kvoruma</strong>: prvi tačan odgovor iz provere znanja bio je prepoznavanje, ne razumevanje. Primer sa replikama r1, r2 i r3 je to ispravio.</p>
-<p><strong>Usput sam našao dva problema:</strong> - <strong>Sandbox:</strong> AdminAPI je na tiketu 11 trajno sačuvao <code>skip_replica_start=ON</code>, pa se kanal na 3308 posle svakog starta nije pokretao. Podaci nisu izgubljeni, jer su skupovi GTID bili identični. Kanal je vraćen, a <code>19-gr-down.ps1</code> sada briše tu postavku. - <strong>Memo 07 ima pet grešaka.</strong> Najopasnija je pogrešna lista nivoa <code>group_replication_consistency</code>. Označene su u samom memou, a ova tema je zapisana u ograničenjima za kasnija poglavlja.</p>
-<p><strong>Za sesiju pisanja:</strong> - Za tvrdnju „Dynamo-kvorum nije strogo konzistentan ni uz R+W&gt;N“ citiraj <strong>Abadija (2012)</strong>. Citat sam proverio doslovno, iz samog PDF-a. - <strong>Brewera (2012)</strong> treba dodati u <code>references.bib</code>.</p>
-<p><strong>Zapisano je:</strong> - zapis učenja 0003 i red u indeksu <code>learning-records/README.md</code>; - beleška o merenjima <code>.scratch/replikacija/measurements/0003-theory-framework.md</code>; - komentar na tiketu 14; - referentna kartica <code>reference/modeli-konzistentnosti.html</code>; - u <code>NOTES.md</code> dve napomene o načinu učenja: - činjenice iz tiketa 10 i 11 uvek stoje u samom pitanju; - prvo obična pitanja, pa tek onda skraćenice.</p>
+<p><strong>Šta je leglo, a šta je trebalo popraviti:</strong><br />
+- <strong>Kvorum i konsenzus</strong> si sam izveo iz preseka većina već u proveri znanja. Trebalo ih je samo imenovati.<br />
+- <strong>CAP</strong>: ranije razumevanje „izaberi dva“ je oboreno kad si sam izveo teoremu na primeru 3307/3309.<br />
+- <strong>Read-your-writes i monotona čitanja</strong>: primeri su ti bili jasni, ali imena nisu bila povezana sa značenjem. Pomoglo je pravilo „ime ti kaže okidač“, uz lestvicu modela.<br />
+- <strong>PACELC</strong>: sam pojam si razumeo, ali su te zbunjivale skraćenice. Zato je u lekciji i kartici predstavljen kao dva obična pitanja, a slova su samo prečica.<br />
+- <strong>Dva kvoruma</strong>: prvi tačan odgovor iz provere znanja bio je prepoznavanje, ne razumevanje. Primer sa replikama r1, r2 i r3 je to ispravio.</p>
+<p><strong>Usput sam našao dva problema:</strong><br />
+- <strong>Sandbox:</strong> AdminAPI je na tiketu 11 trajno sačuvao <code>skip_replica_start=ON</code>, pa se kanal na 3308 posle svakog starta nije pokretao. Podaci nisu izgubljeni, jer su skupovi GTID bili identični. Kanal je vraćen, a <code>19-gr-down.ps1</code> sada briše tu postavku.<br />
+- <strong>Memo 07 ima pet grešaka.</strong> Najopasnija je pogrešna lista nivoa <code>group_replication_consistency</code>. Označene su u samom memou, a ova tema je zapisana u ograničenjima za kasnija poglavlja.</p>
+<p><strong>Za sesiju pisanja:</strong><br />
+- Za tvrdnju „Dynamo-kvorum nije strogo konzistentan ni uz R+W&gt;N“ citiraj <strong>Abadija (2012)</strong>. Citat sam proverio doslovno, iz samog PDF-a.<br />
+- <strong>Brewera (2012)</strong> treba dodati u <code>references.bib</code>.</p>
+<p><strong>Zapisano je:</strong><br />
+- zapis učenja 0003 i red u indeksu <code>learning-records/README.md</code>;<br />
+- beleška o merenjima <code>.scratch/replikacija/measurements/0003-theory-framework.md</code>;<br />
+- komentar na tiketu 14;<br />
+- referentna kartica <code>reference/modeli-konzistentnosti.html</code>;<br />
+- u <code>NOTES.md</code> dve napomene o načinu učenja:<br />
+- činjenice iz tiketa 10 i 11 uvek stoje u samom pitanju;<br />
+- prvo obična pitanja, pa tek onda skraćenice.</p>
 <p>U zajednički CSS dodata je komponenta za tabele poređenja. U šablonu lekcije ispravljena je klasa za izvor citata (<code>.src</code> → <code>.sr</code>), koja nije imala stil.</p>
 <p>Obsidian je napravio svoju konfiguraciju (<code>.obsidian/</code>) u <code>lessons-live/</code>, i ona je slučajno ušla u prvi commit. Uklonio sam je iz repozitorijuma i dodao je u <code>.gitignore</code>.</p>
 </div>
@@ -1041,9 +1111,13 @@ Tutor (pi)
 Tutor (pi)
 </div>
 <p>U lekciju sam dodao dve slike. Lekcija je ponovo otvorena u browser-u, a izmene su commitovane i push-ovane.</p>
-<p><strong>Slika 1, CAP kao misaoni eksperiment</strong> (u odeljku 3, odmah ispod izvođenja). Veza između 3307 i 3309 je prekinuta, pa 3309 ima samo dve mogućnosti: - da odgovori odmah, i tada vraća staru vrednost i gubi C; - da čeka 3307, i tada odgovor možda nikad ne stigne, pa gubi A.</p>
+<p><strong>Slika 1, CAP kao misaoni eksperiment</strong> (u odeljku 3, odmah ispod izvođenja). Veza između 3307 i 3309 je prekinuta, pa 3309 ima samo dve mogućnosti:<br />
+- da odgovori odmah, i tada vraća staru vrednost i gubi C;<br />
+- da čeka 3307, i tada odgovor možda nikad ne stigne, pa gubi A.</p>
 <p><img src="../viz/viz-cap-misaoni-eksperiment-1791403267295.png" width="600" /></p>
-<p><strong>Slika 2, PACELC kao stablo sa dva pitanja</strong> (u odeljku 4, ispod tabele sa dva pitanja). Leva grana je CAP i važi samo dok traje particija. Desna grana je Abadijev dodatak i važi pri svakom upisu. Boja pokazuje šta se bira: - <strong>narandžasto</strong>: odgovor ili brzina; - <strong>plavo</strong>: konzistentnost.</p>
+<p><strong>Slika 2, PACELC kao stablo sa dva pitanja</strong> (u odeljku 4, ispod tabele sa dva pitanja). Leva grana je CAP i važi samo dok traje particija. Desna grana je Abadijev dodatak i važi pri svakom upisu. Boja pokazuje šta se bira:<br />
+- <strong>narandžasto</strong>: odgovor ili brzina;<br />
+- <strong>plavo</strong>: konzistentnost.</p>
 <p>Slova PA, PC, EL i EC stoje na listovima samo kao oznake. Prvo se čita pitanje i odgovor, pa tek onda skraćenica.</p>
 <p><img src="../viz/viz-pacelc-dva-pitanja-1791403252157.png" width="650" /></p>
 <p>Slika 2 je dodata i na referentnu karticu <code>reference/modeli-konzistentnosti.html</code>. Obe slike su u <code>viz/</code> i imaju potpun alt tekst na srpskom.</p>
@@ -1063,7 +1137,10 @@ Tutor (pi)
 <p><strong>1. Opciono, pre pisanja:</strong> reši kviz na kraju lekcije <code>lessons/0001-teorijski-okvir.html</code> još jednom, sutra ili prekosutra. Posebno pitanja 1, 2, 6 i 7, jer su read-your-writes, monotona čitanja i PACELC najslabije legli. Ponavljanje posle pauze pokazuje da li je gradivo zaista ostalo u pamćenju. Za ovo poglavlje nema primera za pokretanje, osim provere uloga čvorova iz odeljka 5.</p>
 <p><strong>2. Sesija za pisanje</strong> (pokreni iz foldera teme):</p>
 <pre><code>/mattpocock-skills:wayfinder .scratch/replikacija/map.md</code></pre>
-<p>Ona preuzima tiket 14 i piše ~3 strane (10–12 pasusa) srpskog teksta u <code>rad.md</code>. Takođe pravi <code>references.bib</code> od 17 izvora iz 07b i dodaje Brewera 2012. U komentaru na tiketu su već uputstva: - tvrdnju o Dynamo-kvorumu potkrepiti citatom Abadija; - PACELC opisati kao dva pitanja; - ništa ne preuzimati iz pogrešne liste nivoa u memou 07.</p>
+<p>Ona preuzima tiket 14 i piše ~3 strane (10–12 pasusa) srpskog teksta u <code>rad.md</code>. Takođe pravi <code>references.bib</code> od 17 izvora iz 07b i dodaje Brewera 2012. U komentaru na tiketu su već uputstva:<br />
+- tvrdnju o Dynamo-kvorumu potkrepiti citatom Abadija;<br />
+- PACELC opisati kao dva pitanja;<br />
+- ništa ne preuzimati iz pogrešne liste nivoa u memou 07.</p>
 <p><strong>3. Posle toga:</strong> lekcija za <strong>poglavlje 3</strong> (tiket 15): binarni log, formati, GTID, niti prijema i primene i matrica postojanosti. Tu se uloge preimenuju u izvor/repliku, a sandbox dolazi do punog izražaja. Lekciju ću otvoriti kratkom proverom read-your-writes, monotonih čitanja i PACELC-a, da se vidi šta je ostalo od ove lekcije.</p>
 <p><strong>Na čemu možeš da zapneš:</strong> <code>WORKFLOW.md</code> kaže da se pisanje radi „u istoj sesiji“ kao lekcija, a misija i tiket kažu „u različitim sesijama“. Pratio sam tvoje uputstvo i misiju. Ako želiš, mogu da uskladim <code>WORKFLOW.md</code> da ne bude zabune.</p>
 </div>
