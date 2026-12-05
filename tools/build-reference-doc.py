@@ -31,6 +31,14 @@ bibliography, the Consolas inline-code font in VerbatimChar) untouched:
     shared reference doc; already-exported (and hand-finished) rad.docx files
     of other topics are untouched until their own make-docx.ps1 is re-run.
 
+  * BodyText -> first-line indent of 720 twips (1.27 cm, one Word tab stop),
+    as IEEE body paragraphs are indented. FirstParagraph inherits it, so the
+    paragraph right after a heading is indented too, like the IEEE template.
+    Compact (list items, table cells) and BlockText (quotes) also inherit from
+    BodyText, so they get an explicit firstLine=0. Added 2026-12-05. For a
+    rad.docx already hand-finished in Word, do NOT re-export: patch it in place
+    with tools/patch-docx-indent.py, which rewrites only word/styles.xml.
+
 SQL/code needs no style patch here: inline code already uses the default
 Consolas VerbatimChar, and code BLOCKS are colored by --highlight-style, which
 make-docx.ps1 passes. pandoc generates the SourceCode style on demand from that.
@@ -108,6 +116,50 @@ def set_default_spacing_after(xml: str, twips: int) -> str:
     return patched
 
 
+BODY_INDENT = 720  # twips; 1.27 cm, Word's default tab stop
+
+
+def set_style_first_line(xml: str, style_id: str, twips: int) -> str:
+    """Set w:ind/@w:firstLine on paragraph style `style_id`, keeping any other
+    w:ind attributes (BlockText has left/right). Schema order inside w:pPr puts
+    ind after spacing and before jc, so a new ind goes just before jc (if any)
+    or at the end of pPr."""
+    pat = re.compile(
+        r'(<w:style\b[^>]*w:styleId="' + re.escape(style_id) + r'"[^>]*>)(.*?)(</w:style>)',
+        re.S,
+    )
+    m = pat.search(xml)
+    if not m:
+        print(f"  WARN: style {style_id!r} not found, skipped")
+        return xml
+    head, body, tail = m.group(1), m.group(2), m.group(3)
+    ind_m = re.search(r"<w:ind\b([^>]*)/>", body)
+    if ind_m:
+        attrs = re.sub(r'\s*w:(firstLine|hanging)="[^"]*"', "", ind_m.group(1))
+        body = body.replace(ind_m.group(0), f'<w:ind{attrs} w:firstLine="{twips}"/>', 1)
+    else:
+        ind = f'<w:ind w:firstLine="{twips}"/>'
+        if "<w:pPr>" in body:
+            ppr_m = re.search(r"<w:pPr>.*?</w:pPr>", body, re.S)
+            ppr = ppr_m.group(0)
+            new_ppr = re.sub(r"(<w:jc\b)", ind + r"\1", ppr, count=1) if "<w:jc" in ppr \
+                else ppr.replace("</w:pPr>", ind + "</w:pPr>")
+            body = body.replace(ppr, new_ppr, 1)
+        elif "<w:rPr>" in body:
+            body = body.replace("<w:rPr>", f"<w:pPr>{ind}</w:pPr><w:rPr>", 1)
+        else:
+            body = body + f"<w:pPr>{ind}</w:pPr>"
+    print(f"  {style_id} -> firstLine={twips}")
+    return xml[: m.start()] + head + body + tail + xml[m.end():]
+
+
+def set_body_indent(xml: str) -> str:
+    xml = set_style_first_line(xml, "BodyText", BODY_INDENT)
+    for sid in ("Compact", "BlockText"):
+        xml = set_style_first_line(xml, sid, 0)
+    return xml
+
+
 TABLE_BORDER = '<w:{side} w:val="single" w:sz="4" w:space="0" w:color="808080"/>'
 
 
@@ -170,6 +222,7 @@ def main() -> None:
         styles = set_style_jc(styles, sid, "center")
     styles = set_default_spacing_after(styles, 120)
     styles = set_table_style(styles)
+    styles = set_body_indent(styles)
 
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zout:

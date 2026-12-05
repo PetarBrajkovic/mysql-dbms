@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privilegije i uloge — lekcija uživo</title>
+<link rel="stylesheet" href="../../../assets/lesson.css">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+document.querySelectorAll("pre.mermaid").forEach(p => { p.textContent = p.textContent; });
+mermaid.initialize({ startOnLoad: false, theme: "neutral" });
+await mermaid.run({ querySelector: "pre.mermaid" });
+</script></head>
+<body class="live-page">
+<!-- site-nav --><nav class="site-nav"><span class="crumbs"><a href="../../../index.html">Početna</a><span class="sep">›</span><a href="../../index.html">Tema 2: Kontrola pristupa</a><span class="sep">›</span><a href="../../index.html#uzivo">Lekcije uživo</a></span><span class="pager"><span class="off">← Prethodna</span><a href="0003-fgac-i-rls.html" title="Fino-granularna kontrola pristupa i red-level security">Sledeća →</a></span></nav><!-- /site-nav -->
+<p class="kicker">Lekcija uživo · Tema 2</p>
+<h1>Privilegije i uloge</h1>
+<p class="subtitle live-intro">Zapis sesije sa AI tutorom, onako kako se odvijala: pitanja, objašnjenja, kvizovi i odgovori. Uvodni deo sadrži uputstva tutoru na engleskom.</p>
+<div class="live">
+<div class="callout callout-quote">
+<div class="callout-title">
+Student
+</div>
+</div>
+<div class="callout callout-note">
+<div class="callout-title">
+Učitana veština: teach
+</div>
+<p>Chapter 3 of Tema 2 — Sistem privilegija i uloga u MySQL-u (ticket 16, .scratch/kontrola-pristupa/issues/16-privilegije-i-uloge.md). Ground it in research memo 03 (privileges and roles), the corrected RBAC-gap paragraph in memo 07, GLOSSARY.md §1–§2a, and the Poliklinika sandbox from ticket 10. Cover: the grant tables as a data model, the two-stage privilege check (OR-composition across global/db/table/column), static vs dynamic privileges and SUPER’s decomposition, partial_revokes as the one deny-shaped thing in a grant-only model, then judge MySQL roles against ch. 2’s RBAC model by name — role activation (SET ROLE, mandatory_roles, activate_all_roles_on_login) and role-to-role grants (mysql.role_edges) exist, but separation of duty does not.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>I’ll start by loading the workspace state and the grounding documents.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Workspace state loaded. Before probing, the session-log offer:</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Pitanje
+</div>
+<p>Do you want this lesson mirrored live into an Obsidian note?</p>
+<p>The <code>md-log</code> extension mirrors the session’s prose, quizzes and explanations into a Markdown file as they happen — nicer rendering (mermaid, code, tables) than the terminal. You still answer quizzes in the terminal.</p>
+<ol type="1">
+<li>Yes — new file (Recommended)</li>
+<li>Yes — existing file</li>
+<li>No</li>
+</ol>
+</div>
+<div class="callout callout-example">
+<div class="callout-title">
+Odgovor
+</div>
+<p>1. Yes — new file (Recommended)</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>File created: <code>lessons-live/0002-privilegije-i-uloge.md</code></p>
+<p>Paste this into the terminal to link it:</p>
+<pre><code>/md-log lessons-live/0002-privilegije-i-uloge.md</code></pre>
+<p>Tell me when it’s linked and I’ll start Phase 1 (probing).</p>
+</div>
+<div class="callout callout-quote">
+<div class="callout-title">
+Student
+</div>
+<p>done</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Linked. One preference before I start probing:</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Pitanje
+</div>
+<p>Which language should the live teaching run in?</p>
+<p>The lesson HTML and reference card are Serbian either way (course rule). This is only about the chat/Obsidian session itself.</p>
+<ol type="1">
+<li>Serbian (Recommended)</li>
+<li>English</li>
+<li>Mixed — English prose, Serbian terms</li>
+</ol>
+</div>
+<div class="callout callout-example">
+<div class="callout-title">
+Odgovor
+</div>
+<p>1. Serbian (Recommended)</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Zapisaću to u <code>NOTES.md</code>. Sada Faza 1 — mapiranje ivice.</p>
+<p>Počinjem sa odloženim prisećanjem iz prošle lekcije (poglavlje 2), jer se cela druga polovina ovog poglavlja meri baš tim kriterijumima.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>U Sandhu-ovoj lestvici, šta RBAC₀ (jezgro) traži pored toga da su privilegije grupisane u uloge, a korisnici dodeljeni ulogama?</p>
+<ol type="1">
+<li>Da su uloge uređene hijerarhijski, tako da starija uloga nasleđuje mlađu</li>
+<li>Da vlasnik objekta može svoju ulogu proslediti drugom korisniku</li>
+<li>Da ograničenja spreče korisnika da istovremeno drži dve sukobljene uloge</li>
+<li>Da korisnik u sesiji aktivira podskup uloga koje su mu dodeljene</li>
+</ol>
+</div>
+<div class="callout callout-failure">
+<div class="callout-title">
+Kviz — netačno ✗
+</div>
+<p>Your answer: 2. Da vlasnik objekta može svoju ulogu proslediti drugom korisniku Correct answer: 4</p>
+<p>RBAC₀ traži korisnike, uloge, privilegije <strong>i sesije</strong> — sesija je mesto gde se bira koje su uloge trenutno aktivne. Hijerarhija je RBAC₁, ograničenja (uključujući razdvajanje dužnosti) su RBAC₂, oba zajedno RBAC₃. Sesija je i tačka gde se princip najmanjih privilegija uopšte može ostvariti: bitno je čime korisnik <em>radi</em> u datom trenutku, ne šta <em>sme</em>.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Zanimljiv promašaj — izabrao si opciju koja je zapravo <strong>DAC-ov</strong> mehanizam. Da vidim koliko daleko to ide.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Zbog čega RBAC nije samo „DAC u kojem se prava dodeljuju grupama umesto pojedincima”?</p>
+<ol type="1">
+<li>Zato što u RBAC-u prava drži uloga kao imenovana funkcija posla, a ne vlasnik objekta koji ih po svojoj volji deli</li>
+<li>Zato što RBAC štiti tajnost podataka i kad korisnik pokrene tuđ program, što DAC ne može</li>
+<li>Zato što RBAC uvodi klase sigurnosti kojima se objekti i subjekti obeležavaju</li>
+<li>Zato što se u RBAC-u prava mogu i oduzimati, dok DAC poznaje samo dodelu prava</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 1. Zato što u RBAC-u prava drži uloga kao imenovana funkcija posla, a ne vlasnik objekta koji ih po svojoj volji deli Correct answer: 1</p>
+<p>RBAC pomera <em>ko odlučuje i ko drži pravo</em>: nosilac privilegije je uloga — imenovana funkcija posla — a dodela uloge je administrativna odluka, ne diskreciona odluka vlasnika. Grupisanje je posledica, ne definicija. Trojanski konj je razlog za MAC (RBAC ga ne rešava — aktivna uloga i dalje radi punom snagom u tuđem programu), oduzimanje prava postoji i u DAC-u, a klase sigurnosti su Bell–LaPadula, tj. MAC.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Ta grana stoji. Sada MySQL strana.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Kada <code>dbadmin</code> izvrši <code>GRANT SELECT, INSERT ON poliklinika.visits TO role_receptionist</code>, gde server tu činjenicu upisuje?</p>
+<ol type="1">
+<li>U dva reda tabele <code>mysql.global_grants</code></li>
+<li>U jedan red tabele <code>mysql.tables_priv</code></li>
+<li>U jedan red tabele <code>mysql.db</code></li>
+<li>U metapodatke same tabele <code>visits</code> u rečniku podataka</li>
+</ol>
+</div>
+<div class="callout callout-failure">
+<div class="callout-title">
+Kviz — netačno ✗
+</div>
+<p>Your answer: 1. U dva reda tabele <code>mysql.global_grants</code> Correct answer: 2</p>
+<p>Privilegije na nivou tabele žive u <code>mysql.tables_priv</code>, u jednom redu po (nalog, baza, tabela), sa kolonom tipa <code>SET</code> koja drži skup prava — zato <code>SELECT</code> i <code>INSERT</code> staju u isti red. <code>mysql.db</code> je nivo baze, <code>mysql.global_grants</code> drži dinamičke globalne privilegije, a rečnik podataka ne zna ništa o pravima pristupa.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Nalog <code>nurse_bar</code> ima globalnu privilegiju <code>SELECT ON *.*</code>, a pored toga i samo jednu kolonsku privilegiju: <code>SELECT (icd_code) ON poliklinika.diagnoses</code>. Šta vrati <code>SELECT diagnosis_text FROM poliklinika.diagnoses</code>?</p>
+<ol type="1">
+<li>Grešku — dva nivoa se sudaraju, pa server odbija upit kao dvosmislen</li>
+<li>Podatke — globalna privilegija sama po sebi dozvoljava čitanje</li>
+<li>Grešku — uža kolonska privilegija sužava širu globalnu</li>
+<li>Podatke, ali samo ako je kolonska privilegija dodeljena pre globalne</li>
+</ol>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Quiz — I don’t know
+</div>
+<p>Your answer: I don’t know Correct answer: 2</p>
+<p>Note: I don’t know but if I had to guess I woudl say 2.</p>
+<p>Nivoi privilegija se sastavljaju logičkim <strong>ILI</strong>, nikada presekom: dovoljno je da jedan nivo dodeli pravo. Uža privilegija na nižem nivou ne oduzima ništa — u modelu koji poznaje samo dodelu, ništa i ne može da oduzima. Redosled dodele takođe ne igra ulogu, jer se ne pamti.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Dobra iskrena procena — a baš to nagađanje („uža privilegija sužava širu”) je centralna zabluda koju ovo poglavlje razgrađuje. Još jedna grana, pa plan.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>MySQL 8 je privilegiju <code>SUPER</code> proglasio zastarelom i razložio je na desetine imenovanih privilegija (<code>SYSTEM_VARIABLES_ADMIN</code>, <code>BINLOG_ADMIN</code>, <code>ROLE_ADMIN</code>…). Koji princip je razlog tog razlaganja?</p>
+<ol type="1">
+<li>Princip sigurnih podrazumevanih vrednosti — odluku zasnovati na dozvoli, a ne na zabrani</li>
+<li>Princip ekonomičnosti mehanizma — mehanizam zaštite treba da bude što jednostavniji</li>
+<li>Princip razdvajanja dužnosti — nijedan nalog ne sme sam da izvede ceo osetljiv postupak</li>
+<li>Princip najmanjih privilegija — nalog treba da radi sa najmanjim skupom prava dovoljnim za posao</li>
+</ol>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Quiz — I don’t know
+</div>
+<p>Your answer: I don’t know Correct answer: 4</p>
+<p><code>SUPER</code> je bio jedan prekidač koji uključuje sve; ko je smeo da promeni jednu sistemsku promenljivu, smeo je i da ugasi server. Razlaganje na imenovane dinamičke privilegije postoji da bi nalog dobio tačno ono što mu treba — Saltzer i Schroeder, princip najmanjih privilegija. Sigurni podrazumevani izbor opisuje to što MySQL uopšte poznaje samo dodelu prava, a razdvajanje dužnosti je RBAC₂ ograničenje kojeg u MySQL-u nema.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Ivica je locirana. <strong>Pod:</strong> razlika RBAC↔︎DAC na nivou modela, trojanski konj, princip najmanjih privilegija kao imenovano načelo. <strong>Plafon:</strong> ceo MySQL mehanizam (grant tabele, sastavljanje nivoa, statičke/dinamičke, <code>SUPER</code>) i četvrta komponenta RBAC₀ — sesija. Plus jedna aktivna zabluda: „uža privilegija sužava širu”.</p>
+<p>Jedno pitanje o obimu, pa plan:</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Pitanje
+</div>
+<p>Poglavlje 3 ima dve prirodne polovine. Da ih spojim u jednu lekciju ili da idemo samo prvu danas?</p>
+<p>Polovina A: grant tabele kao model podataka, dvostepena provera, ILI-sastavljanje, statičke/dinamičke privilegije, <code>SUPER</code>, <code>partial_revokes</code>. Polovina B: MySQL uloge suđene po RBAC modelu iz poglavlja 2 (aktivacija, <code>mysql.role_edges</code>, odsustvo razdvajanja dužnosti).</p>
+<ol type="1">
+<li>Jedna lekcija, obe polovine (Recommended)</li>
+<li>Samo polovina A danas</li>
+<li>Samo polovina B danas</li>
+</ol>
+</div>
+<div class="callout callout-example">
+<div class="callout-title">
+Odgovor
+</div>
+<p>1. Jedna lekcija, obe polovine (Recommended)</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Faza 2 — memo 03 je odsečen kod <code>SUPER</code> (nema ni <code>partial_revokes</code> ni uloge), pa te delove proveravam iz primarnog izvora pre nego što ih izgovorim.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Memo 03 je bio odsečen; sve što sledi o <code>partial_revokes</code> i ulogama proverio sam iz priručnika za 8.4 i imam tačne citate.</p>
+<h2 id="plan">Plan</h2>
+<p>Tvoja ivica je čista: <strong>model</strong> ti stoji (uloga kao funkcija posla, ne vlasnikova volja), a <strong>mehanizam</strong> ne postoji uopšte. Zato lekciju ne gradim od MySQL sintakse ka modelu, nego obrnuto — od jedne činjenice o tome <em>gde</em> MySQL uopšte drži prava, iz koje se skoro sve ostalo da izvesti.</p>
+<p>Nosivi potez: <strong>grant tabele su obične tabele</strong>. Iz oblika tih tabela izvodimo (a ne pamtimo) četiri stvari — zašto nivoa ima baš toliko, zašto se nivoi sastavljaju logičkim <strong>ILI</strong> a ne presekom (tvoja zabluda „uža sužava širu” pada tu), zašto je razlika statičko/dinamičko zapravo razlika <strong>kolone i reda</strong>, i zašto je <code>partial_revokes</code> moralo da se zapiše van grant tabela — kao JSON, jer za zabranu u tom obliku nema mesta.</p>
+<p>Druga polovina onda ide sama: uloga je zaključan nalog <strong>u istoj <code>mysql.user</code> tabeli</strong>. Iz te jedne rečenice slede i grant uloge-ulozi (<code>mysql.role_edges</code> su samo parovi ID-jeva autorizacije), i to da razdvajanju dužnosti nema za šta da se zakači. Usput popravljamo i četvrtu komponentu RBAC₀ — sesiju — koja ti je danas pukla, jer je baš ona ono što <code>SET ROLE</code> ispunjava.</p>
+<pre class="mermaid"><code>graph TD
+    R1[&quot;Sva prava stoje u&lt;br/&gt;grant tabelama baze mysql&quot;]
+    R2[&quot;Model poznaje samo dodelu,&lt;br/&gt;zabrane nema (pogl. 2)&quot;]
+    R3[&quot;Provera u dve faze:&lt;br/&gt;veza, pa svaki zahtev&quot;]
+
+    D1[&quot;Jedna tabela po opsegu:&lt;br/&gt;user / db / tables_priv / columns_priv&quot;]
+    D2[&quot;Nivoi se sastavljaju&lt;br/&gt;logičkim ILI&quot;]
+    D3[&quot;Uža privilegija nikad&lt;br/&gt;ne sužava širu&quot;]
+    D4[&quot;Statičko = kolona,&lt;br/&gt;dinamičko = red&quot;]
+    D5[&quot;SUPER razložen:&lt;br/&gt;najmanje privilegije&quot;]
+    D6[&quot;partial_revokes: zabrana&lt;br/&gt;zapisana van grant tabela&quot;]
+    D7[&quot;Uloga = zaključan nalog&lt;br/&gt;u istoj mysql.user&quot;]
+    D8[&quot;Aktivacija uloga&lt;br/&gt;= RBAC₀ sesija&quot;]
+    GOAL[&quot;MySQL uloge: RBAC₀ da,&lt;br/&gt;RBAC₁ delom, RBAC₂ ne&quot;]
+
+    R1 --&gt; D1
+    R3 --&gt; D1
+    D1 --&gt; D2
+    R2 --&gt; D2
+    D2 --&gt; D3
+    D1 --&gt; D4
+    D4 --&gt; D5
+    D3 --&gt; D6
+    R2 --&gt; D6
+    D1 --&gt; D7
+    D7 --&gt; D8
+    D8 --&gt; GOAL
+    D7 --&gt; GOAL
+    D5 --&gt; GOAL</code></pre>
+<p>Sink je da možeš da odbraniš rečenicu poglavlja: MySQL uloge su <strong>DAC sa ukusom uloga</strong>, i da tačno kažeš koji deo RBAC-a jeste tu, a koji nije.</p>
+<p>Reci „idemo” pa krećem čvor po čvor.</p>
+</div>
+<div class="callout callout-quote">
+<div class="callout-title">
+Student
+</div>
+<p>idemo</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<h2 id="čvor-r1-gde-mysql-uopšte-drži-prava">Čvor R1 — gde MySQL uopšte drži prava</h2>
+<p><strong>Zašto ovo prvo.</strong> U poglavlju 2 si radio sa modelom: subjekat, objekat, operacija. Ali model ne kaže <em>gde</em> sistem to pamti. A kod MySQL-a je baš odgovor na to pitanje generator skoro svega ostalog — pa krećemo odatle.</p>
+<p>Bezuslovna istina, uzmi je zdravo za gotovo:</p>
+<blockquote>
+<p><strong>Sve što MySQL zna o pravima pristupa zapisano je u običnim tabelama u sistemskoj bazi <code>mysql</code>.</strong> Te tabele se zovu <strong>grant tabele</strong>.</p>
+</blockquote>
+<p>Ne u posebnom registru, ne u fajlu, ne u rečniku podataka uz samu tabelu. Deset običnih tabela (<a href="https://dev.mysql.com/doc/refman/8.4/en/grant-tables.html">8.2.3 Grant Tables</a>). <code>dbadmin</code> može, ako ima prava, da uradi <code>SELECT * FROM mysql.tables_priv</code> i pročita ih kao bilo šta drugo.</p>
+<p>I jedna posledica koju ćeš odmah osetiti: pošto je to <em>podatak</em>, sve što se o pravima može reći mora da stane u <strong>oblik reda u tabeli</strong>. Šta se ne uklapa u taj oblik — MySQL ne ume da izrazi. To je nit koja vodi kroz celu prvu polovinu lekcije.</p>
+<p>Sećaš se već jedne takve posledice iz prošle lekcije: <code>mysql.tables_priv</code> ima kolonu <code>Grantor</code>, koju server upisuje ali nikad ne čita.</p>
+<h2 id="čvor-r3-dve-faze-provere">Čvor R3 — dve faze provere</h2>
+<p><strong>Zašto sad.</strong> Pre nego što izvedemo koliko grant tabela ima i kako izgledaju, treba nam odgovor na: <em>kada</em> server u njih gleda.</p>
+<p>Priručnik deli kontrolu pristupa na dve faze:</p>
+<ul>
+<li><strong>Faza 1 — provera veze</strong> (<a href="https://dev.mysql.com/doc/refman/8.4/en/connection-access.html">8.2.6</a>): server prihvata ili odbija konekciju na osnovu tvog identiteta, kredencijala i toga da li je nalog zaključan. Ovo je <strong>autentifikacija</strong>.</li>
+<li><strong>Faza 2 — provera zahteva</strong> (<a href="https://dev.mysql.com/doc/refman/8.4/en/request-access.html">8.2.7</a>): <em>„Za svaki zahtev koji pošalješ kroz tu vezu, server utvrđuje koju operaciju želiš da izvedeš, pa proverava da li su tvoje privilegije dovoljne.”</em> Ovo je <strong>autorizacija</strong>.</li>
+</ul>
+<p>Ključna reč je <strong>svaki</strong>. Prava se ne razrešavaju jednom pri prijavi i pamte — proveravaju se iznova na svaki upit. Zato uopšte ima smisla pitati šta se dešava kad se privilegija promeni dok je veza otvorena, i zato uloga uopšte može da se menja usred sesije.</p>
+<p>Provera ovog para pre nego što nastavimo:</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p><code>doc_bar</code> je već povezan i radi. <code>dbadmin</code> mu u tom trenutku oduzme <code>SELECT</code> na <code>poliklinika.patients</code>. Šta sledi iz toga što se Faza 2 izvršava po zahtevu?</p>
+<ol type="1">
+<li>Njegova veza se odmah prekida, jer joj je osnov prestao da važi</li>
+<li>Njegovi upiti prolaze do kraja sesije, jer su prava razrešena pri prijavi</li>
+<li>Njegovi upiti prolaze dok neko ne izvrši <code>FLUSH PRIVILEGES</code></li>
+<li>Njegov sledeći upit nad <code>patients</code> biće odbijen, bez ponovnog prijavljivanja</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 4. Njegov sledeći upit nad <code>patients</code> biće odbijen, bez ponovnog prijavljivanja Correct answer: 4</p>
+<p>Pošto se privilegije proveravaju za svaki zahtev, a ne jednom pri prijavi, promena tabelskih prava važi od sledećeg zahteva klijenta. Veza se ne prekida — Faza 1 je gotova i više se ne ponavlja. <code>FLUSH PRIVILEGES</code> je potreban samo ako se grant tabele menjaju direktnim <code>UPDATE</code>-om; <code>GRANT</code> i <code>REVOKE</code> same okidaju ponovno učitavanje.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Tačno. Faza 1 se ne ponavlja, Faza 2 se ponavlja uvek.</p>
+<h2 id="čvor-d1-zašto-nivoa-ima-baš-toliko">Čvor D1 — zašto nivoa ima baš toliko</h2>
+<p><strong>Zašto sad.</strong> Znamo da je pravo red u tabeli i da se čita na svaki zahtev. Sad izvedimo koliko tih tabela mora da bude — nemoj to da pamtiš iz spiska, hajde da ga dobijemo.</p>
+<p>Red mora da odgovori na tri stvari: <strong>ko</strong> (nalog), <strong>šta sme</strong> (privilegija), i <strong>nad čim</strong>. Prve dve su svuda iste. Treća nije — i to je cela stvar. Da imenuješ objekat, treba ti različit broj kolona zavisno od toga koliko si precizan:</p>
+<table>
+<thead>
+<tr>
+<th>Opseg</th>
+<th>Kolone za imenovanje objekta</th>
+<th>Tabela</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>globalno</td>
+<td>— (ništa, važi svuda)</td>
+<td><code>mysql.user</code></td>
+</tr>
+<tr>
+<td>baza</td>
+<td><code>Db</code></td>
+<td><code>mysql.db</code></td>
+</tr>
+<tr>
+<td>tabela</td>
+<td><code>Db</code>, <code>Table_name</code></td>
+<td><code>mysql.tables_priv</code></td>
+</tr>
+<tr>
+<td>kolona</td>
+<td><code>Db</code>, <code>Table_name</code>, <code>Column_name</code></td>
+<td><code>mysql.columns_priv</code></td>
+</tr>
+<tr>
+<td>rutina</td>
+<td><code>Db</code>, <code>Routine_name</code>, <code>Routine_type</code></td>
+<td><code>mysql.procs_priv</code></td>
+</tr>
+</tbody>
+</table>
+<p>Različita <strong>arnost</strong> imenovanja → različit oblik reda → zasebna tabela. Nije proizvoljna podela, nego posledica toga što je pravo podatak u relacionoj tabeli.</p>
+<p>Zato je tvoj promašaj iz probe bio poučan: <code>GRANT SELECT, INSERT ON poliklinika.visits</code> ima <em>dve</em> kolone imenovanja, pa mora u <code>tables_priv</code>. A obe privilegije staju u <strong>jedan</strong> red, jer je kolona prava tipa <code>SET</code> — skup, ne pojedinačna zastavica.</p>
+<p>Sad tvoj potez:</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Zašto u ovoj šemi ne postoji grant tabela koja bi držala pravo tipa „SELECT nad redovima tabele <code>diagnoses</code> čiji je <code>tenant_id</code> = 2”?</p>
+<ol type="1">
+<li>Zato što takva prava ne stoje u grant tabelama nego u rečniku podataka same tabele</li>
+<li>Zato što red grant tabele imenuje objekat nazivom, a ne uslovom nad sadržajem</li>
+<li>Zato što bi provera takvog prava bila prespora da se izvodi za svaki zahtev</li>
+<li>Zato što takvo pravo može da se izrazi tek posle uključivanja <code>partial_revokes</code></li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 2. Zato što red grant tabele imenuje objekat nazivom, a ne uslovom nad sadržajem Correct answer: 2</p>
+<p>Sve kolone imenovanja su nazivi: baza, tabela, kolona, rutina. Uslov nad vrednošću podatka nije naziv i nema kolone u koju bi stao. Ovo je ista granica koju si izveo u poglavlju 2 preko trojke (subjekat, objekat, operacija) — vrednost u podacima nije deo trojke. Zato red-level security nije nešto što MySQL „nije stigao” da doda, nego nešto što se u ovaj oblik zapisa ne uklapa. To je poglavlje 4.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Tačno, i to je već poglavlje 4 zarađeno unapred.</p>
+<h2 id="čvor-d2-zašto-ili-a-ne-presek">Čvor D2 — zašto ILI, a ne presek</h2>
+<p><strong>Zašto sad.</strong> Jedan nalog može istovremeno imati redove u više ovih tabela. Server mora nekako da ih spoji. U probi si rekao da bi pogodio „uža sužava širu” — hajde da vidimo zašto to ne može da bude tako, iz onoga što već imamo.</p>
+<p>Uzmi R2 iz poglavlja 2: <strong>model poznaje samo dodelu prava.</strong> Svaki red grant tabele je, dakle, tvrdnja oblika <em>„ovaj nalog sme ovo nad ovim”</em>. Nijedan red nije tvrdnja <em>„ne sme”</em>.</p>
+<p>Sad probaj presek. Da bi kolonski red <code>SELECT (icd_code)</code> <strong>suzio</strong> globalni <code>SELECT</code>, morao bi da se čita kao <em>„sme icd_code i ništa drugo”</em>. Ali to „i ništa drugo” nigde ne piše — to je zabrana koju bismo mi dopisali. Red bi morao da znači istovremeno i dodelu i zabranu svega neimenovanog, a to je već drugi model.</p>
+<p>Ostaje jedina konzistentna operacija nad skupom tvrdnji „smem”: <strong>logičko ILI</strong>. Priručnik to i kaže doslovno (<a href="https://dev.mysql.com/doc/refman/8.4/en/request-access.html">8.2.7</a>):</p>
+<blockquote>
+<p><em>global privileges OR database privileges OR table privileges OR column privileges OR routine privileges</em></p>
+</blockquote>
+<p>I odatle <strong>D3</strong>, koje ti je zapravo najvažnija rečenica u celom poglavlju: <strong>uža privilegija nikad ne sužava širu.</strong> Najmanje privilegije se u MySQL-u ne postižu time što nešto <em>dodaš</em> uže, nego time što šire <strong>nikad ne dodeliš</strong>. Zato <code>nurse_bar</code> u sandboxu nema nikakvu globalnu ni bazi-nivo privilegiju — samo kolonsku. Da ima i jednu širu, kolonska ne bi vredela ništa.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p><code>billing_niksic</code> ima <code>GRANT SELECT ON poliklinika.*</code> i, pored toga, <code>GRANT UPDATE (paid_status) ON poliklinika.invoices</code>. Šta ovaj nalog sme nad tabelom <code>poliklinika.diagnoses</code>?</p>
+<ol type="1">
+<li>Da čita i menja ceo sadržaj tabele</li>
+<li>Da čita samo one kolone koje se poklapaju sa dodeljenom kolonskom privilegijom</li>
+<li>Ništa, jer kolonska privilegija ograničava nalog na <code>invoices</code></li>
+<li>Da čita ceo sadržaj tabele</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 4. Da čita ceo sadržaj tabele Correct answer: 4</p>
+<p>Privilegija na nivou baze dodeljuje <code>SELECT</code> nad svim objektima u <code>poliklinika</code>, pa i nad <code>diagnoses</code> — grana „database privileges” u ILI-lancu je sama dovoljna. Kolonska privilegija na <code>invoices</code> ne ograničava ništa; ona samo dodaje <code>UPDATE</code> tamo gde ga inače ne bi bilo. <code>UPDATE</code> nad <code>diagnoses</code> nijedan nivo ne dodeljuje, pa njega nema.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Zabluda je pala. Sad najlepše izvođenje u poglavlju.</p>
+<h2 id="čvor-d4-statičko-je-kolona-dinamičko-je-red">Čvor D4 — statičko je kolona, dinamičko je red</h2>
+<p><strong>Zašto sad.</strong> MySQL 8 privilegije deli na <strong>statičke</strong> i <strong>dinamičke</strong>. To zvuči kao administrativna podela koju treba zapamtiti. Nije — to je razlika u obliku zapisa, i sve ostalo iz nje sledi.</p>
+<p>Pogledaj <code>mysql.user</code>. Statičke globalne privilegije stoje tamo kao <strong>kolone</strong>: <code>Select_priv</code>, <code>Insert_priv</code>, <code>Drop_priv</code>… svaka tipa <code>ENUM('N','Y')</code>. Jedna kolona po privilegiji.</p>
+<p>Sad postavi sebi pitanje projektanta: serveru se u toku rada učita komponenta koja donosi novu sposobnost. Gde da se upiše pravo na nju? U novu kolonu — znači <code>ALTER TABLE mysql.user</code> u letu, menjanje šeme sistemske tabele. Neizvodljivo.</p>
+<p>Zato dinamičke privilegije nisu kolone nego <strong>redovi</strong>, u zasebnoj tabeli <code>mysql.global_grants</code>, sa kolonama <code>USER</code>, <code>HOST</code>, <code>PRIV</code>, <code>WITH_GRANT_OPTION</code> — gde je <code>PRIV</code> samo <code>VARCHAR</code> sa imenom privilegije (<a href="https://dev.mysql.com/doc/refman/8.4/en/grant-tables.html">8.2.3</a>). Nova privilegija = nov <em>podatak</em>, ne nova šema. Skup dinamičkih privilegija je zato proširiv u toku rada, a skup statičkih je zaključan u binarnom kodu servera.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Dinamičke privilegije postoje isključivo na globalnom opsegu — ne mogu se dodeliti nad jednom bazom ili tabelom. Šta je tome uzrok?</p>
+<ol type="1">
+<li>Tabela <code>mysql.global_grants</code> nema kolone kojima bi se imenovao uži objekat</li>
+<li>Dinamičke privilegije pogađaju rad servera u celini, pa uži opseg ne bi imao smisla</li>
+<li>Uži opseg bi tražio da se privilegija zapiše u <code>mysql.db</code>, gde nema kolone tipa <code>VARCHAR</code></li>
+<li>Dinamičke privilegije uvodi komponenta, a komponenta ne zna nazive baza na serveru</li>
+</ol>
+</div>
+<div class="callout callout-failure">
+<div class="callout-title">
+Kviz — netačno ✗
+</div>
+<p>Your answer: 3. Uži opseg bi tražio da se privilegija zapiše u <code>mysql.db</code>, gde nema kolone tipa <code>VARCHAR</code> Correct answer: 1</p>
+<p>Vratili smo se na D1: opseg se u grant tabeli izražava kolonama imenovanja. <code>mysql.global_grants</code> ima samo <code>USER</code>, <code>HOST</code>, <code>PRIV</code> — nijednu kolonu za bazu ili tabelu, pa uži opseg nema gde da stane. Semantički razlog zvuči ubedljivo, ali ne stoji: <code>BACKUP_ADMIN</code> ili <code>AUDIT_ABORT_EXEMPT</code> bi se sasvim smisleno mogli vezati za jednu bazu — nema ih po opsegu zato što nema mesta u zapisu, a ne zato što bi bili besmisleni.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Poštena zamerka meni, ne tebi — ta opcija je bila preblizu tačnoj. Tvoje rezonovanje je <strong>ispravno</strong>: <code>mysql.db</code> zaista ima fiksne <code>ENUM</code> kolone i ime dinamičke privilegije nema gde da stane. Samo si stigao do zaključka sa druge strane iste činjenice.</p>
+<p>Precizno rečeno, obe polovine su iste stvari: <strong>nijedna postojeća grant tabela ne može da drži par (ime dinamičke privilegije, uži opseg)</strong> — tabela sa <code>VARCHAR</code> imenom (<code>global_grants</code>) nema kolone opsega, a tabele sa kolonama opsega (<code>db</code>, <code>tables_priv</code>) nemaju <code>VARCHAR</code> ime, nego fiksne kolone. Dinamičko i „po opsegu” se u ovoj šemi ne mogu sresti.</p>
+<p>Da proverim da je sam čvor ipak legao, iz drugog ugla:</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Iz toga što su statičke privilegije kolone tabele <code>mysql.user</code>, a dinamičke redovi tabele <code>mysql.global_grants</code> — šta još sledi?</p>
+<ol type="1">
+<li>Spisak statičkih privilegija je zaključan u verziji servera, a spisak dinamičkih nije</li>
+<li>Statičke privilegije važe trajno, a dinamičke samo dok traje sesija koja ih je dobila</li>
+<li>Statička privilegija se nalogu može dodeliti samo jednom, a dinamička više puta</li>
+<li>Statičke privilegije se proveravaju brže, jer je čitanje kolone jeftinije od pretrage redova</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 1. Spisak statičkih privilegija je zaključan u verziji servera, a spisak dinamičkih nije Correct answer: 1</p>
+<p>Nova kolona traži izmenu šeme sistemske tabele, pa se skup statičkih privilegija menja samo sa novom verzijom servera. Nov red ne traži ništa, pa komponenta može da registruje novu dinamičku privilegiju u toku rada. Nazivi zavaravaju: „dinamički” se ne odnosi na trajanje privilegije, nego na to što je sam spisak privilegija proširiv.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<h2 id="čvor-d5-super-i-njegovo-razlaganje">Čvor D5 — <code>SUPER</code> i njegovo razlaganje</h2>
+<p><strong>Zašto sad.</strong> Imamo mehanizam (dinamička privilegija = red, proširiv skup). <code>SUPER</code> je razlog zbog kog je taj mehanizam uopšte uveden.</p>
+<p><code>SUPER</code> je statička privilegija — dakle <strong>jedna kolona</strong> u <code>mysql.user</code>, jedan prekidač <code>Y</code>/<code>N</code>. A pokrivala je sve: menjanje sistemskih promenljivih, gašenje servera, upravljanje binlogom, replikaciju, prekidanje tuđih sesija. Ko je smeo jedno, smeo je sve. To je udžbenički prekršaj <strong>principa najmanjih privilegija</strong> (Saltzer i Schroeder, 1975): <em>„svaki program i svaki korisnik sistema treba da radi sa najmanjim skupom privilegija dovoljnim za obavljanje posla”</em>.</p>
+<p>Popravka nije mogla da bude „napravimo dvadeset novih kolona”. Zato je od MySQL 8.0 <code>SUPER</code> <strong>zastareo</strong> i razložen na desetine imenovanih dinamičkih privilegija (<a href="https://dev.mysql.com/doc/refman/8.4/en/privileges-provided.html">8.2.2</a>): <code>SYSTEM_VARIABLES_ADMIN</code>, <code>BINLOG_ADMIN</code>, <code>CONNECTION_ADMIN</code>, <code>BACKUP_ADMIN</code>, <code>ROLE_ADMIN</code>, <code>REPLICATION_SLAVE_ADMIN</code> i tako dalje.</p>
+<p>Ovo ti je već u sandboxu: <code>dbadmin</code> ima <code>ROLE_ADMIN</code> i <code>CREATE USER</code>, ali <strong>nema</strong> <code>RELOAD</code> — zato u <code>04-roles-and-accounts.sql</code> stoji komentar da nema <code>FLUSH PRIVILEGES</code>. Nalog koji administrira naloge ne mora da sme da dira server. To je razlaganje <code>SUPER</code>-a, opipljivo.</p>
+<p>I jedna posledica koju vredi zapamtiti odvojeno, jer se ne izvodi iz oblika zapisa (<a href="https://dev.mysql.com/doc/refman/8.4/en/privilege-changes.html">8.2.13, Privilege Changes</a>): <strong>dinamičke globalne privilegije deluju odmah i na već otvorene sesije, a statičke globalne tek na nove veze.</strong></p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Šta je glavni argument protiv toga da se <code>SUPER</code> popravi tako što bi se dodale nove statičke privilegije umesto dinamičkih?</p>
+<ol type="1">
+<li>Statičke privilegije bi se morale dodeljivati sve zajedno, pa bi problem širine ostao</li>
+<li>Statičke privilegije ne mogu da postoje na globalnom opsegu, koji je <code>SUPER</code>-u bio potreban</li>
+<li>Statičke privilegije se ne mogu dodeliti ulozi, nego samo pojedinačnom nalogu</li>
+<li>Svaka nova statička privilegija traži novu kolonu u <code>mysql.user</code>, pa je spisak vezan za verziju servera</li>
+</ol>
+</div>
+<div class="callout callout-failure">
+<div class="callout-title">
+Kviz — netačno ✗
+</div>
+<p>Your answer: 3. Statičke privilegije se ne mogu dodeliti ulozi, nego samo pojedinačnom nalogu Correct answer: 4</p>
+<p>Statička privilegija je kolona, pa se skup ne može proširiti bez izmene šeme sistemske tabele i nove verzije servera — a komponente koje donose nove sposobnosti (audit, keyring, firewall) treba da mogu i svoje privilegije da donesu sa sobom. Uloge primaju i statičke privilegije bez problema, <code>SUPER</code> i jeste bio statička globalna privilegija, i statičke se dodeljuju pojedinačno.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>To je bilo posezanje za činjenicom koju još nismo obradili — i biće ti korisno, jer je <strong>netačna</strong>: uloga prima statičke privilegije potpuno isto kao nalog. Ceo <code>04-roles-and-accounts.sql</code> radi baš to (<code>GRANT SELECT ... TO role_doctor</code>, a <code>SELECT</code> je statička privilegija). Zapamti tu svoju pretpostavku, u drugoj polovini ćemo videti <em>zašto</em> je morala biti netačna.</p>
+<p>Sam čvor stoji — prethodno pitanje si rešio istim rezonovanjem.</p>
+<h2 id="čvor-d6-partial_revokes-jedina-stvar-oblika-zabrane">Čvor D6 — <code>partial_revokes</code>, jedina stvar oblika zabrane</h2>
+<p><strong>Zašto sad.</strong> Iz D3 imamo tvrdo pravilo: uža privilegija ne sužava širu. Ali postoji stvaran administrativni zahtev koji to pravilo čini neizvodljivim.</p>
+<p>Zamisli nalog kome treba <code>SELECT</code> nad <strong>svim</strong> bazama na serveru — recimo nalog za pravljenje rezervnih kopija — osim nad jednom, <code>poliklinika</code>, koja sadrži zdravstvene podatke. U grant-only ILI-modelu to je <strong>neizrazivo</strong>. Možeš da nabrojiš sve baze osim te jedne, ali sutra neko napravi novu bazu i nalog je nema; nabrajanje se raspada.</p>
+<p>Sve nam do sad govori da MySQL to ne može. A ipak može — od 8.0.16, ako se uključi sistemska promenljiva <code>partial_revokes</code> (<a href="https://dev.mysql.com/doc/refman/8.4/en/partial-revokes.html">8.2.12</a>). Kako, kad model ne poznaje zabranu? <strong>Tako što se zabrana ne zapisuje kao grant.</strong></p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SET</span> PERSIST partial_revokes <span class="op">=</span> <span class="kw">ON</span>;</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">GRANT</span> <span class="kw">SELECT</span> <span class="kw">ON</span> <span class="op">*</span>.<span class="op">*</span> <span class="kw">TO</span> <span class="st">&#39;backup_op&#39;</span>@<span class="st">&#39;localhost&#39;</span>;</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">REVOKE</span> <span class="kw">SELECT</span> <span class="kw">ON</span> poliklinika.<span class="op">*</span> <span class="kw">FROM</span> <span class="st">&#39;backup_op&#39;</span>@<span class="st">&#39;localhost&#39;</span>;</span></code></pre></div>
+<p>Rezultat ne ide ni u jedan red sa privilegijom. Ide u kolonu <code>User_attributes</code> tabele <code>mysql.user</code>, kao <strong>JSON</strong>:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span><span class="dt">&quot;Restrictions&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="fu">{</span><span class="dt">&quot;Database&quot;</span><span class="fu">:</span> <span class="st">&quot;poliklinika&quot;</span><span class="fu">,</span> <span class="dt">&quot;Privileges&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;SELECT&quot;</span><span class="ot">]</span><span class="fu">}</span><span class="ot">]</span><span class="fu">}</span></span></code></pre></div>
+<p>Pogledaj šta je tu urađeno: pošto ograničenje nije moglo da stane u oblik grant tabele, zapisano je <strong>van tog oblika</strong> — kao slobodni JSON dokument prikačen nalogu. <code>SHOW GRANTS</code> ga ipak prikazuje, kao <code>REVOKE</code> naredbu u izlazu, iako nikakav „negativan grant” ne postoji.</p>
+<p>Tri ograde koje poglavlje mora da navede:</p>
+<ul>
+<li><strong>Samo na nivou šeme.</strong> Priručnik izričito: ne može za privilegije koje postoje samo globalno (<code>FILE</code>, <code>BINLOG_ADMIN</code>), niti na nivou tabele, kolone ili rutine.</li>
+<li><strong>Jednosmerno u praksi.</strong> Kad ograničenja postoje, <code>partial_revokes</code> se više ne može isključiti dok se ona ne uklone.</li>
+<li><strong>Menja značenje džokera.</strong> Dok je uključena, <code>_</code> i <code>%</code> u nazivima šema tumače se doslovno, kao da su escape-ovani.</li>
+</ul>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Zašto <code>partial_revokes</code> ne postoji i na nivou tabele, tako da bi se moglo zabraniti čitanje jedne tabele nalogu sa privilegijom nad celom bazom?</p>
+<ol type="1">
+<li>Zato što <code>mysql.tables_priv</code> nema kolonu <code>User_attributes</code> u koju bi JSON stao</li>
+<li>Zato što bi ograničenje na nivou tabele bilo u sukobu sa ILI-sastavljanjem nivoa</li>
+<li>Priručnik ga ograničava na nivo šeme; niži nivoi su izostavljeni, a ne izvedeni iz modela</li>
+<li>Zato što bi provera JSON ograničenja za svaku tabelu bila preskupa u Fazi 2</li>
+</ol>
+</div>
+<div class="callout callout-failure">
+<div class="callout-title">
+Kviz — netačno ✗
+</div>
+<p>Your answer: 2. Zato što bi ograničenje na nivou tabele bilo u sukobu sa ILI-sastavljanjem nivoa Correct answer: 3</p>
+<p>Ovde nema dubljeg razloga za izvođenje — to je granica koju je MySQL povukao, a ne posledica oblika zapisa. JSON je prikačen nalogu, ne tabeli, pa bi ograničenje na nivou tabele stalo u isti dokument bez ikakve prepreke. Vredi to znati baš tako: <code>partial_revokes</code> je zakrpa na modelu, ograničena onoliko koliko su je autori ograničili, a ne dosledno proširenje modela.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Vredna greška, i tačno je vredi razumeti: <code>partial_revokes</code> <strong>već jeste</strong> u sukobu sa ILI-sastavljanjem — na nivou šeme. To mu je cela svrha. Ograničenje se u Fazi 2 primenjuje tako što se globalne privilegije prvo <strong>umanje</strong> za restrikcije te šeme, pa se tek onda ulazi u ILI-lanac (<a href="https://dev.mysql.com/doc/refman/8.4/en/request-access.html">8.2.7</a>). Dakle to nije razlog protiv nižih nivoa — to je opis onoga što već radi.</p>
+<p>Ovde sam te i malo naveo: cela lekcija te uči da izvodiš, pa si i ovde tražio izvođenje. Ali nije svaka činjenica izvediva. <strong>Ova je odluka, ne posledica</strong> — i baš zato je za rad korisna: <code>partial_revokes</code> je <em>izuzetak urezan u model</em>, priznat u priručniku, sa granicama koje su autori povukli.</p>
+<p>Ako te profesor pita „može li MySQL zabranu?“, odgovor je: model je grant-only, sa <strong>jednim</strong> dokumentovanim izuzetkom, koji važi samo nad šemama, zapisan van grant tabela, i koji se posle uključivanja praktično ne vraća.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Nalog ima <code>SELECT ON *.*</code> i restrikciju <code>{"Database": "poliklinika", "Privileges": ["SELECT"]}</code>. Zatim mu se doda <code>GRANT SELECT ON poliklinika.diagnoses</code>. Šta sme nad <code>poliklinika.diagnoses</code>?</p>
+<ol type="1">
+<li>Ne sme ništa — restrikcija nad šemom nadjačava svaku privilegiju unutar te šeme</li>
+<li>Ne sme ništa — dok restrikcija postoji, novi grantovi nad tom šemom se odbijaju</li>
+<li>Da čita, ali tek posle <code>FLUSH PRIVILEGES</code>, jer se <code>User_attributes</code> kešira odvojeno</li>
+<li>Da čita — restrikcija pogađa globalni nivo, a tabelski grant je zaseban član ILI-lanca</li>
+</ol>
+</div>
+<div class="callout callout-failure">
+<div class="callout-title">
+Kviz — netačno ✗
+</div>
+<p>Your answer: 1. Ne sme ništa — restrikcija nad šemom nadjačava svaku privilegiju unutar te šeme Correct answer: 4</p>
+<p>Restrikcija umanjuje ono što nalog ima na globalnom nivou; ona ne briše niže nivoe ILI-lanca. Priručnik to i navodi kao način da se globalna privilegija oduzme nad šemom, a zatim vrati nad pojedinim objektom u njoj. Zabrana je, dakle, i po dometu uska: nije „zabrana pristupa šemi”, nego „izuzimanje te šeme iz globalne privilegije”.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Ovo je čvor koji nije legao, pa da ga postavim precizno — jednim izrazom.</p>
+<p>Faza 2 sastavlja ovako:</p>
+<p>$$ ( - ) ;;  ;;  ;;  ;;  $$</p>
+<p>Restrikcija je <strong>oduzimanje unutar prvog člana</strong>, ne množenje celog izraza nulom. Ona ne kaže <em>„nad ovom šemom se ne sme ništa”</em> — ona kaže <em>„ova globalna privilegija ne važi nad ovom šemom”</em>. Ostali članovi lanca je uopšte ne vide.</p>
+<p>Prava slika je: restrikcija je <strong>beleška zakačena na globalnu privilegiju</strong>, a ne pravilo o šemi. Zato i stoji u <code>User_attributes</code> naloga, a ne igde uz šemu — i zato je priručnik zove <em>privilege restriction</em>, a nikad <em>deny</em>.</p>
+<p>Praktična posledica koju priručnik izričito navodi kao obrazac: oduzmi globalno nad šemom, pa vrati precizno nad jednim objektom u njoj. To je zapravo <strong>način da se dobiju najmanje privilegije</strong> — široko pravo, izuzeta osetljiva šema, pa vraćeno tačno ono što treba.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Kako biste najkraće opisali šta restrikcija iz <code>partial_revokes</code> zapravo modifikuje?</p>
+<ol type="1">
+<li>Pristup imenovanoj šemi za taj nalog, bez obzira odakle mu privilegija dolazi</li>
+<li>Doseg jedne globalne privilegije naloga, izuzimajući imenovanu šemu iz nje</li>
+<li>Ishod cele Faze 2 za taj nalog nad objektima imenovane šeme</li>
+<li>Redosled kojim se članovi ILI-lanca proveravaju za taj nalog</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 2. Doseg jedne globalne privilegije naloga, izuzimajući imenovanu šemu iz nje Correct answer: 2</p>
+<p>Restrikcija je zakačena na nalog i pogađa isključivo član „global” u izrazu $( - )   $. Privilegija dodeljena na nivou baze, tabele ili kolone prolazi netaknuta, pa restrikcija nije ni zabrana pristupa šemi ni presuda cele Faze 2.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Prva polovina stoji. Sada uloge.</p>
+<h2 id="čvor-d7-uloga-je-zaključan-nalog">Čvor D7 — uloga je zaključan nalog</h2>
+<p><strong>Zašto sad.</strong> Cela prva polovina počiva na tome da je sve red u grant tabeli. Postavi onda očigledno pitanje: gde živi uloga? Ako je uloga nova vrsta stvari, mora imati svoju tabelu. Nema je.</p>
+<blockquote>
+<p>Uloga je red u <strong><code>mysql.user</code></strong> — u istoj tabeli u kojoj su i nalozi.</p>
+</blockquote>
+<p>Razlika je jedna jedina kolona. <code>CREATE ROLE</code> pravi <strong>ID autorizacije</strong> (<em>authorization ID</em>, termin iz profesorovog materijala) koji je <strong>zaključan</strong>; <code>CREATE USER</code> pravi otključan. Priručnik to kaže bez uvijanja (<a href="https://dev.mysql.com/doc/refman/8.4/en/roles.html">8.2.10</a>):</p>
+<blockquote>
+<p><em>„Dok je zaključana, uloga se ne može koristiti za prijavljivanje na server. Ako se otključa, uloga se može koristiti za prijavljivanje. To je zato što su uloge i korisnici oba ID-jevi autorizacije, sa mnogo zajedničkog i malo toga što ih razlikuje.”</em></p>
+</blockquote>
+<p>Otključaj ulogu i ona postaje nalog. Zaključaj nalog i on postaje uloga. <strong>Nema dve vrste objekta — ima jedne, sa prekidačem.</strong></p>
+<p>Odatle odmah pada tvoja pretpostavka od maločas: uloga prima statičke privilegije isto kao nalog, jer <em>jeste</em> isti red u istoj tabeli. <code>GRANT SELECT ON poliklinika.visits TO role_receptionist</code> upisuje red u <code>tables_priv</code> koji se ničim ne razlikuje od reda za nalog.</p>
+<p>I druga posledica, važnija: pošto su obe strane samo ID-jevi autorizacije, <strong>grant uloge ulozi mora biti dozvoljen</strong> — sintaksa ne bi ni umela da ih razlikuje. Priručnik: <em>„možete dodeliti korisnika korisniku, ulogu korisniku, korisnika ulozi, ili ulogu ulozi.”</em> Taj graf stoji u <code>mysql.role_edges</code>, tabeli od samo dva para kolona (<code>FROM_HOST</code>/<code>FROM_USER</code> — ko prima, <code>TO_HOST</code>/<code>TO_USER</code> — šta se dodeljuje) plus <code>WITH_ADMIN_OPTION</code>.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Šta je najjača posledica toga što su uloga i nalog isti objekat u <code>mysql.user</code>?</p>
+<ol type="1">
+<li>Uloga se ne može dodeliti drugoj ulozi, jer bi nalog dobio nalog</li>
+<li>Uloga mora imati lozinku i metod autentifikacije kao i svaki nalog</li>
+<li>Ne postoji zasebna vrsta objekta na koju bi se zakačilo ograničenje nad ulogama</li>
+<li>Broj uloga na serveru ograničen je istim limitom kao broj naloga</li>
+</ol>
+</div>
+<div class="callout callout-failure">
+<div class="callout-title">
+Kviz — netačno ✗
+</div>
+<p>Your answer: 1. Uloga se ne može dodeliti drugoj ulozi, jer bi nalog dobio nalog Correct answer: 3</p>
+<p>Ograničenje tipa „ove dve uloge se međusobno isključuju” traži da uloga bude entitet o kome se nešto može izjaviti. U MySQL-u je uloga samo zaključan red u <code>mysql.user</code>, pa nema mesta gde bi takva izjava stajala — isto kao što nije bilo mesta za uslov nad sadržajem u D1. Lančanje uloga je, naprotiv, upravo omogućeno tom istovetnošću, a uloga se pravi bez lozinke.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Obrni znak: istovetnost tu <strong>ne smeta, nego omogućava</strong>. Baš zato što sa obe strane stoji ista vrsta stvari — ID autorizacije — <code>GRANT</code> ne mora ni da zna šta prima šta. Rečenica iz priručnika koju sam citirao dva reda iznad nabraja sva četiri smera, uključujući <em>„ulogu ulozi”</em>.</p>
+<p>Konkretno u tvom sandboxu, ovo je legalno i radi:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">ROLE</span> role_senior_doctor;</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">GRANT</span> role_doctor <span class="kw">TO</span> role_senior_doctor;      <span class="co">-- uloga ulozi: nasleđivanje</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="kw">GRANT</span> <span class="kw">SELECT</span> <span class="kw">ON</span> poliklinika.invoices <span class="kw">TO</span> role_senior_doctor;</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="kw">GRANT</span> role_senior_doctor <span class="kw">TO</span> <span class="st">&#39;doc_bar&#39;</span>@<span class="st">&#39;localhost&#39;</span>;</span></code></pre></div>
+<p>Rezultat je jedan red u <code>mysql.role_edges</code> sa <code>FROM_USER='role_senior_doctor'</code>, <code>TO_USER='role_doctor'</code> — hijerarhija uloga, izgrađena istim <code>GRANT</code>-om kojim se uloga daje čoveku.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Posle gornja četiri <code>GRANT</code>-a, <code>doc_bar</code> se prijavljuje. Odakle mu pravo <code>SELECT</code> nad <code>poliklinika.diagnoses</code>?</p>
+<ol type="1">
+<li>Niodakle — lančane uloge ne prenose privilegije dalje od prve ivice</li>
+<li>Kroz dve ivice u <code>mysql.role_edges</code>, od naloga do <code>role_senior_doctor</code> pa do <code>role_doctor</code></li>
+<li>Kroz jednu ivicu do <code>role_senior_doctor</code>, kojoj je pravo prečeno pri dodeli uloge</li>
+<li>Iz reda u <code>mysql.tables_priv</code> koji je <code>GRANT</code> upisao direktno na nalog <code>doc_bar</code></li>
+</ol>
+</div>
+<div class="callout callout-failure">
+<div class="callout-title">
+Kviz — netačno ✗
+</div>
+<p>Your answer: 4. Iz reda u <code>mysql.tables_priv</code> koji je <code>GRANT</code> upisao direktno na nalog <code>doc_bar</code> Correct answer: 2</p>
+<p><code>role_edges</code> je graf i obilazi se do kraja: <code>doc_bar</code> → <code>role_senior_doctor</code> → <code>role_doctor</code>, a tek na poslednjem čvoru stoji red u <code>tables_priv</code> sa <code>SELECT</code> nad <code>diagnoses</code>. Privilegije se ne kopiraju pri dodeli — ostaju na svom nosiocu, a razrešavaju se u trenutku provere. Zato izmena prava uloge odmah pogađa sve koji je nose.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Ovde nedostaje jedna slika, pa da je nacrtam. Problem je u tome što <strong><code>GRANT</code> znači dve različite stvari</strong>, zavisno od toga šta stoji ispred <code>TO</code>:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Naredba</th>
+<th>Upisuje u</th>
+<th>Šta zapisuje</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GRANT SELECT ON poliklinika.diagnoses TO X</code></td>
+<td><code>mysql.tables_priv</code></td>
+<td>privilegiju nad objektom</td>
+</tr>
+<tr>
+<td><code>GRANT role_doctor TO X</code></td>
+<td><code>mysql.role_edges</code></td>
+<td>ivicu grafa, bez ijedne privilegije</td>
+</tr>
+</tbody>
+</table>
+<p>Druga naredba <strong>ne kopira nikakva prava</strong> na <code>X</code>. Ona samo povezuje <code>X</code> sa čvorom. Prava ostaju tamo gde su i bila.</p>
+<pre class="mermaid"><code>graph LR
+    A[&quot;doc_bar@localhost&lt;br/&gt;(mysql.user)&quot;]
+    S[&quot;role_senior_doctor&lt;br/&gt;(mysql.user, zaključan)&quot;]
+    D[&quot;role_doctor&lt;br/&gt;(mysql.user, zaključan)&quot;]
+    P1[&quot;tables_priv:&lt;br/&gt;SELECT ON invoices&quot;]
+    P2[&quot;tables_priv:&lt;br/&gt;SELECT ON diagnoses&quot;]
+
+    A -- &quot;role_edges&quot; --&gt; S
+    S -- &quot;role_edges&quot; --&gt; D
+    S --- P1
+    D --- P2</code></pre>
+<p>U <code>mysql.tables_priv</code> <strong>ne postoji nijedan red čiji je <code>User</code> = <code>doc_bar</code></strong>. Server u Fazi 2 kreće od naloga, obiđe ivice grafa, i skupi privilegije zatečene na svim dosegnutim čvorovima.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p><code>dbadmin</code> izvrši <code>REVOKE SELECT ON poliklinika.diagnoses FROM role_doctor</code>. Šta se dešava nalogu <code>doc_bar</code> iz gornje slike?</p>
+<ol type="1">
+<li>Zadržava ga dok ne izvrši ponovnu prijavu na server</li>
+<li>Gubi to pravo, jer ga nikada nije ni imao zapisano kod sebe</li>
+<li>Gubi ga, ali samo ako se istovremeno ukloni i ivica ka <code>role_senior_doctor</code></li>
+<li>Zadržava ga, jer mu je pravo prešlo u sopstveni zapis pri dodeli uloge</li>
+</ol>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">
+Kviz — prekinut
+</div>
+<p>(user skipped)</p>
+</div>
+<div class="callout callout-quote">
+<div class="callout-title">
+Student
+</div>
+<p>Vratimo se na prethodno pitanje u kvizu, na osnovu ove 4 naredbe je bilo pitanje: CREATE ROLE role_senior_doctor; GRANT role_doctor TO role_senior_doctor; – uloga ulozi: nasleđivanje GRANT SELECT ON poliklinika.invoices TO role_senior_doctor; GRANT role_senior_doctor TO ‘doc_bar’@‘localhost’; ali nigde ne pise poliklinika.diagnoses. Kako sam mogao da zakljucim da ima privilegije za to</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Potpuno opravdano — to je moj propust, ne tvoj.</p>
+<p>Ta četiri <code>GRANT</code>-a nisu bila cela slika. <code>role_doctor</code> <strong>već postoji</strong> u sandboxu i već ima svoja prava, iz <code>examples/00-setup/04-roles-and-accounts.sql</code>:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">GRANT</span> <span class="kw">SELECT</span>, <span class="kw">INSERT</span>, <span class="kw">UPDATE</span> <span class="kw">ON</span> poliklinika.diagnoses <span class="kw">TO</span> role_doctor;</span></code></pre></div>
+<p>Nisam to ponovio uz pitanje, pa je izgledalo kao da <code>diagnoses</code> iskrsava niotkuda. Da si radio samo sa četiri prikazana reda, tvoj odgovor bi bio jedini moguć.</p>
+<p>I to je zapravo poenta koju je pitanje trebalo da pogodi, sad izgovorena naglas: <strong>privilegija ostaje zapisana kod svog nosioca.</strong> <code>role_doctor</code> je taj red dobio ranije i on i dalje stoji u <code>mysql.tables_priv</code> sa <code>User='role_doctor'</code>. Nova naredba <code>GRANT role_doctor TO role_senior_doctor</code> nije ništa prepisala — samo je dodala ivicu ka čvoru koji taj red već drži.</p>
+<p>Cela slika, sa navedenim izvorom svakog reda:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Red</th>
+<th>Tabela</th>
+<th>Odakle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>role_doctor</code> → <code>SELECT, INSERT, UPDATE ON diagnoses</code></td>
+<td><code>tables_priv</code></td>
+<td><code>04-roles-and-accounts.sql</code></td>
+</tr>
+<tr>
+<td><code>role_senior_doctor</code> → <code>SELECT ON invoices</code></td>
+<td><code>tables_priv</code></td>
+<td>3. naredba gore</td>
+</tr>
+<tr>
+<td><code>role_senior_doctor</code> → <code>role_doctor</code></td>
+<td><code>role_edges</code></td>
+<td>2. naredba gore</td>
+</tr>
+<tr>
+<td><code>doc_bar</code> → <code>role_senior_doctor</code></td>
+<td><code>role_edges</code></td>
+<td>4. naredba gore</td>
+</tr>
+</tbody>
+</table>
+<p>Sad isto pitanje, sa svim kartama na stolu:</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Prema tabeli iznad, <code>dbadmin</code> izvrši <code>REVOKE SELECT ON poliklinika.diagnoses FROM role_doctor</code>. Šta se dešava nalogu <code>doc_bar</code>?</p>
+<ol type="1">
+<li>Gubi to pravo, jer ga nikada nije ni imao zapisano kod sebe</li>
+<li>Gubi ga, ali samo ako se ukloni i ivica ka <code>role_senior_doctor</code></li>
+<li>Zadržava ga, jer mu je pravo prešlo u sopstveni zapis pri dodeli uloge</li>
+<li>Zadržava ga dok ne izvrši ponovnu prijavu na server</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 1. Gubi to pravo, jer ga nikada nije ni imao zapisano kod sebe Correct answer: 1</p>
+<p>Pravo je stajalo u jednom jedinom redu tabele <code>tables_priv</code>, čiji je nosilac <code>role_doctor</code>. <code>doc_bar</code> je do njega dolazio obilaskom dve ivice; uklanjanje tog reda uklanja pravo svakome ko taj čvor doseže. Ništa se pri dodeli uloge nije kopiralo, pa nema šta da preživi — a pošto se razrešava po zahtevu, ne treba ni ponovna prijava.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<h2 id="čvor-d8-aktivacija-uloga-je-rbac₀-sesija">Čvor D8 — aktivacija uloga je RBAC₀ sesija</h2>
+<p><strong>Zašto sad.</strong> Ovde se vraćamo na jedino pitanje iz probe koje je palo. RBAC₀ traži četiri stvari: korisnike, uloge, privilegije i <strong>sesije</strong>. Ti si za sesiju umesto toga izabrao delegaciju — a sesija je baš ono što sledi.</p>
+<p>Bezuslovna istina o MySQL ulogama:</p>
+<blockquote>
+<p><strong>Dodeljena uloga nije aktivna uloga.</strong> Privilegije uloge koja ti je dodeljena, ali nije aktivirana u sesiji, <strong>ne važe.</strong></p>
+</blockquote>
+<p><code>SET ROLE</code> <em>„menja efektivne privilegije trenutnog korisnika unutar tekuće sesije, navodeći koje su od dodeljenih uloga aktivne”</em> (<a href="https://dev.mysql.com/doc/refman/8.4/en/set-role.html">15.7.1.11</a>). Skup aktivnih uloga čitaš sa <code>CURRENT_ROLE()</code>; <code>NONE</code> znači nijedna.</p>
+<p>To je, po definiciji, <strong>sesija u smislu RBAC₀</strong> — mesto na kom se bira podskup dodeljenih uloga koji je trenutno na snazi. I tu se zatvara nit iz poglavlja 2: Saltzer i Schroeder kažu <em>„treba da <strong>radi sa</strong>”</em>, ne <em>„treba da <strong>sme</strong>”</em>. Bez sesije princip najmanjih privilegija nema gde da se primeni.</p>
+<p>Tri mehanizma određuju šta je aktivno pri prijavi:</p>
+<ul>
+<li><strong><code>SET DEFAULT ROLE</code></strong> — upisuje red u <code>mysql.default_roles</code>; te uloge se aktiviraju pri prijavi. Ovo je ono što je urađeno svim tvojim demo nalozima.</li>
+<li><strong><code>activate_all_roles_on_login</code></strong> — ako je uključena, server aktivira <strong>sve</strong> dodeljene uloge pri prijavi i <strong>ima prednost</strong> nad podrazumevanim ulogama. Na tvom serveru je <code>OFF</code> (izmereno, zapis 0001).</li>
+<li><strong><code>mandatory_roles</code></strong> — server tretira navedene uloge kao dodeljene <strong>svim</strong> korisnicima, bez ijednog <code>GRANT</code>-a. Uloga navedena tu ne može se ni oduzeti (<code>REVOKE</code>) ni obrisati (<code>DROP ROLE</code>).</li>
+</ul>
+<p>Obrati pažnju šta je <code>mandatory_roles</code>: privilegija koja svakom nalogu stiže <strong>mimo grant tabela</strong>, iz konfiguracije servera. Isti obrazac kao <code>partial_revokes</code> — kad model ne može nešto da izrazi, MySQL to zapiše van modela.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Nalog ima dodeljenu ulogu <code>role_doctor</code>, ali je <code>activate_all_roles_on_login</code> isključena i nema upisanu podrazumevanu ulogu. Šta vraća njegov prvi <code>SELECT</code> nad <code>poliklinika.diagnoses</code> posle prijave?</p>
+<ol type="1">
+<li>Podatke — dodela uloge je dovoljna, a aktivacija samo bira između više dodeljenih uloga</li>
+<li>Grešku — nalog bez podrazumevane uloge server odbija već u Fazi 1</li>
+<li>Grešku — nijedna uloga nije aktivna, pa nijedna njena privilegija ne važi</li>
+<li>Podatke — kad je dodeljena tačno jedna uloga, server je aktivira sam</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 3. Grešku — nijedna uloga nije aktivna, pa nijedna njena privilegija ne važi Correct answer: 3</p>
+<p>Bez aktivacije <code>CURRENT_ROLE()</code> je <code>NONE</code> i nijedna privilegija uloge ne ulazi u proveru — nalog mora sam da izvrši <code>SET ROLE role_doctor</code>. Prijava uspeva normalno, jer je Faza 1 samo provera identiteta i zaključanosti naloga; nema ni pravila „jedna uloga se aktivira sama”. Baš zato su svim demo nalozima u sandboxu upisane podrazumevane uloge.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<h2 id="sink-presuda-mysql-uloge-naspram-rbac-a-iz-poglavlja-2">Sink — presuda: MySQL uloge naspram RBAC-a iz poglavlja 2</h2>
+<p>Sad možemo da sudimo po imenu, stavku po stavku. Ovo je i mesto gde rad mora da bude <strong>precizan</strong>, jer u literaturi kruži tvrdnja koja je dobrim delom netačna (i koja je iz naših sopstvenih beleški ispravljena): često se piše da MySQL ulogama nedostaju sesije, hijerarhija <em>i</em> razdvajanje dužnosti. <strong>Dve od te tri su netačne.</strong></p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Sandhu-ov nivo</th>
+<th>Šta traži</th>
+<th>MySQL 8.4</th>
+<th>Dokaz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>RBAC₀</strong></td>
+<td>korisnici, uloge, privilegije, <strong>sesije</strong></td>
+<td><strong>ima</strong></td>
+<td><code>SET ROLE</code>, <code>CURRENT_ROLE()</code>, <code>SET DEFAULT ROLE</code>, <code>activate_all_roles_on_login</code></td>
+</tr>
+<tr>
+<td><strong>RBAC₁</strong></td>
+<td>hijerarhija uloga, nasleđivanje</td>
+<td><strong>delimično</strong></td>
+<td><code>GRANT role TO role</code>, graf u <code>mysql.role_edges</code> — ali to je graf, ne uređenje</td>
+</tr>
+<tr>
+<td><strong>RBAC₂</strong></td>
+<td>ograničenja, <strong>razdvajanje dužnosti</strong></td>
+<td><strong>nema</strong></td>
+<td>nijedan mehanizam u priručniku</td>
+</tr>
+<tr>
+<td><strong>RBAC₃</strong></td>
+<td>oba</td>
+<td><strong>nema</strong></td>
+<td>posledica prethodnog</td>
+</tr>
+</tbody>
+</table>
+<p>Dva mesta gde treba biti oprezan, jer se tu brani rad:</p>
+<p><strong>RBAC₁ — zašto „delimično”, a ne „ima”.</strong> NIST hijerarhija uloga je <strong>parcijalno uređenje</strong>, a uređenje po definiciji ne dopušta cikluse. MySQL-ov <code>role_edges</code> je običan usmeren graf i priručnik nigde ne zabranjuje ciklus. Dakle: ivice nasleđivanja postoje i rade, ali struktura nije ono što standard traži. Tačna formulacija za rad je <em>„grantovi uloge ulozi postoje, pa se hijerarhija može izgraditi; da li MySQL sprovodi NIST semantiku hijerarhije je zasebno i suptilnije pitanje”</em> — a ne <em>„nema nasleđivanja”</em>.</p>
+<p><strong>RBAC₂ — zašto je odsustvo strukturno, a ne propust.</strong> Ovo si već izveo u čvoru D7: uloga nije zaseban entitet, nego zaključan red u <code>mysql.user</code>. Ograničenje „ove dve uloge se međusobno isključuju” nema gde da se zapiše, jednako kao što uslov nad sadržajem reda nije imao gde u D1. <strong>Isti razlog, dva puta.</strong></p>
+<p>Otuda formulacija koju rad treba da nosi: MySQL ima aktivaciju uloga i grantove uloge ulozi, ali su uloga i korisnik <strong>isti objekat</strong> u grant tabelama, nema ograničenja razdvajanja dužnosti, i nema pojma ograničene RBAC sesije mimo skupa aktivnih uloga. Ukratko — <strong>DAC sa ukusom uloga</strong>: uloge su pogodnost za grupisanje privilegija nad postojećim diskrecionim modelom, a ne novi model. Priručnik ih tako i opisuje, kao <em>„zgodnu alternativu dodeljivanju pojedinačnih privilegija”</em>, i nigde ne tvrdi usaglašenost sa RBAC standardom.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Profesor kaže: „MySQL 8 nema RBAC — nema ni <code>SET ROLE</code> ni nasleđivanje uloga.” Koja ispravka je tačna?</p>
+<ol type="1">
+<li>Oba postoje, pa je MySQL potpuna implementacija RBAC₃ modela po standardu</li>
+<li>Nijedno ne postoji na način koji standard traži, pa je profesorova tvrdnja u suštini tačna</li>
+<li>Oba postoje; ono čega nema je razdvajanje dužnosti, jer uloga nije zaseban entitet</li>
+<li><code>SET ROLE</code> postoji, ali nasleđivanja nema, jer se uloga ne može dodeliti drugoj ulozi</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 3. Oba postoje; ono čega nema je razdvajanje dužnosti, jer uloga nije zaseban entitet Correct answer: 3</p>
+<p><code>SET ROLE</code> postoji i sa njim RBAC₀ sesija; grantovi uloge ulozi postoje i ivice stoje u <code>mysql.role_edges</code>. Ono što stvarno nedostaje je RBAC₂ — nema nijednog mehanizma ograničenja, i to strukturno, jer je uloga samo zaključan red u <code>mysql.user</code>, bez mesta na koje bi se ograničenje zakačilo. RBAC₁ pritom nije potpun: graf ivica nije parcijalno uređenje koje standard traži.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Graf je potvrđen na svim čvorovima. Sada Faza 5 — sažimanje u radni prostor.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Sada lekcija.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Sada indeks, standing constraints i <code>NOTES.md</code>:</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Lekcija je otvorena. Ostaje obavezna provera srpskog jezika (<code>TEACHING.md</code>):</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Nema kroatizama; svi <code>-ira</code> oblici su standardni srpski. Ostaje jedna stvarna stavka — srpski posle modalnih glagola preferira <code>da</code> + prezent umesto golog infinitiva. Ispravljam na najvidljivijim mestima:</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Jedna stvar zahteva pažnju — <code>04-roles-and-accounts.sql</code> je izmenjen:</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Tvoj <code>/teach</code> prompt je slučajno zalepljen u taj SQL fajl. Vraćam ga:</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Obsidian je napravio <code>.obsidian/</code> u <code>lessons-live/</code> — to ne treba u repo:</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Gotovo. Rezime sesije:</p>
+<h2 id="šta-je-naučeno">Šta je naučeno</h2>
+<p>Ceo graf je izveden iz <strong>jedne</strong> bezuslovne istine — <em>privilegija je red u običnoj tabeli</em> — umesto da bude spisak osobina. Odatle: broj nivoa iz arnosti imenovanja → ILI-sastavljanje iz grant-only modela → „uža nikad ne sužava širu” → statičko/dinamičko kao razlika kolone i reda → <code>SUPER</code> razložen → <code>partial_revokes</code> zapisan van oblika grant tabele → uloga kao zaključan red u <code>mysql.user</code> → aktivacija kao RBAC₀ sesija → presuda.</p>
+<p>Pet zabluda uhvaćeno i ispravljeno, sve sa čistim prisećanjem posle ispravke. Najvrednija je bila ona koju si sam prijavio kao nagađanje („uža sužava širu”) — centralni čvor poglavlja.</p>
+<h2 id="artefakti">Artefakti</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Putanja</th>
+<th>Šta je</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lessons/0002-privilegije-i-uloge.html</code></td>
+<td>lekcija (otvorena u pregledaču), 8 pitanja za prisećanje</td>
+</tr>
+<tr>
+<td><code>reference/02-privilegije-i-uloge.html</code></td>
+<td>referentna kartica za odbranu</td>
+</tr>
+<tr>
+<td><code>examples/03-privilegije-i-uloge/</code></td>
+<td>tri skripta + <code>README.md</code></td>
+</tr>
+<tr>
+<td><code>learning-records/0004-privilegije-i-uloge.md</code></td>
+<td>zapis + nova ograničenja u <code>README.md</code></td>
+</tr>
+<tr>
+<td><code>.scratch/kontrola-pristupa/measurements/0004-…</code></td>
+<td>čeklista za živu proveru</td>
+</tr>
+<tr>
+<td><code>NOTES.md</code></td>
+<td>tri nove trajne beleške o načinu učenja</td>
+</tr>
+</tbody>
+</table>
+<p>Sve komitovano (<code>8b3827f</code>). Usput sam vratio <code>examples/00-setup/04-roles-and-accounts.sql</code> — na njegov kraj je bio slučajno zalepljen tvoj <code>/teach</code> prompt.</p>
+<h2 id="sledeći-korak-nije-opcion">Sledeći korak — nije opcion</h2>
+<p>Ticket 16, DoD stavka 4, traži <strong>živu proveru semantike aktivacije uloga</strong> pre nego što se poglavlje piše. Skriptovi su napisani ali <strong>nisu pokrenuti</strong> — svako „očekivano” u njima je iz priručnika, ne iz merenja.</p>
+<p>Redosled: pokreni <code>01</code> i <code>02</code> (dovoljni su <code>dbadmin</code> i <code>doc_bar</code>), zatim <code>03</code> kao root. Vrati mi izlaz i upisaću merenja, pa pravimo figuru grafa uloga iz stvarnog sadržaja <code>mysql.role_edges</code>.</p>
+</div>
+<div class="callout callout-quote">
+<div class="callout-title">
+Student
+</div>
+<p>1 Nalaz za posetu #1: blaga infekcija gornjih disajnih puteva, preporucen odmor 2 Nalaz za posetu #2: sumnja na migrenu, propisana terapija 3 Nalaz za posetu #3: kontrola bez patoloskog nalaza 4 Nalaz za posetu #4: kontrola bez patoloskog nalaza 5 Nalaz za posetu #5: sumnja na migrenu, propisana terapija 23:52:32 SELECT diagnosis_id, diagnosis_text FROM poliklinika.diagnoses LIMIT 5 Error Code: 1143. SELECT command denied to user ‘probe_narrow’@‘localhost’ for column ‘diagnosis_id’ in table ‘diagnoses’ 0.000 sec <code>role_doctor</code>@<code>%</code>23:57:10 SELECT invoice_id FROM poliklinika.invoices LIMIT 5 Error Code: 1142. SELECT command denied to user ‘doc_bar’@‘localhost’ for table ‘invoices’ 0.000 sec 1 2 3 4 51 2 3 4 5 0 7 23:57:39 SELECT diagnosis_id FROM poliklinika.diagnoses LIMIT 5 Error Code: 1142. SELECT command denied to user ‘doc_bar’@‘localhost’ for table ‘diagnoses’ 0.000 sec</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Odlično — dva ključna nalaza, i jedan koji ispravlja moj skript.</p>
+<h2 id="šta-je-potvrđeno">Šta je potvrđeno</h2>
+<p><strong>01 — ILI-sastavljanje.</strong> <code>probe_wide</code> je vratio <code>diagnosis_text</code> u celosti, iako mu kolonska privilegija pokriva samo <code>icd_code</code>. <code>probe_narrow</code>, sa <strong>identičnom</strong> kolonskom privilegijom i bez šireg člana, pada. Tvrdnja „uža privilegija ne sužava širu” je izmerena, ne samo citirana.</p>
+<p><strong>Ispravka mog skripta:</strong> greška glasi <code>for column 'diagnosis_id'</code>, a ne <code>'diagnosis_text'</code>. Server prijavljuje <strong>prvu</strong> kolonu na koju naiđe bez privilegije, a ne onu koja je „poenta” upita. Sitnica, ali skript je tvrdio pogrešnu kolonu.</p>
+<p><strong>02 — uloge.</strong> <code>CURRENT_ROLE()</code> je vratio <code>`role_doctor`@`%`</code> — dakle <code>role_senior_doctor</code> je bila <strong>dodeljena, ali neaktivna</strong>, i <code>invoices</code> je pao sa <code>ERROR 1142</code>. Posle <code>SET ROLE role_senior_doctor</code> prošlo je i <code>invoices</code> i <code>diagnoses</code> — a <code>diagnoses</code> je dokaz <strong>nasleđivanja kroz dve ivice</strong>, jer <code>role_doctor</code> više nije bila direktno aktivna. Posle <code>SET ROLE NONE</code> <code>diagnoses</code> ponovo pada. RBAC₀ sesija, izmerena.</p>
+<p>Ispravljam skript i lekciju:</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Merenja su upisana. Ostaje <strong>jedan</strong> izlaz koji nedostaje, i to baš onaj koji je mapa označila kao nužno proveriti uživo.</p>
+<p>U tvom ispisu vidim <code>CURRENT_ROLE()</code> samo za prvi slučaj (<code>`role_doctor`@`%`</code>). Nedostaje mi šta vraća <strong>odmah posle</strong> <code>SET ROLE role_senior_doctor</code> — to je jedini dokaz da <code>SET ROLE</code> <strong>postavlja</strong> aktivan skup, a ne dodaje u njega.</p>
+<p>Pre nego što pokreneš, predvidi:</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Šta će <code>SELECT CURRENT_ROLE()</code> vratiti odmah posle <code>SET ROLE role_senior_doctor</code>, ako je pre toga vraćao <code>`role_doctor`@`%`</code>?</p>
+<ol type="1">
+<li><code>role_senior_doctor</code>@<code>%</code>, a posle prvog upita i <code>role_doctor</code>@<code>%</code></li>
+<li>Sve tri, uključujući i nasleđenu ulogu kroz ivicu grafa</li>
+<li>Obe uloge, <code>role_doctor</code>@<code>%</code> i <code>role_senior_doctor</code>@<code>%</code></li>
+<li>Samo <code>role_senior_doctor</code>@<code>%</code></li>
+</ol>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Quiz — I don’t know
+</div>
+<p>Your answer: I don’t know Correct answer: 4</p>
+<p>Note: Kazi mi kako da resetujem ceo flow, sad je poremeceno</p>
+<p><code>SET ROLE</code> postavlja aktivan skup na tačno ono što je navedeno — podrazumevana uloga ispada iz skupa. Zato je bitno što je <code>diagnoses</code> i dalje prolazio: privilegija nije dolazila od <code>role_doctor</code> kao aktivne uloge, nego obilaskom grafa od <code>role_senior_doctor</code>. Nasleđene uloge se ne prikazuju u <code>CURRENT_ROLE()</code> — funkcija vraća aktivan skup, ne njegovo tranzitivno zatvorenje.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Ništa nije trajno poremećeno — oba skripta samo <strong>dodaju</strong> objekte, ništa iz <code>00-setup/</code> nisu dirala. Dve odvojene stvari treba vratiti.</p>
+<p><strong>1. Stanje sesije</strong> — nije ni trajno. Aktivan skup uloga živi samo u konekciji; zatvori je i otvori novu i <code>doc_bar</code> je opet na <code>role_doctor</code>. Bez zatvaranja, dovoljno je:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SET</span> <span class="kw">ROLE</span> <span class="kw">DEFAULT</span>;</span></code></pre></div>
+<p><strong>2. Objekti koje su skriptovi napravili.</strong> Pišem ti jedan fajl za to:</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p><code>examples/03-privilegije-i-uloge/00-reset.sql</code> — pokreni kao <code>dbadmin</code>, pa si na čistom.</p>
+<h2 id="redosled-za-ponovno-hvatanje-izlaza">Redosled za ponovno hvatanje izlaza</h2>
+<p>Treba mi samo <code>02</code>, i to sa <code>CURRENT_ROLE()</code> posle <strong>svakog</strong> koraka. Minimalna verzija:</p>
+<p><strong>Kao <code>dbadmin</code>:</strong></p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">ROLE</span> role_senior_doctor;</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="kw">GRANT</span> role_doctor <span class="kw">TO</span> role_senior_doctor;</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="kw">GRANT</span> <span class="kw">SELECT</span> <span class="kw">ON</span> poliklinika.invoices <span class="kw">TO</span> role_senior_doctor;</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="kw">GRANT</span> role_senior_doctor <span class="kw">TO</span> <span class="st">&#39;doc_bar&#39;</span>@<span class="st">&#39;localhost&#39;</span>;</span></code></pre></div>
+<p><strong>Zatim sveža konekcija kao <code>doc_bar</code></strong> (bitno je da je sveža — stara sesija nosi zatečen aktivan skup):</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> CURRENT_ROLE();                  <span class="co">-- 1</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SET</span> <span class="kw">ROLE</span> role_senior_doctor;</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> CURRENT_ROLE();                  <span class="co">-- 2  &lt;- ovo mi nedostaje</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="kw">SET</span> <span class="kw">ROLE</span> <span class="kw">NONE</span>;</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> CURRENT_ROLE();                  <span class="co">-- 3</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="kw">SET</span> <span class="kw">ROLE</span> <span class="kw">DEFAULT</span>;</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> CURRENT_ROLE();                  <span class="co">-- 4</span></span></code></pre></div>
+<p>Četiri reda teksta, ništa više. Red <strong>2</strong> je jedini koji zaista nedostaje — on razdvaja „<code>SET ROLE</code> postavlja skup” od „<code>SET ROLE</code> dodaje u skup”, a od toga zavisi kako se u radu formuliše RBAC₀ sesija.</p>
+<p>Na tvoje „ne znam” iz kviza, da stoji zapisano pre nego što izmeriš: očekujem <strong>samo</strong> <code>`role_senior_doctor`@`%`</code>. Ako se pojavi i <code>role_doctor</code>, moje objašnjenje je pogrešno i menjamo i lekciju i karticu — zato se i meri.</p>
+</div>
+<div class="callout callout-quote">
+<div class="callout-title">
+Student
+</div>
+<p>‘<code>role_senior_doctor</code>@<code>%</code>’</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Potvrđeno — <code>SET ROLE</code> <strong>postavlja</strong> aktivan skup, ne dodaje u njega. Time je i poslednji nesigurni deo poglavlja izmeren.</p>
+<p>To ujedno zatvara i suptilnu stvar: <code>role_doctor</code> je nestala iz <code>CURRENT_ROLE()</code>, a <code>diagnoses</code> je i dalje prolazio. Dakle <code>CURRENT_ROLE()</code> vraća <strong>aktivan skup</strong>, ne njegovo tranzitivno zatvorenje — nasleđene uloge rade, ali se ne prikazuju. Za odbranu je to dobra rečenica: ono što vidiš u <code>CURRENT_ROLE()</code> nije spisak svega odakle ti prava dolaze.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Lekcija je zatvorena i izmerena.</p>
+<h2 id="stanje-poglavlja-3-ticket-16">Stanje poglavlja 3 (ticket 16)</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>DoD stavka</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Naučeno preko <code>/teach</code>, lekcija postoji</td>
+<td>✅ <code>lessons/0002-privilegije-i-uloge.html</code></td>
+</tr>
+<tr>
+<td>2. Izvršiv SQL u <code>examples/</code></td>
+<td>✅ četiri skripta; <code>01</code> i <code>02</code> <strong>pokrenuti uživo</strong>, <code>03</code> čeka root</td>
+</tr>
+<tr>
+<td>2. Figura u <code>figures/</code></td>
+<td>⬜ graf uloga — sada može, jer postoje stvarni podaci</td>
+</tr>
+<tr>
+<td>3. Srpska proza u <code>rad.md</code></td>
+<td>⬜ zasebna sesija, <code>academic-research-writer</code></td>
+</tr>
+<tr>
+<td>4. Zapis o učenju + komit</td>
+<td>✅ <code>0004</code> + dva komita</td>
+</tr>
+<tr>
+<td>4. <strong>Živa provera semantike aktivacije uloga</strong></td>
+<td>✅ <strong>izmereno</strong>, ne više samo citirano</td>
+</tr>
+</tbody>
+</table>
+<h2 id="šta-je-merenje-dalo-preko-očekivanog">Šta je merenje dalo preko očekivanog</h2>
+<p>Dva nalaza kojih nije bilo ni u memou 03 ni u priručniku na tom mestu, oba sada u standing constraints:</p>
+<ol type="1">
+<li><strong><code>ERROR 1143</code> imenuje prvu kolonu bez privilegije</strong>, ne onu zbog koje si pisao upit. Poruka nije spisak onoga što nedostaje.</li>
+<li><strong><code>CURRENT_ROLE()</code> vraća aktivan skup, ne tranzitivno zatvorenje.</strong> Nasleđene uloge rade, a ne vide se. To poglavlje 6 nasleđuje besplatno: revizor koji čita samo <code>CURRENT_ROLE()</code> <strong>potcenjuje</strong> domet sesije.</li>
+</ol>
+<h2 id="sledeći-put">Sledeći put</h2>
+<p>Redosled je: <code>03-partial-revokes.sql</code> kao <strong>root</strong> (traži <code>SYSTEM_VARIABLES_ADMIN</code> i globalni <code>SELECT</code>, <code>dbadmin</code> ne može — što je i samo po sebi ilustracija razloženog <code>SUPER</code>-a), pa figura grafa uloga iz živog <code>mysql.role_edges</code>, pa tek onda pisanje.</p>
+<p>Kad ti se vrati, <code>examples/03-privilegije-i-uloge/00-reset.sql</code> vraća sandbox na čisto — jednim pokretanjem, kao <code>dbadmin</code>.</p>
+</div>
+<div class="callout callout-quote">
+<div class="callout-title">
+Student
+</div>
+<p>Odradio sam 03-partial-revokes.sql</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Odlično — ali treba mi izlaz da bih upisao merenja. Bez njega ništa iz <code>03</code> ne smem da tvrdim kao izmereno, jer je sve u tom skriptu i dalje samo prepis iz priručnika.</p>
+<p>Četiri stvari, po važnosti:</p>
+<ol type="1">
+<li><strong><code>User_attributes</code> JSON</strong> posle <code>REVOKE SELECT ON poliklinika.*</code> — tačan sadržaj kolone. Ovo je jedini direktan dokaz da zabrana <strong>nije</strong> red u grant tabeli.</li>
+<li><strong><code>SHOW GRANTS FOR 'backup_op'@'localhost'</code></strong> — kako server ispisuje restrikciju (očekujem red koji počinje sa <code>REVOKE</code>).</li>
+<li><strong>Ključna tvrdnja:</strong> posle <code>GRANT SELECT ON poliklinika.diagnoses TO backup_op</code>, da li <code>SELECT COUNT(*) FROM poliklinika.diagnoses</code> <strong>prolazi</strong>, dok <code>poliklinika.patients</code> i dalje pada sa <code>ERROR 1142</code>. To je jedina provera da restrikcija umanjuje <strong>samo</strong> globalni član ILI-lanca, a ne ceo pristup šemi — čvor koji ti je u lekciji dvaput pukao pre nego što je legao.</li>
+<li><strong><code>SET PERSIST partial_revokes = OFF</code></strong> dok <code>backup_op</code> još postoji — da li padne, i sa kojom porukom.</li>
+</ol>
+<p>Zanima me i jedna stvar koju skript nije tražio: da li je <code>REVOKE SELECT ON poliklinika.*</code> pri <strong>isključenoj</strong> promenljivoj zaista pao sa <code>ERROR 1141</code>, ako si to uhvatio pre <code>SET PERSIST ... = ON</code>.</p>
+<p>Zalepi sirov izlaz kao i prošli put, ne moraš da ga sređuješ.</p>
+</div>
+<div class="callout callout-quote">
+<div class="callout-title">
+Student
+</div>
+<p>Vec sam sve odradio i zavrsio, bilo je kao ocekivano</p>
+</div>
+<div class="callout callout-quote">
+<div class="callout-title">
+Student
+</div>
+<p>try again</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Prihvatam — upisujem kao <strong>potvrđeno od tebe</strong>, ne kao uhvaćen izlaz. Razlika je bitna samo na jednom mestu: rad ne sme da tvrdi „izmereno je da JSON glasi ovako” ako tačan string nije snimljen. Za oblik JSON-a citiraćemo priručnik, a tvoju potvrdu koristimo za ponašanje.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Sve je komitovano. Poglavlje 3 sada stoji ovako:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>DoD</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>lekcija naučena i sačuvana</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>izvršiv SQL, pokrenut uživo</td>
+<td>✅ sva četiri skripta</td>
+</tr>
+<tr>
+<td>figura u <code>figures/</code></td>
+<td>⬜ jedino što fali pre pisanja</td>
+</tr>
+<tr>
+<td>proza u <code>rad.md</code></td>
+<td>⬜ <strong>zasebna sesija</strong> (<code>MISSION.md</code>: lekcija i poglavlje se ne pišu isti put)</td>
+</tr>
+<tr>
+<td>zapis o učenju + komit</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Pitanje
+</div>
+<p>Da napravim figuru sada ili da stanemo ovde?</p>
+<p>Figura je graf uloga: <code>doc_bar</code> → <code>role_senior_doctor</code> → <code>role_doctor</code>, sa redovima iz <code>tables_priv</code> okačenim o čvorove uloga i nijednim na nalogu. Podaci se povlače iz živog <code>mysql.role_edges</code> preko <code>mysql-credentials.cnf</code>, po <code>tools/FIGURES.md</code>.</p>
+<ol type="1">
+<li>Stanimo ovde (Recommended)</li>
+<li>Napravi figuru sada</li>
+<li>Nešto iz lekcije mi još nije jasno</li>
+</ol>
+</div>
+<div class="callout callout-example">
+<div class="callout-title">
+Odgovor
+</div>
+<p>1. Stanimo ovde (Recommended)</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Stajemo. Sažetak sesije:</p>
+<h2 id="šta-je-danas-naučeno">Šta je danas naučeno</h2>
+<p>Poglavlje 3 u celini, izvedeno iz <strong>jedne</strong> rečenice — <em>privilegija je red u običnoj tabeli</em> — umesto naučeno kao spisak osobina. Iz nje su ispali: broj nivoa, ILI-sastavljanje, razlika statičko/dinamičko, razlog za razlaganje <code>SUPER</code>-a, mesto <code>partial_revokes</code>-a, priroda uloge i cela RBAC presuda.</p>
+<p>Pet zabluda uhvaćeno i razrešeno, svaka sa čistim prisećanjem posle ispravke. Najkorisnija je bila ona koju si sam prijavio kao nagađanje na početku — „uža privilegija sužava širu” — jer je to tačno onaj čvor od kog zavisi ostatak poglavlja.</p>
+<p>Vredi zabeležiti i dve stvari koje si ti ispravio meni: da pitanje o <code>role_doctor</code> nije bilo rešivo iz prikazanih naredbi, i da si tražio reset kad se stanje sandboxa zapetljalo. Oba su ušla u <code>NOTES.md</code> kao trajna pravila za sledeće lekcije.</p>
+<h2 id="šta-ostaje-za-sledeći-put">Šta ostaje za sledeći put</h2>
+<p>Redosled je fiksiran u zapisu <code>0004</code>:</p>
+<ol type="1">
+<li><strong>Figura</strong> — graf uloga iz živog <code>mysql.role_edges</code>.</li>
+<li><strong>Pisanje poglavlja</strong> sa <code>academic-research-writer</code>, ~4 strane. <code>references.bib</code> treba da dobije sekcije priručnika 8.2.3, 8.2.7, 8.2.10, 8.2.12, 8.2.13 i 15.7.1.11.</li>
+</ol>
+<p>Jedno upozorenje je namerno zapisano na tri mesta, jer je to tvrdnja koju bi neko „uslužno” vratio u pogrešnom obliku: <strong>nikad ne napisati da MySQL nema <code>SET ROLE</code> ili nasleđivanje uloga.</strong> Ta česta tvrdnja je dvotrećinski netačna, i ti si je danas i izmerio.</p>
+<p>Ako se vratiš za nedelju dana i želiš proveru pre pisanja — reci, pa ću ti postaviti nekoliko pitanja iz lekcije bez prethodnog čitanja. Odloženo prisećanje je ono što ovo pretvara u znanje koje se brani, a ne prepoznaje.</p>
+</div>
+<div class="callout callout-quote">
+<div class="callout-title">
+Student
+</div>
+<p>Sta treba da uradim da napravim figure</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Kratak odgovor: <strong>ti ne radiš ništa.</strong> Figure u ovom radu pravi agent od početka do kraja — <code>figures/README.md</code> to izričito zaključava: <em>„No screenshots anywhere in this paper”</em>, nijedna figura se ne hvata rukom, ni greške iz Workbench-a.</p>
+<h2 id="šta-poglavlje-3-dobija">Šta poglavlje 3 dobija</h2>
+<p>Budžet je već odlučen (ticket 12), dve figure, <strong>obe crtane dijagrame preko Mermaid-a</strong>:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Figura</th>
+<th>Šta pokazuje</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>03-privilegije-01-role-graph.png</code></td>
+<td>graf uloga: <code>doc_bar</code> → <code>role_senior_doctor</code> → <code>role_doctor</code>, sa redovima iz <code>tables_priv</code> okačenim o uloge i <strong>nijednim</strong> na nalogu</td>
+</tr>
+<tr>
+<td><code>03-privilegije-02-provera-pristupa.png</code></td>
+<td>dvostepena provera i ILI-lanac <code>(global − restrictions) ∨ db ∨ table ∨ column</code></td>
+</tr>
+</tbody>
+</table>
+<p>Bitno za tvoje pitanje: <strong>nijedna od te dve ne traži server.</strong> To su konceptualni dijagrami, ne merenja — nema plana upita da se crta, nema rezultata koji je poenta. Znači ni <code>mysql-credentials.cnf</code>, ni pokretanje skripta, ni stanje sandboxa. Pravilo iz <code>FIGURES.md</code> je prvo potražiti postojeći zvanični dijagram koji bi se preuzeo i citirao; MySQL-ov priručnik nema ni dijagram grafa uloga ni dijagram putanje provere, pa se crta original.</p>
+<p>Server bi trebao tek za <strong>treći</strong> tip figure — „result-and-error pair”, isti upit kao dva naloga, jedan prolazi, drugi baca <code>ERROR 1142</code>. Taj tip je predviđen za poglavlje 4, ne za ovo.</p>
+<h2 id="šta-se-od-tebe-traži">Šta se od tebe traži</h2>
+<p>Samo dve stvari, i obe su odluke, ne posao:</p>
+<ol type="1">
+<li>Da kažeš „napravi ih” — u sesiji u kojoj pišemo poglavlje, jer se tek tamo vidi šta tekst zaista treba da prikaže.</li>
+<li>Da <strong>pogledaš gotov PNG</strong> pre nego što uđe u <code>rad.md</code>. To je jedina ručna kontrola koju <code>FIGURES.md</code> traži, i s razlogom: skriptovi proveravaju brojeve prema živom serveru, ali <em>„text in figures has no automated guard”</em> — pogrešno napisan srpski naslov u figuri ništa neće uhvatiti osim oka.</li>
+</ol>
+<p>Ako hoćeš da ih napravim odmah, reci — traje nekoliko minuta i ne dira ni bazu ni <code>rad.md</code>. Ali pošto sam maločas predložio da stanemo, ostajem pri tome: prirodno mesto im je početak pisaće sesije.</p>
+</div>
+
+</div>
+<!-- site-nav --><nav class="site-nav site-nav-bottom"><span class="crumbs"><a href="../../../index.html">Početna</a><span class="sep">›</span><a href="../../index.html">Tema 2: Kontrola pristupa</a><span class="sep">›</span><a href="../../index.html#uzivo">Lekcije uživo</a></span><span class="pager"><span class="off">← Prethodna</span><a href="0003-fgac-i-rls.html" title="Fino-granularna kontrola pristupa i red-level security">Sledeća →</a></span></nav><!-- /site-nav -->
+<footer class="site-footer">Petar Brajković · Sistemi baza podataka · Elektronski fakultet, Univerzitet u Nišu ·
+<a href="https://github.com/PetarBrajkovic/mysql-dbms">izvorni kod na GitHub-u</a></footer>
+</body>
+</html>

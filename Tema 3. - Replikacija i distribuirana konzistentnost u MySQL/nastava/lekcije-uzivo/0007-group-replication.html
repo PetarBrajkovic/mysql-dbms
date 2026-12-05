@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Group Replication — lekcija uživo</title>
+<link rel="stylesheet" href="../../../assets/lesson.css">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+document.querySelectorAll("pre.mermaid").forEach(p => { p.textContent = p.textContent; });
+mermaid.initialize({ startOnLoad: false, theme: "neutral" });
+await mermaid.run({ querySelector: "pre.mermaid" });
+</script></head>
+<body class="live-page">
+<!-- site-nav --><nav class="site-nav"><span class="crumbs"><a href="../../../index.html">Početna</a><span class="sep">›</span><a href="../../index.html">Tema 3: Replikacija</a><span class="sep">›</span><a href="../../index.html#uzivo">Lekcije uživo</a></span><span class="pager"><a href="0006-semisinhrona-potvrda.html" title="Semisinhrona potvrda">← Prethodna</a><a href="0008-geo-clusterset.html" title="Geo-distribuirana replikacija i InnoDB ClusterSet">Sledeća →</a></span></nav><!-- /site-nav -->
+<p class="kicker">Lekcija uživo · Tema 3</p>
+<h1>Group Replication</h1>
+<p class="subtitle live-intro">Zapis sesije sa AI tutorom, onako kako se odvijala: pitanja, objašnjenja, kvizovi i odgovori. Uvodni deo sadrži uputstva tutoru na engleskom.</p>
+<div class="live">
+<div class="callout callout-quote">
+<div class="callout-title">
+Student
+</div>
+<div class="callout callout-note" data-turn="1">
+<div class="callout-title">
+Učitana veština: teach
+</div>
+</div>
+<p>Chapter 5 lesson (ticket 17): Group Replication — kvorum, certification i multi-primary. Lesson 0005, record 0007.</p>
+<p>Read by pointer per ../TEACHING.md’s reading protocol; ticket at .scratch/replikacija/issues/17-chapter-5-group-replication.md, measurements from ticket 11 in .scratch/replikacija/measurements/0002-group-replication.md (and learning-records/0002).</p>
+<p>Cover, in order: 1. Certification: write-sets, first-commit-wins, row-level not table-level. Re-teach why multi-leader creates conflicts as long as I need it. 2. Majority quorum: the minority blocks rather than diverges; what split brain is and why GR doesn’t produce it (ticket 11’s quorum-loss run: reads 39 ms, writes blocked, suspended write committed after forced repair). 3. Single- vs multi-primary, and when multi-primary is actually justified. 4. Climax: group_replication_consistency levels mapped onto ch. 2’s named models (EVENTUAL / BEFORE / AFTER / BEFORE_AND_AFTER), with ticket 11’s stale-read and latency numbers.</p>
+<p>Live demos against the sandbox (switch it to the group state first, declare and check state per figures/README.md; mysqlsh JS with held sessions for sub-second windows): - conflict pair on poliklinika.invoices: same invoice (one rolls back — expect ERROR 1180 ‘Lock deadlock’, not 3101) and two different invoices (both commit); - throwaway no_pk_demo rejected for lacking a primary key, then dropped; - read-your-writes second half: stale read closed by group_replication_consistency=‘BEFORE’. Write outputs to measurements/ and examples/, return the sandbox to async resting at the end.</p>
+<p>Binding: GLOSSARY.md terms (certification glossed once as “provera saglasnosti transakcija”, never “sertifikacija”), serbian-grammar for every Serbian line, ../../NOTES.md research rules — verify every absence claim and record the rung (watch “automatic vs manual failover”: Asynchronous Connection Failover exists). Lesson only — no rad.md prose this session.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Pitanje — Obsidian
+</div>
+<p>Da li želiš da se ova lekcija prati uživo u Obsidianu?</p>
+<ol type="1">
+<li>Da, nova datoteka</li>
+<li>Da, postojeća datoteka</li>
+<li>Ne</li>
+</ol>
+</div>
+<div class="callout callout-example">
+<div class="callout-title">
+Odgovor
+</div>
+<p>Da, nova datoteka</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Stanje topologije je proverено: sva tri čvora rade, a stanje je <strong>async</strong>. To je stanje mirovanja: 3308 i 3309 imaju kanal <code>ON</code>, grupa ne postoji. Na grupu prelazim tek kad nam zatreba za demonstracije.</p>
+<p>Čekam da potvrdiš da je <code>/md-log</code> povezan.</p>
+</div>
+<div class="callout callout-quote">
+<div class="callout-title">
+Student
+</div>
+<p>Daj mi instrukcije koji fajl si napravio da povezem sa md-log, iz nekog razloga nisi napisao objasnjenje</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Napravio sam praznu datoteku:</p>
+<pre><code>C:\Faks\Sistemi Baza\Tema 3. - Replikacija i distribuirana konzistentnost u MySQL\lessons-live\0007-group-replication.md</code></pre>
+<p>Pošto je radni direktorijum tema 3, dovoljno je da u terminal nalepiš ovu komandu:</p>
+<pre><code>/md-log lessons-live/0007-group-replication.md</code></pre>
+<p>Ako relativna putanja ne radi, probaj sa punom putanjom pod navodnicima, zbog razmaka u imenu foldera:</p>
+<pre><code>/md-log &quot;C:\Faks\Sistemi Baza\Tema 3. - Replikacija i distribuirana konzistentnost u MySQL\lessons-live\0007-group-replication.md&quot;</code></pre>
+<p>Moja prethodna poruka imala je i grešku u kucanju: u reči „provereno“ su se umešala ćirilična slova. Evo je ponovo: stanje topologije je provereno. Sva tri čvora rade u stanju <strong>async</strong>, 3308 i 3309 imaju kanal <code>ON</code>, a grupa ne postoji.</p>
+<p>Kad datoteka bude povezana, napiši „povezano“ i počinjemo proveru znanja.</p>
+</div>
+<div class="callout callout-quote">
+<div class="callout-title">
+Student
+</div>
+<p>Nastavi</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Počinjemo proverom znanja. Ništa se ne ocenjuje: tražim granicu do koje znaš gradivo, da bih lekciju počeo tačno odatle. Ako ne znaš, izaberi „Ne znam“. To mi pomaže više od pogađanja.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Dva čvora primaju upise nezavisno (multi-leader). Klijent X na čvoru A postavi iznos računa 7 na 100, a klijent Y na čvoru B u istom trenutku postavi isti iznos na 200. Oba čvora odmah potvrde komitovanje svom klijentu i tek onda šalju promenu onom drugom. Šta je osnovni problem?</p>
+<ol type="1">
+<li>Čvorovi ne mogu da razmene promene dok neki zaključavanje ne oslobodi red 7</li>
+<li>Oba upisa su potvrđena, a ne mogu oba da opstanu, pa jedan potvrđeni upis mora da nestane</li>
+<li>Replike primenjuju promene istim redom, pa svi čvorovi završe sa istom vrednošću</li>
+<li>Kasniji upis uvek pobedi po vremenu, pa se nijedan potvrđeni upis ne gubi</li>
+</ol>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Quiz — I don’t know
+</div>
+<p>Your answer: I don’t know Correct answer: 2</p>
+<p>Svaki čvor je sam odlučio da je upis prihvaćen i to javio klijentu. Kad promene stignu na drugi čvor, istom redu su dodeljene dve različite vrednosti, a obe su već potvrđene. Konačna vrednost može da bude samo jedna, pa jedan klijent ostaje sa potvrdom za upis koji više ne postoji. Pravilo „poslednji upis pobeđuje“ (last-write-wins) ne rešava problem, samo određuje koji upis nestaje. Zaključavanje pomaže samo unutar jednog čvora, ne između dva čvora.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Zapamtio sam: sukob kod više lidera (multi-leader) ćemo naučiti ispočetka, od nule. Sada proveravam odakle tačno krećemo.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Sada postoji samo jedan izvor, 3307, i on jedini prima upise. Klijenti X i Y u istom trenutku menjaju iznos računa 7: X na 100, Y na 200. Šta se dešava?</p>
+<ol type="1">
+<li>Oba se odbiju, jer izvor ne može da odluči koji je bio prvi</li>
+<li>Jedan čeka na zaključanom redu, pa se dva upisa izvrše jedan za drugim</li>
+<li>Oba se potvrde, a replike posle same biraju koja vrednost ostaje</li>
+<li>Izvrše se paralelno, pa red 7 dobije vrednost iz oba upisa</li>
+</ol>
+</div>
+<div class="callout callout-failure">
+<div class="callout-title">
+Kviz — netačno ✗
+</div>
+<p>Your answer: 3. Oba se potvrde, a replike posle same biraju koja vrednost ostaje Correct answer: 2</p>
+<p>Na jednom serveru InnoDB zaključava red. Ko prvi zaključa red, prvi i piše, a drugi čeka na zaključanom redu dok prvi ne komituje. Zato oba upisa uspevaju i izvrše se jedan za drugim. Izvor ih tim redom upisuje u binarni log, a replike ih primenjuju istim redom. Na ovom mestu postoji tačno jedan redosled i odluku o njemu donosi jedan server.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Ovaj odgovor mi mnogo govori. Još jedno pitanje oko iste teme, da vidim koliko je široka ta praznina.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Asinhrona replikacija, izvor 3307, replika 3308. Izvor je komitovao T1 (iznos = 100), a zatim T2 (iznos = 200), oba nad računom 7. Šta replika 3308 radi sa ove dve transakcije?</p>
+<ol type="1">
+<li>Proveri da li se T1 i T2 sukobljavaju i odbaci jednu od njih</li>
+<li>Primeni samo T2, jer replika dobija konačno stanje reda</li>
+<li>Primeni T1 pa T2 redom iz binarnog loga i završi na 200</li>
+<li>Uporedi vremena T1 i T2 i zadrži vrednost sa kasnijim vremenom</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 3. Primeni T1 pa T2 redom iz binarnog loga i završi na 200 Correct answer: 3</p>
+<p>Replikacija u MySQL-u znači slanje loga i njegovo ponovno izvršavanje (lekcija 0002). Nit primene na replici izvršava transakcije onim redom kojim ih je izvor zapisao u binarni log. Replika ništa ne bira i ništa ne proverava. Redosled je već odredio jedini server koji prima upise.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Ponovno izvršavanje loga si zapamtio. Praznina je u tome kako <strong>jedan server</strong> određuje redosled dva istovremena upisa. Prelazim na kvorum.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Grupa od 5 čvorova prihvata upis tek kad ga potvrdi većina, odnosno najmanje 3 čvora. Mreža se podeli na deo sa 3 čvora i deo sa 2 čvora. Zašto pravilo većine sprečava da oba dela prihvataju upise?</p>
+<ol type="1">
+<li>Deo sa više čvorova brže šalje poruke, pa uvek prvi preuzme ulogu</li>
+<li>Većina ima najnovije podatke, pa manji deo nema šta da upiše</li>
+<li>Dve većine od pet čvorova uvek imaju bar jedan zajednički čvor, pa ne mogu da postoje istovremeno</li>
+<li>Deo sa manje čvorova odmah gaši svoje servere čim primeti podelu</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 3. Dve većine od pet čvorova uvek imaju bar jedan zajednički čvor, pa ne mogu da postoje istovremeno Correct answer: 3</p>
+<p>Svake dve većine od n čvorova imaju zajednički čvor: 3 + 3 = 6 &gt; 5. Dve disjunktne grupe od po 3 čvora ne mogu da postoje, pa samo jedan deo mreže može da sakupi većinu. Manji deo nema većinu i zato ne može da prihvata upise. Ništa se ne gasi i ništa ne zavisi od brzine. Ovo je argument preseka kvoruma iz lekcije 0001.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Osnovu kvoruma znaš. Sada pitanje znatno teže: šta tačno radi manji deo?</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Group Replication sa tri člana, 3307, 3308 i 3309, u režimu single-primary, a 3307 je primarni čvor. Procese 3308 i 3309 ubijemo (kill), pa 3307 ostaje sam, bez većine. Podrazumevana podešavanja važe. Šta 3307 radi sa SELECT upitom, a šta sa INSERT upitom?</p>
+<ol type="1">
+<li>SELECT i INSERT ostaju blokirani dok se većina ne vrati</li>
+<li>SELECT i INSERT se izvrše, jer 3307 i dalje ima ulogu primarnog čvora</li>
+<li>SELECT se odmah izvrši, a INSERT ostaje blokiran i ne završava se</li>
+<li>SELECT se odmah izvrši, a INSERT odmah vrati grešku o kvorumu</li>
+</ol>
+</div>
+<div class="callout callout-failure">
+<div class="callout-title">
+Kviz — netačno ✗
+</div>
+<p>Your answer: 2. SELECT i INSERT se izvrše, jer 3307 i dalje ima ulogu primarnog čvora Correct answer: 3</p>
+<p>Ovo je izmereno na našoj topologiji (ticket 11). SELECT na 3307 se vratio za 39 ms. INSERT je i posle 30 sekundi bio blokiran: nije komitovan, nije vratio grešku i nije bio vidljiv drugim sesijama. Čitanje ne traži dogovor grupe, jer čvor čita svoje lokalne podatke. Upis traži da ga većina prihvati, a većine nema, pa transakcija čeka unutar komitovanja. Podrazumevana vrednost <code>group_replication_unreachable_majority_timeout = 0</code> znači da čvor čeka neograničeno.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Osnovno pravilo kvoruma znaš, ali ga nisi primenio na primarni čvor. Proveravam da li je to zato što GR zamišljaš kao asinhronu replikaciju, u kojoj izvor sam odlučuje o svakom upisu.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Group Replication sa tri ispravna člana, a primarni čvor je 3307. Klijent izvršava COMMIT na 3307. Kada 3307 sme da vrati OK klijentu?</p>
+<ol type="1">
+<li>Kad većina grupe primi transakciju i grupa se složi o njenom redosledu</li>
+<li>Kad sva tri člana primene transakciju i ona postane vidljiva na njima</li>
+<li>Čim 3307 sam upiše transakciju u svoj binarni log, kao izvor</li>
+<li>Kad jedna replika potvrdi prijem, kao kod semisinhrone replikacije</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 1. Kad većina grupe primi transakciju i grupa se složi o njenom redosledu Correct answer: 1</p>
+<p>U Group Replication-u primarni čvor ne odlučuje sam. Transakcija se šalje grupi i komituje se tek kad je većina primi i kad se grupa složi o redosledu. Zato bez većine nema komitovanja. Primarni čvor u ovom modelu određuje gde se prihvataju upisi, ali ne odlučuje sam da li je upis komitovan. Primena na svim članovima nije uslov: oni mogu da kasne. Na tome se zasniva pitanje nivoa konzistentnosti na kraju lekcije.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Pravilo znaš: upis traži većinu. Nisi izveo šta iz toga sledi kad većine nema. Sada pitanje o tome šta bi se desilo bez tog pravila.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Zamisli klaster sa dva čvora koji nema pravilo većine: svaki čvor koji izgubi vezu sa drugim nastavlja sam da prihvata upise. Mreža se prekine na 10 minuta. Kako se zove stanje u kome se klaster tada nalazi?</p>
+<ol type="1">
+<li>Kašnjenje replikacije, jer jedan čvor zaostaje za drugim</li>
+<li>Failover, jer jedan čvor preuzima ulogu onog koji je otkazao</li>
+<li>Konačna konzistentnost, jer se razlike same izjednače posle prekida</li>
+<li>Split brain, jer dve nezavisne celine prihvataju upise i razilaze se</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 4. Split brain, jer dve nezavisne celine prihvataju upise i razilaze se Correct answer: 4</p>
+<p>Split brain znači da se grupa razdvoji na dve nezavisne celine i da obe prihvataju upise. Podaci se tada razilaze i posle oporavka mreže nema jedne tačne verzije, pa je to multi-leader sukob u najgorem obliku. Kašnjenje replikacije ima samo jedan izvor upisa, pa razilaženja nema. Konačna konzistentnost ne uključuje automatsko spajanje sukobljenih upisa.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Šta je split brain, znaš. Sada nešto što još nismo radili, multi-primary. Ako ne znaš, slobodno izaberi „Ne znam“.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Group Replication u režimu multi-primary: sva tri člana primaju upise. U istom trenutku 3307 menja račun id = 1, a 3308 menja račun id = 2. Obe izmene su u istoj tabeli <code>invoices</code>. Šta se dešava?</p>
+<ol type="1">
+<li>Obe se poništavaju, jer grupa ne zna koja je bila prva</li>
+<li>Druga čeka dok prva ne oslobodi zaključanu tabelu</li>
+<li>Obe transakcije se komituju, jer ne menjaju isti red</li>
+<li>Jedna se poništava, jer obe menjaju istu tabelu</li>
+</ol>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Quiz — I don’t know
+</div>
+<p>Your answer: I don’t know Correct answer: 3</p>
+<p>Sukob postoji samo kad dve istovremene transakcije menjaju isti red. Grupa to proverava preko primarnih ključeva redova koje svaka transakcija menja, a ne preko imena tabele. Ovo je izmereno u ticket-u 11: id 1 i id 2 su komitovani i oba su vidljiva na sva tri člana. Danas ćemo izvesti zašto je to tako.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Ovo je gornja granica za certification, i očekivao sam je. Ostaje još jedna oblast, modeli konzistentnosti iz poglavlja 2.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Klijent upiše red na izvor, a odmah zatim isti klijent pročita taj red sa replike i ne vidi ga, jer replika još nije primenila upis. Koja garancija je narušena, ako je navedemo najužim imenom?</p>
+<ol type="1">
+<li>Konačna konzistentnost</li>
+<li>Uzročna konzistentnost</li>
+<li>Monotona čitanja</li>
+<li>Read-your-writes (čitanje sopstvenih upisa)</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 4. Read-your-writes (čitanje sopstvenih upisa) Correct answer: 4</p>
+<p>Isti klijent ne vidi sopstveni upis, a to je tačno definicija narušenog read-your-writes. Monotona čitanja se tiču dva čitanja, u kojima drugo vidi stariju verziju od prvog. Konačna konzistentnost ovde nije narušena, jer replika će na kraju primeniti upis. Uzročna konzistentnost je šira garancija koja uključuje i RYW, pa nije najuže ime.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Ovo je tačno. Sada teže pitanje o istoj temi.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Klijent X upiše red i dobije OK. Nešto kasnije <strong>drugi</strong> klijent Y pročita taj red sa drugog čvora i ne vidi ga. Koji od navedenih modela je najslabiji model koji zabranjuje ovakvo ponašanje?</p>
+<ol type="1">
+<li>Read-your-writes (čitanje sopstvenih upisa)</li>
+<li>Monotona čitanja</li>
+<li>Linearizabilnost (stroga konzistentnost)</li>
+<li>Konačna konzistentnost</li>
+</ol>
+</div>
+<div class="callout callout-failure">
+<div class="callout-title">
+Kviz — netačno ✗
+</div>
+<p>Your answer: 4. Konačna konzistentnost Correct answer: 3</p>
+<p>Read-your-writes i monotona čitanja su sesijske garancije: obe govore samo o operacijama jednog klijenta, pa ne obećavaju ništa klijentu Y. Konačna konzistentnost dozvoljava da Y privremeno vidi staru vrednost. Tek linearizabilnost zahteva da svako čitanje koje počne posle potvrđenog upisa vidi taj upis, bez obzira na to koji klijent čita i sa kog čvora. Ova razlika je ključna za poslednji deo lekcije: AFTER i BEFORE daju ovu garanciju svim klijentima, a ne samo klijentu koji je upisao red.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Ovaj odgovor pokazuje da treba da proverim šta za tebe znači „konačna konzistentnost“. Jedno kratko pitanje o tome.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Šta konačna konzistentnost (eventual consistency) obećava?</p>
+<ol type="1">
+<li>Klijent uvek vidi sopstvene upise, a drugi klijenti ih vide kasnije</li>
+<li>Svako čitanje posle potvrđenog upisa vidi taj upis na svakoj replici</li>
+<li>Replika nikad ne vraća vrednost stariju od one koju je već vratila</li>
+<li>Ako upisi prestanu, sve replike posle nekog vremena imaju istu vrednost</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 4. Ako upisi prestanu, sve replike posle nekog vremena imaju istu vrednost Correct answer: 4</p>
+<p>Konačna konzistentnost obećava samo konvergenciju: kad upisi prestanu, replike se posle nekog vremena izjednače. Ne kaže koliko to traje i ne zabranjuje nijedno zastarelo čitanje pre toga. Zato je najslabiji model, a „konačna“ znači „na kraju“, ne „definitivna“. Ostale tri opcije opisuju jače modele: linearizabilnost, read-your-writes i monotona čitanja.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Provera znanja je gotova i granice su jasne. Pre plana imam jedno pitanje o cilju, jer od odgovora zavisi kako ćemo raditi.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Pitanje — Demonstracije
+</div>
+<p>Ko pokreće demonstracije nad našom topologijom tokom časa?</p>
+<ol type="1">
+<li>Ja pokrećem, ti tumačiš (Recommended)</li>
+<li>Ti pokrećeš sam</li>
+<li>Kombinovano</li>
+</ol>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Pitanje — Cilj
+</div>
+<p>Gde je težište ove lekcije za odbranu?</p>
+<ol type="1">
+<li>Sva četiri dela, vrhunac na kraju (Recommended)</li>
+<li>Više vremena na teoriji</li>
+<li>Više vremena na merenjima</li>
+</ol>
+</div>
+<div class="callout callout-example">
+<div class="callout-title">
+Odgovor
+</div>
+<p><strong>Ko pokreće demonstracije nad našom topologijom tokom časa?</strong> Ja pokrećem, ti tumačiš (Recommended)</p>
+<p><strong>Gde je težište ove lekcije za odbranu?</strong> Sva četiri dela, vrhunac na kraju (Recommended)</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>## Plan lekcije</p>
+<p><strong>Pristup.</strong> Provera znanja je pokazala tri stvari. Pravilo da se svake dve većine seku znaš sigurno. Znaš i šta je split brain, i znaš da u Group Replication-u komitovanje traži većinu. Nedostaje ti, međutim, korak koji sve ovo spaja. Kod jednog servera nisi znao da redosled dva istovremena upisa određuje zaključavanje reda. Kod više lidera nisi znao zašto nastaje sukob. Iz pravila većine nisi izveo da upis na manjem delu mreže ostaje blokiran. Zato lekciju gradim od tog korena: <strong>ko sme da odluči o redosledu upisa</strong>. Na tome stoje sva četiri dela.</p>
+<ol type="1">
+<li><strong>Certification</strong> izvodimo sokratovski. Ako svi članovi vide iste transakcije istim redom, svaki od njih može sam da presudi o sukobu i da dobije isti ishod, bez glasanja. Iz toga slede pravilo „prvi po redosledu pobeđuje“, zahtev za primarnim ključem i sukob na nivou reda. Sledi demonstracija: par sukoba, pa <code>no_pk_demo</code>.</li>
+<li><strong>Kvorum</strong>: upis koji većina ne primi ne može da dobije svoje mesto u redosledu. Zato manjina čeka i ne razilazi se od većine. Rezultate iz ticket-a 11 ne pokrećemo ponovo, jer bi to trajalo predugo i zahtevalo ubijanje procesa. Prvo predviđaš ishod, pa ga uporedimo sa izmerenim.</li>
+<li><strong>Single-primary i multi-primary</strong>: kad tačno vredi platiti cenu sukoba.</li>
+<li><strong>Vrhunac.</strong> Komitovanje znači da je većina <strong>primila</strong> transakciju, a ne da su je svi <strong>primenili</strong>. To je ponovo „odluka ≠ vidljivost“ iz lekcije 0004. Sledi pitanje ko čeka: onaj ko upisuje (<code>AFTER</code>) ili onaj ko čita (<code>BEFORE</code>). Svaki nivo onda povezujemo sa modelom iz poglavlja 2 i uživo pokazujemo kako <code>BEFORE</code> zatvara zastarelo čitanje.</li>
+</ol>
+<p><strong>Ispravka koju je donela provera izvora.</strong> Merni zapis iz ticket-a 11 označava <code>EVENTUAL</code> kao podrazumevanu vrednost. U MySQL-u 8.4 to <strong>nije tačno</strong>. Podrazumevana vrednost je <code>BEFORE_ON_PRIMARY_FAILOVER</code>, promenjena u verziji 8.4.0. To potvrđuju refman i release notes, prvi stepenik lestvice izvora. U normalnom radu ta vrednost se ponaša kao <code>EVENTUAL</code>, pa izmereni brojevi važe, ali oznaka „podrazumevano“ nije tačna. Na kraju ću je ispraviti na tom mestu u zapisu. Takođe, ticket 11 <strong>nije merio <code>BEFORE</code></strong>, pa će današnja demonstracija biti njegovo prvo merenje.</p>
+<pre class="mermaid"><code>graph TD
+  R1[&quot;Jedan server: zaključavanje reda određuje redosled&quot;]
+  R2[&quot;Svake dve većine se seku&quot;]
+  R3[&quot;GR: svi članovi dobijaju transakcije istim redom (Paxos)&quot;]
+  D1[&quot;Više lidera: dve nezavisne odluke, pa sukob&quot;]
+  D2[&quot;Certification: skup upisa + &#39;prvi po redosledu pobeđuje&#39;&quot;]
+  D2b[&quot;Zahtev za PK; sukob na nivou reda; greška 1180&quot;]
+  D3[&quot;Bez većine nema mesta u redosledu: manjina blokira, nema split brain&quot;]
+  D4[&quot;Single- i multi-primary: kada vredi multi-primary&quot;]
+  D5[&quot;Komitovanje = većina primila ≠ svi primenili&quot;]
+  G[&quot;Nivoi group_replication_consistency ↔ modeli iz poglavlja 2&quot;]
+  R1 --&gt; D1
+  D1 --&gt; D2
+  R3 --&gt; D2
+  D2 --&gt; D2b
+  R2 --&gt; D3
+  R3 --&gt; D3
+  D2 --&gt; D4
+  R1 --&gt; D4
+  D3 --&gt; D5
+  D5 --&gt; G
+  D4 --&gt; G</code></pre>
+<p>Ako se slažeš sa planom, napiši „dalje“ i počinjemo prvim korenom, R1.</p>
+</div>
+<div class="callout callout-quote">
+<div class="callout-title">
+Student
+</div>
+<p>Moze dalje</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>## Koren R1: na jednom serveru redosled određuje zaključavanje reda</p>
+<p><strong>Zašto počinjemo odavde.</strong> Ceo današnji problem glasi „ko određuje redosled dva upisa u isti red“. Pre nego što pogledamo slučaj sa više servera, treba da bude jasno kako to radi jedan server, jer tamo problema nema.</p>
+<p><strong>Bezuslovna istina.</strong> Na jednom serveru InnoDB zaključava svaki red koji transakcija menja i drži to zaključavanje do kraja transakcije, odnosno do <code>COMMIT</code>-a ili <code>ROLLBACK</code>-a. Ako dve transakcije žele da menjaju <strong>isti red</strong>, zaključavanje dobija samo jedna. Druga <strong>čeka</strong>.</p>
+<pre><code>3307 (the only source)
+X: UPDATE invoices SET amount=100 WHERE id=7;   -- X gets the row lock on id=7
+Y: UPDATE invoices SET amount=200 WHERE id=7;   -- Y WAITS on the lock
+X: COMMIT;                                       -- lock released, X is in the binlog first
+Y: ... proceeds, COMMIT;                         -- Y is in the binlog second
+final: amount = 200 everywhere</code></pre>
+<p>Oba upisa uspevaju, ali <strong>jedan posle drugog</strong>. Redosled nije nešto što treba otkriti naknadno. Redosled je <strong>odluka jednog servera</strong>, doneta u trenutku zaključavanja, i ona ulazi u binarni log upravo tim redom.</p>
+<p><strong>Veza sa onim što već znaš.</strong> Sa prethodnim pitanjem si pokazao da replika samo izvršava binarni log redom kojim je zapisan. Sada vidiš i odakle taj redosled dolazi. Izabrao si odgovor „replike posle same biraju“, ali replike nemaju šta da biraju: kad redosled stigne do njih, odluka je već doneta. <strong>Kod jednog lidera sukob je nemoguć zato što o redosledu odlučuje samo jedan server.</strong> Zapamti ovu rečenicu, jer se ceo ostatak lekcije svodi na pitanje šta se dešava kad tog jednog servera nema.</p>
+<p>Napiši „dalje“.</p>
+</div>
+<div class="callout callout-quote">
+<div class="callout-title">
+Student
+</div>
+<p>Dalje, mozda da probamo da ne moram dalje da pisem svaki put nego lepo mi daj sve ovako objasnjenje i samo na kraju kviz pa cu ja kad zavrsim sa citanjem da odgovorim na kviz</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Važi. Od sada ide ovako: objašnjenje, a odmah ispod njega kviz, u istoj poruci. Kviz čeka dok ne završiš čitanje. Kviz za R1:</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Postoji samo izvor 3307. Transakcija X je izvršila <code>UPDATE invoices … WHERE id=7</code>, ali još nije komitovala. Transakcija Y sada izvršava <code>UPDATE invoices … WHERE id=7</code>. Šta je tačno?</p>
+<ol type="1">
+<li>Y odmah vraća grešku, jer dve transakcije ne smeju menjati isti red</li>
+<li>Y se izvrši odmah, a redosled u logu određuje vreme komitovanja</li>
+<li>Y čeka na zaključanom redu, a redosled u binarnom logu biće X pa Y</li>
+<li>Y se izvrši odmah, a replike posle odluče koja vrednost ostaje</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 3. Y čeka na zaključanom redu, a redosled u binarnom logu biće X pa Y Correct answer: 3</p>
+<p>X drži zaključavanje reda id = 7 do svog COMMIT-a, pa Y čeka na njemu. Tek kad X oslobodi red, Y nastavlja. U binarni log zato prvo ulazi X, a zatim Y. Redosled je odredio jedan server, a replike ga samo izvršavaju. Y ne dobija grešku, nego čeka. Greška može da se javi tek ako čekanje traje duže od innodb_lock_wait_timeout.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>## D1: zašto kod više lidera nastaje sukob</p>
+<p><strong>Zašto nam ovo treba.</strong> Upravo smo videli da kod jednog lidera sukob ne može da nastane, jer o redosledu odlučuje jedan server. Multi-primary režim u Group Replication-u ukida upravo to: upise primaju <strong>svi</strong> čvorovi. Treba da vidimo šta se tačno pokvari, jer je certification lek baš za taj kvar.</p>
+<p><strong>Izvođenje.</strong> Uzmimo dva izvora, A (3307) i B (3308), od kojih svaki prima upise i šalje svoj log drugom. Zaključavanje reda iz R1 i dalje postoji, ali <strong>samo unutar jednog servera</strong>. InnoDB na A ne zna ništa o zaključavanjima na B. Pogledaj šta se dešava kad X i Y istovremeno menjaju red 7:</p>
+<pre><code>            A (3307)                          B (3308)
+X: UPDATE id=7 -&gt; 100   lock on A      Y: UPDATE id=7 -&gt; 200   lock on B
+X: COMMIT  -&gt; OK to X                  Y: COMMIT  -&gt; OK to Y
+        ---- ship X to B ----&gt;   &lt;---- ship Y to A ----
+A applies Y: id=7 = 200                B applies X: id=7 = 100
+                  ⚡ A and B now disagree, and BOTH clients were told OK</code></pre>
+<p>Svaki server je sam doneo odluku o redosledu: A je zaključio „X je prvi“, a B „Y je prvi“. Svaki je svoju odluku potvrdio klijentu <strong>pre nego što je drugi server uopšte saznao za nju</strong>. Kad se logovi razmene, svaki server primeni tuđu promenu preko svoje. Na kraju A ima 200, a B ima 100: podaci su se <strong>razišli</strong>.</p>
+<p><strong>Može li ovo da se popravi naknadno?</strong> Može da se izabere pobednik, na primer pravilom „poslednji upis pobeđuje“ (last-write-wins), pa se oba čvora izjednače. Ali tada jedan klijent ima OK za upis koji je nestao. Popravka posle potvrde ne vraća izgubljenu potvrdu, samo bira <strong>koji</strong> potvrđeni upis se gubi.</p>
+<p><strong>Bezuslovna istina koju odavde nosimo.</strong> <strong>Sukob kod više lidera nastaje zato što dva servera nezavisno odluče o redosledu istog reda i obe odluke potvrde klijentima.</strong> Nije problem u tome što ima više servera, već u tome što je odluka doneta na više mesta, a potvrđena pre dogovora.</p>
+<p><strong>Veza sa R1.</strong> Kod jednog lidera odluka nastaje na jednom mestu. Ovde je ista odluka doneta na dva mesta. U ovom primeru se ne dešava ništa više od toga.</p>
+<p>Sada pitanje, iz kojeg izlazi prvi korak ka certification-u: šta mora da se promeni da se nijedan <strong>potvrđeni</strong> upis ne izgubi, a da oba čvora i dalje primaju upise?</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>A i B i dalje oba primaju upise. Koja promena garantuje da se nijedan upis kome je klijent dobio OK nikad ne izgubi?</p>
+<ol type="1">
+<li>Čvorovi šalju svoje logove jedan drugom brže, odmah posle komitovanja</li>
+<li>Čvorovi posle razmene logova izaberu pobednika po vremenu komitovanja</li>
+<li>Svaki čvor drugom šalje stanje redova umesto loga transakcija</li>
+<li>Čvorovi se dogovore o redosledu transakcije pre nego što klijentu vrate OK</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 4. Čvorovi se dogovore o redosledu transakcije pre nego što klijentu vrate OK Correct answer: 4</p>
+<p>Potvrđeni upis se gubi zato što je OK poslat pre dogovora. Zato dogovor mora da dođe pre OK. Ako se čvorovi pre potvrde slože da je X prvi, onda Y još nije potvrđen i može da se poništi, a klijent Y dobija grešku umesto lažnog OK. Izbor pobednika po vremenu i dalje dolazi posle potvrde. Brže slanje samo sužava prozor, ali ga ne zatvara. Slanje stanja umesto loga menja samo ono što se šalje, ne trenutak odluke.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>## R3 i D2: certification</p>
+<p><strong>Zašto nam ovo treba.</strong> Upravo si izveo uslov: čvorovi moraju da se dogovore o redosledu <strong>pre</strong> nego što klijentu vrate OK. Dogovor više servera je skup, pa treba videti kako Group Replication postiže da se on obavi samo jednom i da posle toga svaki član odlučuje sam.</p>
+<p><strong>Bezuslovna istina R3.</strong> Članovi grupe ne šalju transakcije jedan drugom direktno. Svaku transakciju predaju <strong>komunikacionom sloju grupe</strong>, a on je isporučuje svim članovima, i to <strong>svima istim redosledom</strong>. Refman:</p>
+<blockquote>
+<p><em>“The communication layer provides a set of guarantees such as atomic message and total order message delivery.”</em> — <a href="https://dev.mysql.com/doc/refman/8.4/en/group-replication-summary.html">refman 8.4, §20.1.1.2</a></p>
+</blockquote>
+<p>Taj sloj se zove XCom i, prema refman-u, predstavlja „Paxos variant“ (<a href="https://dev.mysql.com/doc/refman/8.4/en/group-replication-limitations.html">§20.3.2</a>). To je konsenzus iz poglavlja 2: većina se dogovara o tome koja poruka zauzima koje mesto u nizu. Kako Paxos to postiže unutra, danas ne ulazimo. Za nas je bitan samo rezultat: <strong>svi članovi vide isti niz transakcija, istim redom.</strong> Ovo prihvati kao datost.</p>
+<p><strong>Izvođenje: šta član radi sa tim nizom.</strong> Transakcija T se prvo izvrši <strong>lokalno</strong> na članu koji ju je primio, bez ikakvog dogovora. Kad klijent pošalje <code>COMMIT</code>, član u poruku grupi upiše i T-ov <strong>skup upisa</strong> (write-set). Skup upisa je spisak jedinstvenih identifikatora redova koje je T izmenila, odnosno vrednosti primarnog ključa. Poruka zatim dobija svoje mesto u zajedničkom nizu.</p>
+<p>Svaki član, kad dođe do T u nizu, postavlja isto pitanje:</p>
+<blockquote>
+<p>Da li je neka transakcija koja je u nizu <strong>pre</strong> T, a koju T <strong>nije videla</strong> dok se izvršavala, menjala <strong>isti red</strong> kao T?</p>
+</blockquote>
+<ul>
+<li>Ako nije, T prolazi i komituje se na svim članovima.</li>
+<li>Ako jeste, T se poništava na svim članovima. Pobeđuje transakcija koja je <strong>prva u nizu</strong>.</li>
+</ul>
+<p>Refman to naziva <em>„distributed first commit wins rule“</em> i kaže da <em>„the transaction that was ordered first commits on all servers, and the transaction ordered second aborts“</em> (<a href="https://dev.mysql.com/doc/refman/8.4/en/group-replication-summary.html">§20.1.1.2</a>). Obrati pažnju na reč <strong>ordered</strong>: „prvi“ znači prvi u zajedničkom nizu, a ne prvi po satu.</p>
+<p>Ovaj postupak je <strong>certification</strong>, na srpskom provera saglasnosti transakcija.</p>
+<p><strong>Veza sa R1 i D1.</strong> Kod jednog lidera redosled određuje zaključavanje na jednom serveru (R1). Kod naivnog multi-leader rešenja redosled se određuje na dva mesta i nastaje sukob (D1). Group Replication redosled određuje <strong>na jednom mestu</strong>, u zajedničkom nizu (R3), a svaki član iz tog niza izvodi presudu. To je tvoj uslov iz prethodnog pitanja: dogovor je postignut pre OK, jer klijent dobija OK tek kad T prođe proveru.</p>
+<pre><code>local exec (no coordination) -&gt; COMMIT -&gt; write-set to group -&gt; total order (majority, Paxos)
+                                                        |
+               every member independently: &quot;earlier unseen T&#39; touched same row?&quot;
+                                no -&gt; commit everywhere      yes -&gt; abort everywhere</code></pre>
+<p><strong>Napomena.</strong> Ovaj pristup se naziva optimističkim, jer se transakcija izvršava bez dogovora u nadi da sukoba neće biti, a provera dolazi tek na kraju. To je osobina ovog dizajna, a ne jedini mogući izbor. Drugi sistemi zaključavaju unapred, preko celog klastera.</p>
+<p>Sada pitanje: zašto članovi, posle dogovora o redosledu, <strong>ne moraju</strong> da glasaju o tome da li T prolazi?</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Svaki član grupe sam odlučuje da li transakcija T prolazi proveru saglasnosti, bez ikakvog glasanja. Zašto svi članovi uvek donesu istu odluku?</p>
+<ol type="1">
+<li>Članovi uporede vremena komitovanja, a ona su na svima ista</li>
+<li>Primarni čvor proveri T i javi ostalima šta je odlučio</li>
+<li>Svi imaju isti niz transakcija i isto pravilo, pa nužno dobiju isti ishod</li>
+<li>Svaki član ima zaključavanja svih redova na svim ostalim članovima</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 3. Svi imaju isti niz transakcija i isto pravilo, pa nužno dobiju isti ishod Correct answer: 3</p>
+<p>Provera je determinističko pravilo nad ulazom koji je isti na svim članovima: isti niz transakcija i isti skupovi upisa. Isti ulaz i isto pravilo daju isti izlaz, pa za glasanje nema potrebe. Dogovor je potreban samo jednom, oko redosleda, i to obavlja Paxos. U multi-primary režimu nema primarnog čvora koji bi presuđivao. Satovi ne određuju redosled. Zaključavanja i dalje postoje samo lokalno, kao u D1.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Prelazim na posledice certification-a, sa demonstracijama. Prvo prebacujem našu topologiju u stanje grupe.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>## D2b: šta sledi iz certification-a</p>
+<p>Tri posledice slede direktno iz onoga što si upravo izveo. Ništa ovde ne treba učiti napamet.</p>
+<p><strong>1. Svaka tabela mora da ima primarni ključ.</strong> Skup upisa je spisak <strong>identifikatora redova</strong>. Ako tabela nema primarni ključ niti jedinstveni ključ čije kolone ne dozvoljavaju NULL, red nema identifikator, pa nema šta da se upiše u skup upisa. Tada provera saglasnosti ne može da utvrdi da li dve transakcije menjaju isti red. Refman ovo navodi kao zahtev: <em>„Every table that is to be replicated by the group must have a defined primary key, or primary key equivalent where the equivalent is a non-null unique key.“</em> (<a href="https://dev.mysql.com/doc/refman/8.4/en/group-replication-requirements.html">§20.3.1</a>).</p>
+<p>Upravo sam to pokrenuo na grupi koja radi (<code>examples/01-group-replication/41-no-pk-live.js</code>):</p>
+<pre><code>CREATE TABLE poliklinika.no_pk_demo (label VARCHAR(40) NOT NULL, amount INT NOT NULL) ENGINE=InnoDB;
+-- accepted
+INSERT INTO poliklinika.no_pk_demo VALUES (&#39;x&#39;, 1);
+ERROR 3098 (HY000): The table does not comply with the requirements by an external plugin.</code></pre>
+<p>Tabela može da se <strong>napravi</strong>, ali upis u nju se <strong>odbija</strong>. „External plugin“ u poruci je sam Group Replication, koji proverava svaki upis pre izvršavanja. <code>dba.checkInstanceConfiguration</code> za istu tabelu vraća <code>status = error</code> i navodi razlog: <em>„Tables that do not follow these requirements will be readable but not updateable when used with Group Replication.“</em> Kad sam tabelu obrisao, isti poziv je vratio <code>status = ok</code>. Tabela <code>no_pk_demo</code> sada ne postoji.</p>
+<p><strong>2. Sukob postoji na nivou reda, ne tabele.</strong> Skup upisa sadrži identifikatore <strong>redova</strong>, a ne imena tabela. Zato dve transakcije u istoj tabeli <code>invoices</code> dolaze u sukob samo ako dele bar jedan red. Ovo je odgovor na pitanje na koje si na početku izabrao „Ne znam“.</p>
+<p><strong>3. Ko je „prvi“, određuje redosled u nizu, a ne trenutak u kome je transakcija otvorena.</strong> Transakcija ulazi u zajednički niz tek na <code>COMMIT</code>-u, kad pošalje svoj skup upisa. Pre toga grupa ne zna da ona postoji.</p>
+<p>Sada demonstracija, ali prvo tvoje predviđanje. Topologija je u <strong>multi-primary</strong> režimu: sva tri člana su <code>PRIMARY</code> i primaju upise. Raspored je sledeći:</p>
+<pre><code>t=0 s   A on 3307: BEGIN; UPDATE invoices SET amount = amount + 100 WHERE invoice_id = 1;
+                   SELECT SLEEP(6);            -- holds the transaction open
+t=2 s   B on 3308: BEGIN; UPDATE invoices SET amount = amount + 999 WHERE invoice_id = 1; COMMIT;
+t=6 s   A on 3307: COMMIT;</code></pre>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Multi-primary režim, red invoice_id = 1. A je na 3307 otvorila transakciju u t = 0 s i izmenila red, ali komituje tek u t = 6 s. B je na 3308 izmenila isti red i komitovala u t = 2 s. Šta se dešava?</p>
+<ol type="1">
+<li>A se komituje, jer je prva otvorila transakciju</li>
+<li>Obe se komituju, a red dobija vrednost iz B</li>
+<li>B se komituje, a A se poništava na svom COMMIT-u</li>
+<li>B čeka na zaključanom redu dok A ne komituje</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 3. B se komituje, a A se poništava na svom COMMIT-u Correct answer: 3</p>
+<p>B ulazi u zajednički niz u t = 2 s, a A tek u t = 6 s. B je zato prva u nizu, prolazi proveru saglasnosti i komituje se na svim članovima. A je menjala isti red i nije videla B, pa gubi. To što je A prva otvorila transakciju nije važno, jer grupa za nju saznaje tek na njenom COMMIT-u. B ne čeka, jer je zaključavanje koje drži A lokalno na 3307 (D1), a B se izvršava na 3308.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>## Demonstracija: par sukoba nad <code>poliklinika.invoices</code></p>
+<p>Predvideo si tačno. Ovo je izlaz skripte <code>examples/01-group-replication/34-conflict-pair.ps1</code>, pokrenute malopre:</p>
+<pre><code>-- SAME row (invoice_id = 1)
+A(3307)  [6041 ms]  ERROR 1180 (HY000): Got error 149 - &#39;Lock deadlock; Retry transaction&#39; during COMMIT
+B(3308)  [32 ms]    B COMMIT returned
+row 1 afterwards:   2243.05 on 3307, 3308 and 3309      &lt;- only B&#39;s +999 survived
+
+-- DIFFERENT rows (A: invoice_id = 1, B: invoice_id = 2), identical timing
+A(3307)  [6026 ms]  A COMMIT returned
+B(3308)  [27 ms]    B COMMIT returned
+both rows on all three members: 2343.05 / 2078.31
+
+COUNT_CONFLICTS_DETECTED: 0 on 3307 and 3308</code></pre>
+<p>Tri stvari se vide u ovom izlazu.</p>
+<p><strong>1. Prvi u nizu pobeđuje, a članovi konvergiraju.</strong> B je prošla, A je poništena, i sva tri člana imaju istu vrednost. Na sva tri člana preživeo je samo B-ov upis (+999). Nema razilaženja i nema potvrđenog upisa koji je nestao, jer A nikad nije dobila OK. Ovo je uslov koji si izveo u D1.</p>
+<p><strong>2. Sukob se proverava na nivou reda.</strong> Sa redovima 1 i 2, u istoj tabeli i sa istim vremenima, obe transakcije su komitovane.</p>
+<p><strong>3. Greška nije ona koju očekuješ.</strong> Ovo je <strong>izmereni nalaz</strong>, a ne nešto što se može izvesti, pa ga ne izvodi. Na osnovu certification-a očekivali bismo poruku tipa „certification failed“. Umesto toga A dobija <code>ERROR 1180 … 'Lock deadlock; Retry transaction' during COMMIT</code>, a brojač <code>COUNT_CONFLICTS_DETECTED</code> ostaje 0. Ticket 11 je to izmerio u četiri različita rasporeda i nijednom nije dobio grešku 3101 (<code>ER_TRANSACTION_ROLLBACK_DURING_COMMIT</code>). Danas smo dobili isto.</p>
+<p>Objašnjenje: B je proverena i stigla je na 3307 da bude primenjena, ali je tamo zatekla A, koja lokalno drži zaključavanje istog reda. Primena transakcije koja je već prošla proveru ima prednost, pa 3307 <strong>lokalno</strong> poništava A, pre nego što A uopšte pošalje svoj skup upisa. Do provere saglasnosti A zato nikad ne stiže, i brojač ostaje 0.</p>
+<p>Izvor ovog objašnjenja je četvrti stepenik lestvice izvora: refman ne opisuje grešku koju klijent vidi, a MySQL bug <strong>78705</strong> („Improve Client Error For Certification Failures“) postoji upravo zbog ove nejasne poruke. Za odbranu je važno ovo: <strong>mehanizam se zove certification, ali aplikacija vidi „deadlock, pokušaj ponovo“</strong>, i zato mora da ume da ponovi transakciju.</p>
+<p><em>Napomena: iznosi u redovima 1 i 2 rastu svakim pokretanjem skripte. Na kraju sesije ću ih vratiti na vrednosti koje su imali pre današnjih upisa.</em></p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Aplikacija radi nad Group Replication-om u multi-primary režimu. Na COMMIT dobija ERROR 1180 ‘… Lock deadlock; Retry transaction’ during COMMIT. Šta to znači i šta aplikacija treba da uradi?</p>
+<ol type="1">
+<li>Grupa je izgubila većinu, pa treba sačekati da se kvorum vrati</li>
+<li>Dva člana su se zaključala jedan drugom, pa treba sačekati da grupa izabere član</li>
+<li>Transakcija je komitovana na većini, pa treba samo sačekati da je primene svi</li>
+<li>Druga transakcija nad istim redom je prešla prva, pa ovu treba ponoviti od BEGIN</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 4. Druga transakcija nad istim redom je prešla prva, pa ovu treba ponoviti od BEGIN Correct answer: 4</p>
+<p>Ova greška znači da je druga transakcija nad istim redom prva ušla u zajednički niz i komitovana je na svim članovima. Naša transakcija je lokalno poništena i nije komitovana nigde, pa je aplikacija mora ponoviti od BEGIN, nad novim stanjem reda. Pravog deadlock-a između članova nema, jer su zaključavanja lokalna. Gubitak kvoruma se ne javlja kao greška: upis tada ostaje blokiran, što je naredni deo lekcije.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>## D3: kvorum, ili zašto manjina blokira a ne razilazi se</p>
+<p><strong>Zašto nam ovo treba.</strong> U proveri znanja si za čvor 3307, kad ostane sam, rekao da će izvršiti i SELECT i INSERT, „jer je i dalje primarni čvor“. Sada imamo sve što je potrebno da se izvede zašto to nije tačno.</p>
+<p><strong>Izvođenje.</strong> Iz R3 i D2 znamo da transakcija može da se komituje tek kad dobije <strong>mesto u zajedničkom nizu</strong>. To mesto dodeljuje Paxos, a Paxos dodeljuje mesto tek kad poruku prihvati <strong>većina</strong> članova. To je konsenzus-kvorum iz poglavlja 2. Iz toga sledi lanac:</p>
+<pre><code>no majority reachable  -&gt;  message cannot get a place in the order
+                       -&gt;  certification cannot run on it
+                       -&gt;  COMMIT can neither succeed nor fail  -&gt;  it WAITS</code></pre>
+<p>Uloga primarnog čvora ovde ništa ne menja. Primarni čvor određuje <strong>gde se upisi prihvataju</strong>, ali ne odlučuje sam o komitovanju.</p>
+<p><strong>Zašto nema split brain-a.</strong> Ovo je tvoj koren R2: svake dve većine se seku, pa samo <strong>jedan</strong> deo mreže može da ima većinu. Najviše jedan deo, dakle, može da komituje upise, a drugi deo čeka. Dve celine ne mogu istovremeno da prihvataju upise, pa podaci ne mogu da se raziđu. <strong>Manjina blokira umesto da se razilazi</strong>, i to je ono što Group Replication bira unutar jednog klastera. Refman: <em>„When a majority of group members is lost, the group is unable to progress and blocks because it cannot secure majority or quorum.“</em> (<a href="https://dev.mysql.com/doc/refman/8.4/en/group-replication-network-partitioning.html">§20.7.8</a>)</p>
+<p><strong>Izmereno na našoj topologiji (ticket 11).</strong> Procesi 3308 i 3309 su ubijeni, a 3307 je ostao sam:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Iskaz na 3307</th>
+<th>Rezultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SELECT COUNT(*) FROM poliklinika.patients</code></td>
+<td>vraćen za <strong>39 ms</strong></td>
+</tr>
+<tr>
+<td><code>INSERT INTO poliklinika.heartbeat …</code></td>
+<td><strong>i posle 30 s blokiran</strong>, klijent ubijen</td>
+</tr>
+<tr>
+<td><code>SELECT</code> traženog reda iz druge sesije</td>
+<td><strong>0 redova</strong>, blokirani upis se ne vidi</td>
+</tr>
+</tbody>
+</table>
+<p>Čitanje se izvršava, jer ne traži mesto u nizu: čvor čita svoje lokalne podatke. Ta lokalna kopija može da bude <strong>zastarela</strong>, ako na drugom delu mreže većina i dalje prima upise. Kod nas to nije bio slučaj, jer su druga dva čvora bila ubijena.</p>
+<p><strong>Dva podrazumevana podešavanja koja treba da znaš kao takva.</strong> - <code>group_replication_unreachable_majority_timeout = 0</code> znači „čekaj zauvek“. Ako se zada broj sekundi, posle tog vremena se blokirane transakcije poništavaju, a čvor prelazi u stanje <code>ERROR</code> (<a href="https://dev.mysql.com/doc/refman/8.4/en/group-replication-system-variables.html">refman, sistemske promenljive</a>). To da je podrazumevana vrednost 0 je <strong>projektna odluka</strong>, a ne nešto što se izvodi. - Gašenje čvora komandom <code>topology.ps1 stop</code> <strong>nije pad</strong>. Član koji se uredno ugasi šalje grupi poruku da odlazi, grupa se svede na dva člana i većina se računa od dva. Član čiji je proces ubijen ništa ne javlja: grupa ga i dalje računa, samo što je on <code>UNREACHABLE</code>. Zato se gubitak kvoruma pokazuje samo ubijanjem procesa.</p>
+<p><strong>Sudbina blokiranog upisa.</strong> To je najoštrija posledica, i povezuje se sa lekcijom 0004. Operator je ručno pokrenuo <code>cluster.forceQuorumUsingPartitionOf('127.0.0.1:3307')</code>, čime je proglasio da 3307 sam čini novu grupu. Upis zadat u 14:40:56 tada je <strong>komitovan</strong>, oko dva minuta kasnije, iako je njegov klijent odavno bio ubijen. Upis nije izgubljen i nije poništen, nego je čekao unutar komitovanja, a o njegovoj sudbini je odlučio <strong>operator</strong>, ne istek vremena. Alat pri tom upozorava: <em>„To avoid a split-brain scenario, ensure that all other members of the cluster are removed or joined back to the group that was restored.“</em> Prisilnim kvorumom operator preuzima na sebe odgovornost koju je pravilo većine do tada nosilo umesto njega.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Group Replication sa četiri člana. Mreža se podeli na dva dela od po dva člana, a svi procesi i dalje rade. Šta se dešava sa upisima?</p>
+<ol type="1">
+<li>Upise prima onaj deo koji prvi primeti podelu mreže</li>
+<li>Upisi su blokirani na oba dela, jer nijedan deo nema većinu</li>
+<li>Upise primaju oba dela, a sukobe rešava certification kad se mreža vrati</li>
+<li>Upise prima deo sa primarnim čvorom, a drugi deo je blokiran</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 2. Upisi su blokirani na oba dela, jer nijedan deo nema većinu Correct answer: 2</p>
+<p>Većina od četiri člana su tri. Deo sa dva člana nema većinu, pa ni jedan ni drugi deo ne može da dodeli mesto u zajedničkom nizu. Upisi su blokirani na oba dela. Primarni čvor ne daje pravo na komitovanje. Certification ne rešava sukobe posle podele mreže, nego proverava transakcije koje su već dobile mesto u nizu. Zato se biraju neparni brojevi članova: četiri člana podnose otkaz jednog, kao i tri, a pri podeli 2/2 ostaju bez upisa.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>## D4: single-primary ili multi-primary</p>
+<p><strong>Zašto nam ovo treba.</strong> Sada znamo cenu multi-primary režima: transakcije se poništavaju na COMMIT-u, a aplikacija mora da ih ponavlja. Ostaje pitanje šta se dobija za tu cenu.</p>
+<p><strong>Izvođenje iz onoga što već imamo.</strong> <strong>Single-primary</strong> je podrazumevani režim (<code>group_replication_single_primary_mode = ON</code>, <a href="https://dev.mysql.com/doc/refman/8.4/en/group-replication-system-variables.html">refman</a>). Sekundarni članovi imaju <code>super_read_only = 1</code>, pa svi upisi idu na jednog člana. Tu se vraća koren R1: istovremene upise u isti red raspoređuje lokalno zaključavanje na tom jednom serveru, i oni stižu u zajednički niz <strong>već raspoređeni</strong>. Sukob iz D1 ne može da nastane, pa aplikacija ne dobija grešku 1180 zbog upisa sa drugog člana.</p>
+<p>Šta onda multi-primary dodaje? Prođimo kroz razloge koji deluju ubedljivo.</p>
+<ul>
+<li><strong>Više propusnosti upisa?</strong> Ne, i to sledi iz modela. Svaki član mora da primeni <strong>svaki</strong> upis, jer su svi članovi pune kopije. Tri primarna čvora ne dele posao upisa: svaki ga radi ceo, samo uz dodatnu proveru sukoba.</li>
+<li><strong>Automatski failover?</strong> Single-primary ga već ima: <em>„If the existing primary leaves the group, whether voluntarily or unexpectedly, a new primary is elected automatically.“</em> (<a href="https://dev.mysql.com/doc/refman/8.4/en/group-replication-single-primary-mode.html">§20.1.3.1</a>). Ovde treba biti precizan u poređenju sa asinhronom replikacijom. Refman opisuje Asynchronous Connection Failover, koji <strong>automatski preusmerava vezu replike</strong> na drugi izvor sa spiska (<a href="https://dev.mysql.com/doc/refman/8.4/en/replication-asynchronous-connection-failover.html">§19.4.9</a>), ali ga ne opisuje kao unapređenje replike u izvor. Ovo je provereno na prvom stepeniku lestvice izvora. Zato ne treba reći „asinhrona replikacija nema automatski failover“, nego tačno ovo: unapređenje novog izvora u Group Replication-u izvodi sama grupa izborom, a Asynchronous Connection Failover samo preusmerava vezu.</li>
+<li><strong>Šta zaista ostaje:</strong> upis je moguć na <strong>bilo kom</strong> članu u svakom trenutku, bez pauze za izbor novog primarnog čvora i bez preusmeravanja klijenata.</li>
+</ul>
+<p>Za to se plaća cena: poništavanja na „vrućim“ redovima koje više članova menja, logika ponavljanja u aplikaciji, i ograničenja koja refman navodi za multi-primary (<a href="https://dev.mysql.com/doc/refman/8.4/en/group-replication-limitations.html">§20.3.2</a>). Izolacija <code>SERIALIZABLE</code> se odbija, strani ključevi sa <code>CASCADE</code> nisu podržani, a istovremeni DDL i DML nad istim objektom na različitim serverima nisu podržani.</p>
+<p><strong>Zaključak</strong>, odnosno ocena iz memoa 05, ovde izvedena: <strong>multi-primary se isplati samo kad je dostupnost upisa na svakom članu važnija od svega ostalog i kad su sukobi retki</strong>, to jest kad različiti članovi uglavnom menjaju <strong>različite redove</strong>. Refman ovu preporuku ne daje izričito: proverio sam stranice o režimima i ograničenjima i takvu rečenicu nisam našao. To je dakle naš zaključak, a ne citat.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Koja od sledećih situacija najbolje opravdava multi-primary režim u Group Replication-u?</p>
+<ol type="1">
+<li>Tri člana zajedno treba da podnesu tri puta više upisa nego jedan server</li>
+<li>Aplikacija zahteva izolaciju SERIALIZABLE i automatski izbor novog primarnog čvora</li>
+<li>Sve tri ordinacije stalno menjaju isti red sa brojem slobodnih termina</li>
+<li>Svaka od tri ordinacije upisuje račune samo za svoje pacijente, a upis ne sme da čeka izbor primarnog čvora</li>
+</ol>
+</div>
+<div class="callout callout-failure">
+<div class="callout-title">
+Kviz — netačno ✗
+</div>
+<p>Your answer: 1. Tri člana zajedno treba da podnesu tri puta više upisa nego jedan server Correct answer: 4</p>
+<p>Kad članovi menjaju različite redove, sukoba skoro nema, pa multi-primary daje svoju jedinu pravu korist: upis je moguć na svakom članu, bez pauze. Propusnost upisa ne raste, jer svaki član primenjuje svaki upis. Isti „vrući“ red je najgori slučaj, jer stalno izaziva poništavanja i ponavljanja. SERIALIZABLE se u multi-primary režimu odbija, a automatski izbor novog primarnog čvora već postoji u single-primary režimu.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Ovde moram i nešto da ispravim. Ja sam ovu tvrdnju formulisao preoštro, a tvoj odgovor pokazuje i gde je stvarna zabluda.</p>
+<h2 id="zašto-tri-primarna-čvora-ne-daju-tri-puta-više-upisa">Zašto tri primarna čvora ne daju tri puta više upisa</h2>
+<p><strong>Prebrojmo posao.</strong> Neka svaka od tri ordinacije šalje 100 upisa u sekundi, i to svaka na svoj član:</p>
+<pre><code>member   executes locally   applies from the others   rows written to its own disk
+3307     100                200 (from 3308 + 3309)    300
+3308     100                200                       300
+3309     100                200                       300</code></pre>
+<p>Svaki član <strong>upisuje svih 300 redova</strong> u svoju tabelu, svoj redo log i svoj binarni log, jer je svaki član <strong>pun primerak</strong> baze. Da upis u red ne bi stigao i na ostale članove, oni ne bi bili replike. Ako jedan server može da upiše najviše 300 redova u sekundi, grupa od tri multi-primary člana može ukupno da primi najviše oko 300 upisa u sekundi, a ne 900. Uska grla su disk i primena kod svakog člana, i nijedno se ne deli.</p>
+<p><strong>Ispravka moje tvrdnje.</strong> Rekao sam da propusnost „ne raste“. Preciznije je ovako. Deo posla se zaista raspodeli, jer samo član koji prima upis <strong>izvršava</strong> iskaz: parsira ga, traži redove, računa <code>WHERE</code>. Ostali primenjuju gotove izmene redova, a to je obično jeftinije. Kod teških upita sa složenim uslovima multi-primary zato može da donese nešto. Ono što se <strong>ne</strong> deli je fizički upis svakog reda na svakom članu, i zato propusnost ne raste <strong>srazmerno broju članova</strong>. Ovo je izvedeno iz modela pune replikacije, a ne preuzeto iz dokumentacije, i u ovoj sesiji nije mereno.</p>
+<p><strong>Odakle dolazi zabluda.</strong> Za <strong>čitanja</strong> važi baš suprotno: svaki član ima sve podatke, pa tri člana zaista mogu da opsluže oko tri puta više čitanja. To je skaliranje čitanja iz poglavlja 7. Lako je preneti istu intuiciju na upise, ali za upise ona ne važi, jer upis mora da stigne do <strong>svih</strong> članova, a čitanje do <strong>jednog</strong>.</p>
+<p>Zato posle svega ostaje jedina korist koju smo izveli: <strong>na svakom članu može da se upisuje u svakom trenutku</strong>. Isplati se samo kad članovi menjaju različite redove.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Single-primary grupa od tri člana jedva stiže da upiše sve što stiže na primarni čvor 3307, a disk je na 100 % opterećenja. Šta će se desiti ako se grupa prebaci u multi-primary režim i upisi raspodele na sva tri člana?</p>
+<ol type="1">
+<li>Svaki član i dalje upisuje sve redove, pa disk ostaje usko grlo na svakom članu</li>
+<li>Svaki član upisuje trećinu redova, pa se opterećenje diska smanji na trećinu</li>
+<li>Svaki član upisuje samo redove koje menjaju njegovi klijenti, pa se posao deli</li>
+<li>Sekundarni članovi više ne moraju da primenjuju upise, pa se opterećenje smanji</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 1. Svaki član i dalje upisuje sve redove, pa disk ostaje usko grlo na svakom članu Correct answer: 1</p>
+<p>Svaki član je pun primerak baze, pa svaki red, ma na kom članu da je upisan, mora fizički da se upiše na svakom članu. Opterećenje diska po članu ostaje isto, a dolazi i provera sukoba. Raspodela upisa na članove raspoređuje samo izvršavanje iskaza, ne i fizički upis redova. Za čitanja bi ovo zaista pomoglo, jer čitanje traži samo jedan član.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>## D5: komitovanje znači da je većina primila transakciju, a ne da su je svi primenili</p>
+<p><strong>Zašto nam ovo treba.</strong> Do sada smo gledali <strong>upise</strong>: ko sme da komituje i šta se dešava pri sukobu. Poslednji deo lekcije bavi se <strong>čitanjima</strong>, a za njega je potrebna jedna precizna rečenica o tome šta OK u Group Replication-u tačno znači.</p>
+<p><strong>Izvođenje.</strong> Pogledaj ponovo lanac iz D2. Klijent dobija OK kad transakcija <strong>dobije mesto u nizu i prođe proveru saglasnosti</strong>. Za to je dovoljno da je većina <strong>primila</strong> poruku, a ne da je svaki član <strong>primenio</strong> izmene na svoje tabele. Primena na svakom članu je poseban korak, koji obavlja njegova nit primene, svojim tempom, posle odluke:</p>
+<pre><code>primary 3307:  COMMIT -&gt; ordered + certified by majority -&gt; OK to client   (t = 16 ms)
+secondary 3309:                 received ............ applying 5000 rows ...... visible
+                                          ^ a read here sees the OLD state</code></pre>
+<p>Ovo već znaš iz lekcije 0004: <strong>odluka ≠ vidljivost</strong>. Tamo je odluku donosio binarni log, a vidljivost je određivao InnoDB commit. Ovde odluku donosi grupa, a vidljivost na <strong>svakom pojedinom članu</strong> određuje njegova primena. Razlika je u tome što je odluka sada sigurnija, jer je većina primila transakciju i nijedan otkaz je ne briše. Vidljivost na sekundarnom članu, međutim, i dalje kasni za odlukom.</p>
+<p><strong>Šta iz toga sledi.</strong> Klijent koji upiše red na primarni čvor i odmah ga pročita sa sekundarnog može da ne vidi sopstveni upis. To je narušavanje read-your-writes, isto kao kod asinhrone replike iz poglavlja 3. Razlikuje se samo <strong>koliko dugo</strong> prozor traje: kod Group Replication-a to su milisekunde primene, a ne sekunde kašnjenja replikacije.</p>
+<p>Sada tvoje predviđanje za prvu demonstraciju. Topologija je ponovo u <strong>single-primary</strong> režimu, a primarni čvor je 3307. Skripta <code>42-ryw-before.js</code> drži dve otvorene sesije unutar jednog procesa: na 3307 upisuje transakciju od 5 000 redova, a <strong>odmah posle</strong> OK-a, nekoliko mikrosekundi kasnije, sa 3309 čita poslednji red te transakcije. To radi 40 puta. Nivo <code>group_replication_consistency</code> je podrazumevani za 8.4, <code>BEFORE_ON_PRIMARY_FAILOVER</code>, a u normalnom radu, bez otkaza primarnog čvora, on se ponaša kao <code>EVENTUAL</code>.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Single-primary, primarni čvor 3307, podrazumevani nivo konzistentnosti. Klijent upiše 5 000 redova na 3307, dobije OK, i nekoliko mikrosekundi kasnije pročita poslednji red sa 3309. Ovo se ponovi 40 puta. U koliko čitanja će red nedostajati?</p>
+<ol type="1">
+<li>U skoro svih 40, jer 3309 još primenjuje transakciju kad stigne čitanje</li>
+<li>Ni u jednom, jer sekundarni član odbija čitanje dok ne primeni sve</li>
+<li>Ni u jednom, jer je OK stigao tek kad je većina primila transakciju</li>
+<li>U oko polovine, jer 3309 nekad bude u većini, a nekad ne</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 1. U skoro svih 40, jer 3309 još primenjuje transakciju kad stigne čitanje Correct answer: 1</p>
+<p>Kad većina primi transakciju, odluka je doneta, ali 3309 tek treba da primeni 5 000 redova, a to traje nekoliko milisekundi. Čitanje stiže nekoliko mikrosekundi posle OK-a, dakle pre nego što primena završi. Izmereno danas: 40 od 40 zastarelih čitanja u prvom pokretanju i 40 od 40 u drugom. Prijem transakcije ne znači da je ona primenjena. Sekundarni član ne odbija čitanje, nego vraća svoje trenutno lokalno stanje.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>## Vrhunac: ko čeka, i kako se nivoi povezuju sa modelima iz poglavlja 2</p>
+<p><strong>Zašto nam ovo treba.</strong> Prozor između odluke i vidljivosti sada postoji i izmeren je. Ostaje pitanje kako ga zatvoriti. Ovde dolazimo do okosnice rada: MySQL ne bira umesto tebe, nego ti daje podešavanje.</p>
+<p><strong>Izvođenje: zatvoriti prozor znači da neko mora da čeka.</strong> Zastarelo čitanje nastaje kad čitanje na 3309 stigne <strong>pre</strong> nego što 3309 primeni upis. Postoje samo dva mesta na kojima može da se čeka, kao što su kod semisync-a postojale samo dve tačke čekanja:</p>
+<ol type="1">
+<li><strong>Čeka onaj ko upisuje.</strong> OK se ne vraća dok <strong>svi</strong> članovi ne primene transakciju. Kad klijent dobije OK, red je već vidljiv svuda, pa svako čitanje, ma ko čitao i sa kog člana, vidi upis.</li>
+<li><strong>Čeka onaj ko čita.</strong> Pre nego što izvrši čitanje, član sačeka da primeni <strong>sve transakcije koje su u nizu pre</strong> tog čitanja. Čitanje tada vidi sve što je komitovano pre nego što je ono počelo.</li>
+</ol>
+<p>MySQL nudi oba načina, i zbir dva načina, kao nivoe promenljive <code>group_replication_consistency</code>. Definicije iz refman-a (<a href="https://dev.mysql.com/doc/refman/8.4/en/group-replication-configuring-consistency-guarantees.html">§20.5.3.2</a>, <a href="https://dev.mysql.com/doc/refman/8.4/en/group-replication-system-variables.html">sistemske promenljive</a>):</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Nivo</th>
+<th>Ko čeka</th>
+<th>Refman, doslovno</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>EVENTUAL</code></td>
+<td>niko</td>
+<td><em>„Neither read-only nor read/write transactions wait for preceding transactions to be applied before executing.“</em></td>
+</tr>
+<tr>
+<td><code>BEFORE_ON_PRIMARY_FAILOVER</code> (<strong>podrazumevani u 8.4</strong>)</td>
+<td>samo novi primarni čvor, posle failover-a</td>
+<td>dok se otkaz ne desi, ponaša se kao <code>EVENTUAL</code></td>
+</tr>
+<tr>
+<td><code>AFTER</code></td>
+<td><strong>onaj ko upisuje</strong> (način 1)</td>
+<td><em>„A read/write transaction waits until its changes have been applied to all of the other members. This value has no effect on read-only transactions.“</em></td>
+</tr>
+<tr>
+<td><code>BEFORE</code></td>
+<td><strong>onaj ko čita</strong> (način 2)</td>
+<td><em>„A read-only transaction waits for all preceding transactions to complete before being executed.“</em></td>
+</tr>
+<tr>
+<td><code>BEFORE_AND_AFTER</code></td>
+<td>oba</td>
+<td>zbir prethodna dva</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Promena u 8.4 koju treba izgovoriti na odbrani.</strong> Do verzije 8.4.0 podrazumevani nivo je bio <code>EVENTUAL</code>. Release notes 8.4.0 kažu: <em>„The default value of the group_replication_consistency system variable is now BEFORE_ON_PRIMARY_FAILOVER; previously, this was EVENTUAL.“</em> Na našoj topologiji sam proverio: <code>@@group_replication_consistency</code> je <code>BEFORE_ON_PRIMARY_FAILOVER</code> na sva tri člana. Merni zapis iz ticket-a 11 je <code>EVENTUAL</code> pogrešno označio kao podrazumevani, i to ću ispraviti. Nivo <code>BEFORE_ON_PRIMARY_FAILOVER</code> sprečava samo da novi primarni čvor, odmah posle failover-a, vrati podatke starije od onih koje je imao prethodni primarni čvor. Dok primarni čvor radi, <strong>ne zatvara</strong> prozor sa sekundarnog člana. To je ono što si upravo video: 40 od 40.</p>
+<p><strong>Važna osobina: nivo važi za transakciju, a ne za ceo sistem.</strong> Može da se postavi za sesiju (<code>SET SESSION group_replication_consistency = …</code>), a važi za transakcije te sesije. Ovo je projektna odluka i ne izvodi se iz modela. Zato je druga demonstracija postavljena ovako: onaj ko upisuje <strong>ništa ne menja</strong>, a samo sesija koja čita na 3309 prelazi na <code>BEFORE</code>.</p>
+<p>Predvidi rezultat:</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Isti eksperiment: 40 puta upis od 5 000 redova na 3307, pa odmah čitanje sa 3309. Onaj ko upisuje ostaje na podrazumevanom nivou, a samo sesija koja čita na 3309 postavlja group_replication_consistency = ‘BEFORE’. Šta će se promeniti?</p>
+<ol type="1">
+<li>Zastarela čitanja padnu na nulu, a raste vreme upisa, dok vreme čitanja ostaje isto</li>
+<li>Zastarela čitanja padnu na nulu, a raste vreme čitanja, dok vreme upisa ostaje isto</li>
+<li>Zastarela čitanja padnu na nulu, a vreme čitanja i vreme upisa ostanu ista</li>
+<li>Zastarela čitanja ostanu ista, jer BEFORE važi samo za transakcije koje upisuju</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 2. Zastarela čitanja padnu na nulu, a raste vreme čitanja, dok vreme upisa ostaje isto Correct answer: 2</p>
+<p>Sa nivoom BEFORE čeka onaj ko čita: pre SELECT-a, 3309 primeni sve transakcije koje su u nizu pre tog čitanja, uključujući upis od 5 000 redova. Čitanje zato vidi red, ali traje onoliko koliko traje ta primena. Onaj ko upisuje se ne menja, pa ni njegovo vreme ne raste. Da je postavljen AFTER na strani onoga ko upisuje, cenu bi platio on. BEFORE važi i za transakcije koje samo čitaju: refman izričito kaže da read-only transakcija čeka na prethodne.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>## Rezultat, i povezivanje nivoa sa modelima</p>
+<p>Predvideo si tačno. Ovo je izlaz skripte <code>examples/01-group-replication/42-ryw-before.js</code> iz dva današnja pokretanja. Svako ima 40 iteracija, upis je od 5 000 redova, a čita se sa 3309 odmah posle OK-a:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Nivo <strong>sesije koja čita</strong></th>
+<th>Zastarela čitanja (1. / 2. pokretanje)</th>
+<th>Medijana upisa</th>
+<th>Medijana čitanja</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BEFORE_ON_PRIMARY_FAILOVER</code> (podrazumevani)</td>
+<td><strong>40/40</strong> · <strong>40/40</strong></td>
+<td>16 · 16 ms</td>
+<td>0 · 0 ms</td>
+</tr>
+<tr>
+<td><code>EVENTUAL</code></td>
+<td>39/40 · 40/40</td>
+<td>16 · 15 ms</td>
+<td>0 · 0 ms</td>
+</tr>
+<tr>
+<td><code>BEFORE</code></td>
+<td><strong>0/40</strong> · <strong>0/40</strong></td>
+<td>16 · 16 ms</td>
+<td><strong>16 · 14 ms</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Ovo je prvo merenje nivoa <code>BEFORE</code> na našoj topologiji, jer ticket 11 ga nije merio. Merenje iz ticket-a 11 iste je postavke, ali se tamo menjao nivo <strong>onoga ko upisuje</strong>: <code>AFTER</code> je doneo 0 zastarelih čitanja uz medijanu upisa od 29 ms umesto 16 ms (+81 %), a <code>BEFORE_AND_AFTER</code> 0 zastarelih čitanja uz 31 ms (+94 %). Zajedno, ova dva merenja daju potpunu sliku: <strong>prozor se zatvara u oba slučaja, a cenu plaća onaj ko čeka.</strong> Kod <code>BEFORE</code> je to onaj ko čita (oko 15 ms po čitanju), a kod <code>AFTER</code> onaj ko upisuje (oko 13 ms po upisu). Cena je približno ista i jednaka je vremenu primene 5 000 redova. Menja se samo <strong>ko</strong> je plaća.</p>
+<p>Ovim se zatvara i druga polovina primera read-your-writes iz ticket-a 08. U poglavlju 7 asinhrona replika daje zastarelo čitanje, a ovde ga <code>BEFORE</code> zatvara.</p>
+<p><strong>Povezivanje sa modelima iz poglavlja 2.</strong> Ovo je most od profesorovog rečnika do podešavanja u MySQL-u. Refman ne koristi reči „linearizable“ ni „read your writes“: proverio sam stranice o nivoima, i „strong consistency“ se javlja samo u opisima scenarija. Leva kolona je dakle iz refman-a, a desna je <strong>naše povezivanje</strong>, izvedeno iz definicija:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Nivo</th>
+<th>Šta garantuje</th>
+<th>Model iz poglavlja 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>EVENTUAL</code> / <code>BEFORE_ON_PRIMARY_FAILOVER</code> u normalnom radu</td>
+<td>samo to da će svaki član na kraju primeniti upis</td>
+<td><strong>konačna konzistentnost</strong>: read-your-writes nije garantovan (40/40)</td>
+</tr>
+<tr>
+<td><code>BEFORE</code> na strani onoga ko čita</td>
+<td><strong>to</strong> čitanje vidi sve što je komitovano pre njega, ma ko da je upisao i na kom članu</td>
+<td>za to čitanje: <strong>stroga konzistentnost</strong> (linearizabilnost) u svom zahtevu za čitanje, a read-your-writes sledi kao poseban slučaj</td>
+</tr>
+<tr>
+<td><code>AFTER</code> na strani onoga ko upisuje</td>
+<td>posle OK-a, <strong>svako</strong> naredno čitanje na <strong>svakom</strong> članu vidi taj upis</td>
+<td>read-your-writes <strong>i za druge klijente</strong>. Tvoj klijent Y iz provere znanja više ne vidi staro stanje</td>
+</tr>
+<tr>
+<td><code>BEFORE_AND_AFTER</code></td>
+<td>oba</td>
+<td>najjača kombinacija, i najskuplja (+94 %)</td>
+</tr>
+</tbody>
+</table>
+<p>Zašto <code>AFTER</code> ne nazivam linearizabilnošću? Dok onaj ko upisuje još čeka, upis se primenjuje na članove <strong>jedan po jedan</strong>. Čitanje na članu koji je već primenio upis vidi novu vrednost, a čitanje u istom trenutku na članu koji još nije vidi staru. Linearizabilnost to zabranjuje, a <code>AFTER</code> to izričito ne isključuje. Ovo je izvedeno iz definicije u refman-u i nije mereno.</p>
+<p><strong>Okosnica rada, sada na merenju.</strong> MySQL ne isporučuje jedan model konzistentnosti. Isporučuje <strong>podešavanje koje važi za svaku transakciju posebno</strong>, i operator za svaku sesiju bira gde na skali od konačne do stroge konzistentnosti sistem stoji, kao i ko plaća cenu. Podrazumevana vrednost u 8.4 je, u normalnom radu, konačna konzistentnost.</p>
+<p>Poslednje pitanje, o tvom klijentu Y:</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Single-primary grupa. Aplikacija za naplatu upisuje račune na 3307 i nju možeš da menjaš. Alat za izveštaje čita sa 3309 i njega ne možeš da menjaš. Izveštaj mora da vidi svaki račun za koji je naplata dobila OK. Koje podešavanje to postiže?</p>
+<ol type="1">
+<li>AFTER u sesijama aplikacije za naplatu, jer onaj ko upisuje čeka da svi članovi primene upis</li>
+<li>BEFORE_ON_PRIMARY_FAILOVER, jer je to podrazumevani nivo u 8.4 i štiti od zastarelih čitanja</li>
+<li>BEFORE u sesijama aplikacije za naplatu, jer onaj ko upisuje čeka na prethodne transakcije</li>
+<li>EVENTUAL u sesijama izveštaja, jer će 3309 na kraju ipak primeniti svaki upis</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 1. AFTER u sesijama aplikacije za naplatu, jer onaj ko upisuje čeka da svi članovi primene upis Correct answer: 1</p>
+<p>Sesije alata za izveštaje ne možeš da menjaš, pa BEFORE na strani onoga ko čita ne dolazi u obzir. Ostaje da čeka onaj ko upisuje: sa AFTER, naplata dobija OK tek kad je račun primenjen na svim članovima, pa ga izveštaj na 3309 sigurno vidi. BEFORE na strani onoga ko upisuje tera ga da čeka prethodne transakcije pre svog upisa, a ne posle, pa ništa ne garantuje čitanju koje dolazi kasnije. BEFORE_ON_PRIMARY_FAILOVER deluje samo posle failover-a: danas je dao 40/40 zastarelih čitanja. EVENTUAL ne garantuje ništa o trenutku u kome se upis vidi.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Sada merni zapis, zapis o učenju, indeks, ispravka zapisa 0002 i sitne izmene u README fajlovima.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Now I’ll edit several files: the 0002 record, the README index, the examples README, <code>TEACHING.md</code>, and <code>GLOSSARY.md</code>.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Lekcija 05 je gotova i trebalo bi da ti se otvorila u pregledaču. Sva četiri dela su prošla. Na tri mesta si odgovorio pogrešno ili sa „ne znam“, pa smo ih prošli ponovo, i svako potvrdno pitanje posle toga si rešio. Topologija je vraćena u stanje mirovanja <strong>async</strong>, a server na portu 3306 nije diran.</p>
+<p><strong>Šta smo našli na topologiji danas:</strong> - <strong>Isti red na dva člana:</strong> jedna transakcija prođe, a druga dobije <code>ERROR 1180 … Lock deadlock</code> (a ne grešku 3101). Brojač <code>COUNT_CONFLICTS_DETECTED</code> ostaje 0. <strong>Različiti redovi u istoj tabeli:</strong> obe transakcije se komituju. Ovo je peto merenje sa istim ishodom. - <strong>Tabela <code>no_pk_demo</code> u grupi koja radi:</strong> <code>CREATE TABLE</code> prolazi, a <code>INSERT</code> se odbija greškom <code>ERROR 3098</code>. Tabela je posle obrisana. - <strong>Nivo <code>BEFORE</code> je prvi put izmeren:</strong> zastarelih čitanja je 0/40 u oba pokretanja. Čitanje traje oko 15 ms umesto 0 ms, a vreme upisa se ne menja. Ticket 11 je za <code>AFTER</code> izmerio da upis raste sa 16 na 29 ms. Dakle, prozor se zatvara u oba slučaja, a podešavanje bira ko plaća cenu.</p>
+<p><strong>Dve ispravke koje treba da znaš za pisanje:</strong> - <strong>Podrazumevani nivo u MySQL 8.4 je <code>BEFORE_ON_PRIMARY_FAILOVER</code>, a ne <code>EVENTUAL</code>.</strong> To potvrđuju release notes za 8.4.0, a proverio sam i na našoj topologiji. Ticket 11 je to pogrešno označio i ispravio sam na tom mestu. Brojevi iz ticket-a 11 i dalje važe. - <strong>Moja tvrdnja o multi-primary režimu bila je preoštra.</strong> Rekao sam da propusnost upisa „ne raste“. Tačno je da ne raste <strong>srazmerno broju članova</strong>: na članove se deli samo izvršavanje iskaza, a fizički upis svakog reda radi svaki član. Ovo je izvedeno iz modela, a nije mereno.</p>
+<p><strong>Novi fajlovi:</strong> - <code>lessons/0005-group-replication.html</code>, sa šest figura u <code>viz/</code> i kvizom od 9 pitanja - <code>reference/group-replication.html</code> - <code>learning-records/0007-group-replication-lesson.md</code> - <code>.scratch/replikacija/measurements/0007-group-replication-lesson.md</code>, sa sirovim izlazima u <code>raw/0007-*.txt</code> - <code>examples/01-group-replication/41-no-pk-live.js</code> i <code>42-ryw-before.js</code></p>
+<p><strong>Izmenjeni fajlovi:</strong> - <code>learning-records/README.md</code>: novi red u indeksu i nova trajna ograničenja - <code>GLOSSARY.md</code>: novi termini, na primer „zajednički niz“ i „prvi po redosledu pobeđuje“ - zapis 0002 i merni zapis 0002: ispravljena oznaka podrazumevanog nivoa - README u folderu primera i ticket 17</p>
+<p><strong>Tvoje novo pravilo:</strong> od sada ide objašnjenje, a odmah ispod njega kviz, bez „napiši dalje“. Upisao sam ga u <code>../TEACHING.md</code>, pa važi i za sve sledeće lekcije.</p>
+<p><strong>Sledeće:</strong> pisanje poglavlja 5 za <code>rad.md</code>, u posebnoj sesiji. Na početku te sesije biće tri pitanja za ponavljanje: - zašto 3307 blokira upis kad ostane sam; - zašto multi-primary ne skalira upise; - koji nivo izabrati kad aplikaciju koja čita ne možeš da menjaš.</p>
+<p>Ako ti nešto iz lekcije nije jasno, pitaj ovde.</p>
+</div>
+
+</div>
+<!-- site-nav --><nav class="site-nav site-nav-bottom"><span class="crumbs"><a href="../../../index.html">Početna</a><span class="sep">›</span><a href="../../index.html">Tema 3: Replikacija</a><span class="sep">›</span><a href="../../index.html#uzivo">Lekcije uživo</a></span><span class="pager"><a href="0006-semisinhrona-potvrda.html" title="Semisinhrona potvrda">← Prethodna</a><a href="0008-geo-clusterset.html" title="Geo-distribuirana replikacija i InnoDB ClusterSet">Sledeća →</a></span></nav><!-- /site-nav -->
+<footer class="site-footer">Petar Brajković · Sistemi baza podataka · Elektronski fakultet, Univerzitet u Nišu ·
+<a href="https://github.com/PetarBrajkovic/mysql-dbms">izvorni kod na GitHub-u</a></footer>
+</body>
+</html>

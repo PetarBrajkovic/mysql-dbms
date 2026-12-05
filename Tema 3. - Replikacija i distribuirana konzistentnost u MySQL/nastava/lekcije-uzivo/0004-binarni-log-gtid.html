@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binarni log, GTID i asinhrona replikacija — lekcija uživo</title>
+<link rel="stylesheet" href="../../../assets/lesson.css">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+document.querySelectorAll("pre.mermaid").forEach(p => { p.textContent = p.textContent; });
+mermaid.initialize({ startOnLoad: false, theme: "neutral" });
+await mermaid.run({ querySelector: "pre.mermaid" });
+</script></head>
+<body class="live-page">
+<!-- site-nav --><nav class="site-nav"><span class="crumbs"><a href="../../../index.html">Početna</a><span class="sep">›</span><a href="../../index.html">Tema 3: Replikacija</a><span class="sep">›</span><a href="../../index.html#uzivo">Lekcije uživo</a></span><span class="pager"><a href="0003-teorijski-okvir.html" title="Teorijski okvir: modeli konzistentnosti, CAP/PACELC">← Prethodna</a><a href="0005-postojanost-wal-fsync.html" title="Postojanost: WAL, fsync i dvofazno komitovanje">Sledeća →</a></span></nav><!-- /site-nav -->
+<p class="kicker">Lekcija uživo · Tema 3</p>
+<h1>Binarni log, GTID i asinhrona replikacija</h1>
+<p class="subtitle live-intro">Zapis sesije sa AI tutorom, onako kako se odvijala: pitanja, objašnjenja, kvizovi i odgovori. Uvodni deo sadrži uputstva tutoru na engleskom.</p>
+<div class="live">
+<div class="callout callout-quote">
+<div class="callout-title">
+Student
+</div>
+<div class="callout callout-note" data-turn="1">
+<div class="callout-title">
+Učitana veština: teach
+</div>
+</div>
+<p>Poglavlje 3 — Binarni log, GTID i asinhrona replikacija (ticket 15, lekcija)</p>
+<p>Obuhvata profesorove tačke #1 i #2:</p>
+<ol type="1">
+<li>Šta zapravo putuje između servera: binarni log, formati STATEMENT / ROW / MIXED, nesigurni iskazi.</li>
+<li>Matrica postojanosti: sync_binlog × innodb_flush_log_at_trx_commit preko dvofazne potvrde redo-binlog.</li>
+<li>GTID i SOURCE_AUTO_POSITION; nit prijema → relay log → nit primene, i zašto je kašnjenje u niti primene.</li>
+<li>Prelazak na vokabular izvor/replika i razlog (MySQL 8.0 preimenovanje).</li>
+</ol>
+<p>Na početku ponovi najslabija mesta iz prethodne lekcije: RYW naspram monotonih čitanja i dva obična PACELC pitanja.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Pitanje
+</div>
+<p>Da li želiš da se ova lekcija prati uživo u Obsidian belešci?</p>
+<ol type="1">
+<li>Da, nova datoteka (Preporučeno)</li>
+<li>Da, postojeća datoteka</li>
+<li>Ne</li>
+</ol>
+</div>
+<div class="callout callout-example">
+<div class="callout-title">
+Odgovor
+</div>
+<p>1. Da, nova datoteka (Preporučeno)</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Napravio sam praznu belešku. Nalepi ovu komandu i javi kad je povezano:</p>
+<pre><code>/md-log lessons-live/0004-binarni-log-gtid.md</code></pre>
+</div>
+<div class="callout callout-quote">
+<div class="callout-title">
+Student
+</div>
+<p>Nastavi</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Povezano. Počinjemo ponavljanjem dva najslabija mesta iz prošle lekcije, pa onda proverom znanja za novo gradivo.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Aplikacija čita sa dve replike (A i B), a replika B kasni više od replike A. Korisnik ništa ne upisuje. Prvo čitanje ide na A i vidi 10 poruka, drugo ide na B i vidi 8. Koji je NAJSLABIJI model koji zabranjuje ovu anomaliju?</p>
+<ol type="1">
+<li>Konačna konzistentnost</li>
+<li>Stroga konzistentnost</li>
+<li>Monotona čitanja</li>
+<li>Read-your-writes</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 3. Monotona čitanja Correct answer: 3</p>
+<p>Ime je okidač: korisnik nije ništa upisao, pa read-your-writes nema šta da štiti. Prekršeno je to da novo čitanje vidi manje od PRETHODNOG ČITANJA — to je tačno ono što monotona čitanja zabranjuju. Stroga konzistentnost ga takođe zabranjuje, ali nije najslabija. Konačna konzistentnost ga dozvoljava (obe replike će se „nekad“ izjednačiti).</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Korisnik upiše komentar na izvoru (3307), odmah zatim osveži stranu, a čitanje ode na repliku 3309 koja kasni 2 s. Komentar se ne vidi. Pri sledećem osvežavanju čitanje ponovo ide na 3309 i komentar se i dalje ne vidi. Koji je najslabiji model koji zabranjuje ovo što se dogodilo?</p>
+<ol type="1">
+<li>Uzročna konzistentnost</li>
+<li>Read-your-writes</li>
+<li>Stroga konzistentnost</li>
+<li>Monotona čitanja</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 2. Read-your-writes Correct answer: 2</p>
+<p>Korisnik ne vidi SOPSTVENI UPIS — okidač je „writes“. Monotona čitanja ovde nisu prekršena: oba čitanja vide isto stanje (bez komentara), nijedno ne vidi manje od prethodnog. Uzročna i stroga konzistentnost takođe zabranjuju ovu anomaliju, ali su jače od read-your-writes.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Oba tačna. Sada dva obična pitanja iz PACELC-a.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Mreža radi normalno, nema nikakve particije. Sistem pre nego što klijentu potvrdi upis čeka da ga većina čvorova primi. Na koje od dva pitanja ovo odgovara, i kako?</p>
+<ol type="1">
+<li>Na pitanje „kad je particija, odgovoriti ili odbiti?“ — odgovara, plaća konzistentnošću</li>
+<li>Na pitanje „kad mreža radi, čekati ili ne?“ — čeka, plaća dostupnošću</li>
+<li>Na pitanje „kad je particija, odgovoriti ili odbiti?“ — odbija, plaća dostupnošću</li>
+<li>Na pitanje „kad mreža radi, čekati ili ne?“ — čeka, plaća latencijom</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 4. Na pitanje „kad mreža radi, čekati ili ne?“ — čeka, plaća latencijom Correct answer: 4</p>
+<p>Mreža radi, dakle ovo je drugo pitanje (ono iz „ELC“ dela). Čekanje na zdravoj mreži je ograničeno — završiće se — pa je cena latencija (vreme odziva), ne dostupnost. Dostupnost se gubi samo kad čekanje može trajati neograničeno, a to je tek kod particije.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Mreža se prekine: izvor 3307 više ne vidi replike 3308 i 3309. Replika 3309 i dalje odgovara na čitanja iz svojih, sada zastarelih podataka. Kako ovo odgovara na pitanje o particiji?</p>
+<ol type="1">
+<li>Odgovara — bira latenciju, a odriče se konzistentnosti</li>
+<li>Odgovara — bira konzistentnost, a odriče se dostupnosti</li>
+<li>Odbija — bira konzistentnost, a odriče se dostupnosti</li>
+<li>Odgovara — bira dostupnost, a odriče se konzistentnosti</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 4. Odgovara — bira dostupnost, a odriče se konzistentnosti Correct answer: 4</p>
+<p>Za vreme particije čvor ima samo dve mogućnosti: da odgovori iz onoga što ima (ostaje dostupan, ali podaci mogu biti zastareli) ili da odbije (ostaje konzistentan, ali nije dostupan). Replika koja čita iz zastarelih podataka je odgovorila — izabrala je dostupnost. Latencija pripada drugom pitanju, onom kad mreža radi.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Sve četiri tačno — ponavljanje je čvrsto. Prelazimo na proveru znanja za novo gradivo. Na ovim pitanjima je u redu ako ne znaš; tražim gde ti se znanje završava.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Na izvoru se izvrši <code>UPDATE racuni SET status='placen' WHERE id = 7</code>. Šta MySQL-ova replikacija zapravo šalje replici?</p>
+<ol type="1">
+<li>Zapis o promeni iz loga, koji replika ponovo primenjuje na svoje podatke</li>
+<li>Izmenjene stranice tabele sa diska, koje replika kopira preko svojih</li>
+<li>Upit od replike ka izvoru pri svakom čitanju, bez lokalne kopije</li>
+<li>Periodični snimak cele baze, koji replika učitava umesto stare</li>
+</ol>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Quiz — I don’t know
+</div>
+<p>Your answer: I don’t know Correct answer: 1</p>
+<p>MySQL replicira log, a ne stanje: izvor upisuje promenu u binarni log, replika taj zapis preuzima i ponovo izvršava (replay) nad svojom kopijom. Stranice sa diska se ne šalju (to bi bila fizička replikacija na nivou skladišta), a snimak cele baze služi samo za početno punjenje replike.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Dobro, to je važan podatak — tu krećemo od nule. Proveriću još nekoliko niti, da vidim na čemu možemo da gradimo.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Iz predavanja o oporavku: transakcija je komitovana i klijent je dobio „OK“, a odmah zatim server padne pre nego što su izmenjene stranice tabele zapisane na disk. Zašto se izmena posle oporavka ipak ne gubi?</p>
+<ol type="1">
+<li>Izmena ostaje u baferu u memoriji, koji preživljava pad sistema</li>
+<li>Stranice tabele se uvek zapisuju na disk pre potvrde, pa log nije potreban</li>
+<li>Pri oporavku se izmena poništava (Undo), pa klijent mora da je ponovi</li>
+<li>Zapis o izmeni je u logu na disku pre potvrde, pa se pri oporavku ponovo primeni (Redo)</li>
+</ol>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Quiz — I don’t know
+</div>
+<p>Your answer: I don’t know Correct answer: 4</p>
+<p>To je pravilo write-ahead logovanja: pre nego što se klijentu potvrdi komitovanje, zapis u logu mora biti na stabilnoj memoriji. Stranice tabele mogu na disk i kasnije; posle pada, Redo iz loga vraća komitovane izmene. U InnoDB-u taj log se zove redo log.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Program pozove <code>write()</code> da upiše red u datoteku i poziv uspešno vrati. Odmah zatim nestane struje. Da li je taj red sigurno na disku?</p>
+<ol type="1">
+<li>Da — nestanak struje briše samo RAM programa, ne keš operativnog sistema</li>
+<li>Da — uspešan write() znači da je operativni sistem već upisao red na disk</li>
+<li>Ne nužno — može biti samo u kešu operativnog sistema dok se ne pozove fsync</li>
+<li>Ne nužno — može biti samo u baferu programa dok se datoteka ne zatvori</li>
+</ol>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Quiz — I don’t know
+</div>
+<p>Your answer: I don’t know Correct answer: 3</p>
+<p>Note: Nisam siguran, mislim da nije</p>
+<p>write() samo preda podatke operativnom sistemu, koji ih drži u svom kešu u RAM-u i na disk ih spušta kad mu odgovara. Tek fsync() traži od sistema da podatke stvarno spusti na disk i vrati se tek kad je to urađeno. Keš operativnog sistema je u RAM-u, pa nestankom struje nestaje. Zatvaranje datoteke ne garantuje upis na disk.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Intuicija ti je bila dobra („mislim da nije“) — to ćemo samo učvrstiti. Još dve provere, ovog puta na rasuđivanje, ne na znanje napamet.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Zamisli da izvor replici šalje TEKST SQL iskaza, a replika ga izvršava ponovo. Koji od ovih iskaza može na replici da proizvede DRUGAČIJI rezultat nego na izvoru?</p>
+<ol type="1">
+<li>INSERT INTO racuni (id, status) VALUES (8, ‘novi’)</li>
+<li>UPDATE racuni SET status=‘placen’ WHERE id=7</li>
+<li>DELETE FROM racuni WHERE id IN (3, 4, 5)</li>
+<li>UPDATE racuni SET status=‘placen’ WHERE tenant_id=1 LIMIT 5</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 4. UPDATE racuni SET status=‘placen’ WHERE tenant_id=1 LIMIT 5 Correct answer: 4</p>
+<p>LIMIT 5 bez ORDER BY ne kaže KOJIH pet redova — server bira one na koje prvo naiđe, a to zavisi od fizičkog rasporeda i plana izvršavanja, koji na replici mogu biti drugačiji. Ostala tri iskaza tačno imenuju redove po primarnom ključu ili konkretnim vrednostima, pa daju isti rezultat svuda. MySQL za baš ovaj iskaz izdaje upozorenje 1592: „unsafe because it uses a LIMIT clause“.</p>
+</div>
+<div class="callout callout-quote">
+<div class="callout-title">
+Student
+</div>
+<p>Mislio sam da je zbog tenant_id=1</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Dobro što si to rekao — znači da je odgovor bio tačan, ali iz pogrešnog razloga. Hajde da vidimo gde tačno nastaje ta zabuna.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Tabela <code>racuni</code> ima iste podatke na izvoru i na replici. Na izvoru se izvrši <code>UPDATE racuni SET status='placen' WHERE tenant_id=1</code> (bez LIMIT). <code>tenant_id</code> nije primarni ključ i 40 redova ima <code>tenant_id=1</code>. Kad replika izvrši isti tekst iskaza, šta se dešava?</p>
+<ol type="1">
+<li>Menja istih 40 redova kao izvor, jer uslov izdvaja isti skup redova</li>
+<li>Može promeniti druge redove, jer tenant_id nije primarni ključ</li>
+<li>Može promeniti druge redove, jer replika može izabrati drugi indeks</li>
+<li>Menja samo prvi red sa tenant_id=1, jer uslov nije jedinstven</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 1. Menja istih 40 redova kao izvor, jer uslov izdvaja isti skup redova Correct answer: 1</p>
+<p>Uslov WHERE tenant_id=1 nad istim podacima uvek izdvaja ISTI SKUP redova — svih 40, bez obzira na to kojim redom ih server pronađe i kojim indeksom. Redosled i indeks utiču samo na to KOJIM PUTEM se dođe do redova, ne na to KOJI su. Problem nastaje tek kad iskaz bira PODSKUP po redosledu (LIMIT 5 = „prvih pet na koje naiđeš“) — tada redosled odlučuje koji redovi ulaze.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Odlično — zabuna je razrešena: problem nije uslov po ne-ključnoj koloni, nego <strong>izbor podskupa po redosledu</strong>. Sada nit o praćenju pozicije.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Replika je primenila deo izvorovog loga, a onda je restartovana. Šta joj je MINIMALNO potrebno da bi posle restarta nastavila tačno tamo gde je stala, bez preskakanja i bez ponavljanja?</p>
+<ol type="1">
+<li>Vreme poslednje primenjene izmene, pa nastavlja od tog trenutka</li>
+<li>Broj redova u svakoj tabeli, pa upoređuje sa izvorom</li>
+<li>Ništa — izvor pamti dokle je koja replika stigla</li>
+<li>Oznaka mesta u izvorovom logu do kog je sve primenjeno</li>
+</ol>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Quiz — I don’t know
+</div>
+<p>Your answer: I don’t know Correct answer: 4</p>
+<p>Note: Pretpostavljam da je 4.</p>
+<p>Log je uređen niz zapisa, pa je „dokle sam stigla“ samo jedna oznaka mesta u tom nizu. Vreme nije dovoljno (više transakcija može imati isti trenutak, satovi se razlikuju), brojanje redova ne kaže koje su izmene primenjene, a u MySQL-u replika sama traži od izvora da joj šalje od određenog mesta — izvor to ne pamti umesto nje. Pitanje je samo KAKO se ta oznaka zapisuje: kao ime datoteke plus pomeraj, ili kao skup GTID-ova.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Tvoja pretpostavka je verovatno pogodila — a kad uspostavimo šta je log, ovo će ispasti samo od sebe. Poslednja nit: podela posla na replici.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Izvor za 3 sekunde izvrši 4 000 transakcija. Replika ih sve preuzme preko mreže za oko 3 s, ali joj za njihovo izvršavanje treba više od 10 s. Gde se nalazi zaostatak u 8. sekundi?</p>
+<ol type="1">
+<li>U mreži: transakcije su poslate, ali još nisu stigle do replike</li>
+<li>Nigde: replika preuzima samo onoliko koliko stigne da izvrši</li>
+<li>Na replici: transakcije su preuzete i čekaju u lokalnom logu na izvršavanje</li>
+<li>Na izvoru: transakcije čekaju u njegovom logu da ih replika preuzme</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 3. Na replici: transakcije su preuzete i čekaju u lokalnom logu na izvršavanje Correct answer: 3</p>
+<p>Preuzimanje je završeno posle 3 s, pa ništa ne čeka ni na izvoru ni u mreži. Replika je sve primila i zapisala u lokalni log (relay log), a izvršavanje kasni. To je moguće baš zato što preuzimanje i izvršavanje rade dve odvojene niti: nit prijema i nit primene. Da je to jedna nit, preuzimanje bi stajalo dok izvršavanje ne stigne.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Tačno. Podižem težinu na istoj niti.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Izvor i replika imaju isti hardver. Na izvoru 16 klijenata istovremeno upisuje. Replika ima samo jednu nit primene (<code>replica_parallel_workers = 1</code>). Zašto replika ne stiže izvor, iako je svaka pojedinačna transakcija na njoj jednako brza?</p>
+<ol type="1">
+<li>Izvor izvršava transakcije uporedo, a replika pre svake proverava zaključavanja kod izvora</li>
+<li>Izvor izvršava transakcije uporedo, a jedna nit primene ih izvršava jednu po jednu</li>
+<li>Izvor izvršava transakcije jednu po jednu, a nit primene čeka mrežu posle svake</li>
+<li>Izvor izvršava transakcije uporedo, a nit prijema ih preuzima jednu po jednu</li>
+</ol>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Quiz — I don’t know
+</div>
+<p>Your answer: I don’t know Correct answer: 2</p>
+<p>Na izvoru 16 sesija radi u isto vreme, pa za jednu sekundu može da se komituje mnogo transakcija. Jedna nit primene mora da ih izvrši redom, jednu za drugom — 16 paralelnih tokova sabija u jedan. Nit prijema nije usko grlo: ona samo kopira bajtove, što je jeftino. Zato je kašnjenje u niti primene, i zato postoji replica_parallel_workers.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Pitanje
+</div>
+<p>Poglavlje 3 ima četiri tačke, a temelj (log, WAL, fsync) moramo da izgradimo od nule. Kako da podelimo?</p>
+<ol type="1">
+<li>Dve lekcije (Preporučeno)</li>
+<li>Jedna duža lekcija, sve četiri tačke</li>
+<li>Dve lekcije, ali obrnut redosled</li>
+</ol>
+</div>
+<div class="callout callout-example">
+<div class="callout-title">
+Odgovor
+</div>
+<p>1. Dve lekcije (Preporučeno)</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Plan dolazi posle kratke provere izvora — ne želim da ijednu činjenicu izgovorim iz sećanja.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Izvori provereni (refman 8.4, release notes, zvanični MySQL blog). Usput je provera uhvatila i jednu grešku u memou 03: on <code>NOW()</code> navodi kao nesiguran, a priručnik kaže suprotno. Zabeležiću to u zapis o učenju.</p>
+<h2 id="plan-lekcija-a-mysql-replicira-log-a-ne-stanje">Plan — Lekcija A: „MySQL replicira log, a ne stanje“</h2>
+<p><strong>Pristup.</strong> Sve tvoje praznine imaju isti koren koji fali: pojam <strong>loga</strong>. Zato krećemo od tri tvrdnje koje važe bez izuzetka, a sve ostalo iz njih izvodimo. Kad stoji koren „log je uređen niz promena, a ponovljen redom daje isto stanje“, ostale tačke postaju pitanja koja bi sam postavio: - <strong>Šta tačno upisati u zapis?</strong> Iz toga dobijamo STATEMENT / ROW / MIXED. - <strong>Kad ponavljanje iskaza ne daje isto?</strong> Iz toga dobijamo nesigurne iskaze. Tu nastavljamo gde si danas stao, sa <code>LIMIT</code>. - <strong>Kako replika zna dokle je stigla?</strong> Iz toga dobijamo poziciju, pa GTID i <code>SOURCE_AUTO_POSITION</code>. - <strong>Ko šta radi na replici?</strong> Iz toga dobijamo niti i odgovor na pitanje koje ti je danas palo: zašto kasni baš nit primene.</p>
+<p>Preimenovanje master/slave → izvor/replika ide na kraj i <strong>eksplicitno je označeno kao odluka, a ne izvedena činjenica</strong>. Inače bi ti, poznajući te, izmislio izvođenje. Lekcija se završava prvom konkretnom pojavom okosnice rada: kod asinhrone replikacije izvor klijentu kaže „komitovano“ pre nego što je iko drugi video transakciju.</p>
+<p>Uglavnom sokratovski, jer ovo možeš sam da izvedeš. Izlagački idu samo činjenice dizajna: podrazumevani formati, <code>NOW()</code> i imena niti.</p>
+<p><strong>Mapa zavisnosti</strong> (koreni gore, cilj dole):</p>
+<pre class="mermaid"><code>graph TD
+  R1[&quot;K1: log = niz zapisa,&lt;br/&gt;dodaje se samo na kraj&quot;]
+  R2[&quot;K2: isto početno stanje +&lt;br/&gt;iste determinističke promene istim redom&lt;br/&gt;= isto krajnje stanje&quot;]
+  R3[&quot;K3: replika vidi samo ono&lt;br/&gt;što joj stigne porukom&quot;]
+  N1[&quot;Replikacija = slanje loga + ponovno izvršavanje&lt;br/&gt;(binarni log)&quot;]
+  N2[&quot;Šta je u zapisu?&lt;br/&gt;STATEMENT / ROW / MIXED&quot;]
+  N3[&quot;Nesigurni iskazi&lt;br/&gt;(LIMIT, UUID, SYSDATE; NOW je bezbedan)&quot;]
+  N4[&quot;Pozicija → GTID →&lt;br/&gt;SOURCE_AUTO_POSITION&quot;]
+  N5[&quot;Nit prijema → relay log → nit primene;&lt;br/&gt;zašto kasni nit primene&quot;]
+  N6[&quot;Izvor/replika: preimenovanje&lt;br/&gt;(odluka, ne izvođenje)&quot;]
+  G[&quot;Cilj: asinhrona replikacija —&lt;br/&gt;&#39;komitovano&#39; pre nego što je iko video&quot;]
+  R1 --&gt; N1
+  R2 --&gt; N1
+  R3 --&gt; N1
+  N1 --&gt; N2
+  R2 --&gt; N3
+  N2 --&gt; N3
+  R1 --&gt; N4
+  N1 --&gt; N4
+  R3 --&gt; N5
+  N4 --&gt; N5
+  N5 --&gt; G
+  N6 --&gt; G</code></pre>
+<p>Postojanost (WAL, fsync, dvofazna potvrda, matrica <code>sync_binlog</code> × <code>innodb_flush_log_at_trx_commit</code>) ide u <strong>Lekciju B</strong>.</p>
+<p>Da li ti plan odgovara, ili nešto menjamo pre nego što krenemo?</p>
+</div>
+<div class="callout callout-quote">
+<div class="callout-title">
+Student
+</div>
+<p>Moze, nastavi</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>## Koren K1 — šta je log</p>
+<p><strong>Zašto nam ovo treba.</strong> Pitanje „šta putuje između servera?“ ostalo je bez odgovora. Da bismo na njega odgovorili, prvo nam treba pojam koji MySQL koristi kao osnovnu jedinicu replikacije: log.</p>
+<p><strong>Definicija (prava, ne spisak osobina):</strong></p>
+<blockquote>
+<p><strong>Log</strong> je niz zapisa o promenama, u kome se novi zapis <strong>uvek dodaje na kraj</strong>, a postojeći zapisi se <strong>nikad ne menjaju</strong>.</p>
+</blockquote>
+<p>Iz definicije odmah slede dve stvari, bez dodatnih pretpostavki: - <strong>Svaki zapis ima svoje mesto u redosledu</strong>: 1., 2., 3. … Redosled je deo loga, a ne dodatak. - <strong>Ono što je jednom upisano ostaje isto.</strong> Ko je pročitao zapise 1–100, zna da se ti zapisi nikad više neće promeniti. Može se promeniti samo ono što dolazi posle 100.</p>
+<p>To je ceo koren. Proveravam da li je legao:</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Čitalac je pročitao zapise 1–100 iz loga. U međuvremenu je server upisao još 20 promena. Šta čitalac pouzdano zna?</p>
+<ol type="1">
+<li>Zapisi 1–100 su obrisani, a log sada sadrži samo novih 20</li>
+<li>Zapisi 1–100 su isti kao kad ih je čitao, a novo je samo u zapisima 101–120</li>
+<li>Zapisi 1–100 su isti, ali novih 20 može biti bilo gde u nizu</li>
+<li>Zapisi 1–100 su možda izmenjeni, pa mora ponovo da čita ceo log</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 2. Zapisi 1–100 su isti kao kad ih je čitao, a novo je samo u zapisima 101–120 Correct answer: 2</p>
+<p>Obe osobine slede iz definicije. Postojeći zapisi se nikad ne menjaju, pa je 1–100 isto. Novi zapisi idu samo na kraj, pa je sve novo u 101–120. Zato je čitaocu dovoljno da zapamti JEDAN broj (dokle je stigao) da bi znao šta mu još fali — to ćemo kasnije zvati pozicija.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Oba servera kreću od x = 100. Postoje dve promene: P1 je „x = x · 2“, a P2 je „x = x + 10“. Izvor izvrši P1 pa P2 i dobije 210. Replika izvrši P2 pa P1 i dobije 220. Koji uslov iz tvrdnje je prekršen?</p>
+<ol type="1">
+<li>Iste promene — replika je dobila druge promene nego izvor</li>
+<li>Determinizam — promene daju različit rezultat nad istim stanjem</li>
+<li>Isti redosled — promene su iste, ali izvršene drugim redom</li>
+<li>Isto početno stanje — serveri su krenuli od različitog x</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 3. Isti redosled — promene su iste, ali izvršene drugim redom Correct answer: 3</p>
+<p>Oba kreću od 100 i obe promene su determinističke (×2 i +10 uvek daju isto nad istim x), a i promene su iste. Razlikuje se samo REDOSLED, a množenje i sabiranje ne komutiraju. Zato log čuva redosled kao deo sebe (K1): replika mora da izvršava zapise tačno onim redom kojim su upisani.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Na izvoru 3307 upravo je komitovan novi red. Poruka o tome još nije poslata replici 3309. Šta 3309 zna o tom redu?</p>
+<ol type="1">
+<li>Sve — isti računar, pa čita izvorov disk direktno</li>
+<li>Ništa — za njega saznaje tek kad mu stigne poruka</li>
+<li>Samo da postoji — sadržaj stiže tek porukom</li>
+<li>Sve — isti računar, pa deli izvorovu memoriju</li>
+</ol>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Quiz — I don’t know
+</div>
+<p>Your answer: I don’t know Correct answer: 2</p>
+<p>Note: Dvoumim se izmedju 2. i 3. nagadjanjem mislim da je 3.</p>
+<p>Replika je zaseban server i nema pristup ni izvorovoj memoriji ni njegovim datotekama, čak ni na istoj mašini. Dok poruka ne stigne, za nju se ništa nije dogodilo — nema ni „samo da postoji“. Iz ovoga sledi da sve što replika treba da zna mora da se spakuje u nešto što se šalje.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Izvor je u Beogradu, a replika u Nišu. Na izvoru se komituje red, a mrežna veza je baš tada prekinuta, pa poruka ne može da prođe. Da li bi se išta promenilo da su oba servera na istom računaru, ali sa prekinutom vezom između njih?</p>
+<ol type="1">
+<li>Ne — u oba slučaja replika ne zna ništa, jer bez poruke nema informacije</li>
+<li>Ne — u oba slučaja replika red pročita kad se veza vrati, iz izvorove memorije</li>
+<li>Da — na istom računaru replika bi red pročitala iz izvorovih datoteka</li>
+<li>Da — na istom računaru replika bi znala bar da je red komitovan</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 1. Ne — u oba slučaja replika ne zna ništa, jer bez poruke nema informacije Correct answer: 1</p>
+<p>Fizička udaljenost nije bitna; bitan je kanal. Replikin jedini kanal ka izvoru je veza preko koje joj stižu poruke. Ako je on prekinut, ona ne zna ništa, bilo da je izvor u Beogradu ili u susednom procesu. Kad se veza vrati, red stiže opet kao poruka (zapis iz loga), a ne čitanjem tuđe memorije.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Baza ima 50 GB, a svake sekunde se menja nekoliko redova. Replika je jednom napunjena istim podacima kao izvor. Šta je, na osnovu K1–K3, najjeftinije slati da bi replika ostala ista kao izvor?</p>
+<ol type="1">
+<li>Ceo snimak baze jednom dnevno, a replika između toga ne dobija ništa</li>
+<li>Ceo snimak baze posle svake promene, a replika zameni svoju kopiju</li>
+<li>Svaku novu promenu iz izvorovog loga, bilo kojim redom, a replika je izvrši</li>
+<li>Svaku novu promenu iz izvorovog loga, redom, a replika je ponovo izvrši</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 4. Svaku novu promenu iz izvorovog loga, redom, a replika je ponovo izvrši Correct answer: 4</p>
+<p>Replika već ima isto početno stanje (jednom je napunjena), pa joj po K2 treba još samo isti niz promena istim redom. Taj niz je baš izvorov log (K1). Šalje se samo ono što je novo, a to je nekoliko redova, a ne 50 GB. Bez redosleda K2 ne važi (sećaš se x·2 i x+10). Dnevni snimak je jeftin, ali replika je tada zastarela do 24 sata.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Iskaz <code>UPDATE racuni SET status='placen' WHERE tenant_id=1</code> promeni 1 000 000 redova. Koliko je veliki zapis u logu, ako se upisuje tekst iskaza, a koliko ako se upisuju promenjeni redovi?</p>
+<ol type="1">
+<li>Tekst: milion zapisa o redovima; redovi: pedesetak bajtova</li>
+<li>Tekst: pedesetak bajtova; redovi: takođe pedesetak bajtova</li>
+<li>Tekst: pedesetak bajtova; redovi: milion zapisa o redovima</li>
+<li>Tekst: milion zapisa o redovima; redovi: takođe milion zapisa</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 3. Tekst: pedesetak bajtova; redovi: milion zapisa o redovima Correct answer: 3</p>
+<p>Tekst iskaza je isti bez obzira na to koliko redova pogodi: oko 50 bajtova. Zapis po redovima mora da navede svaki promenjeni red posebno, dakle milion stavki. Prednost upisivanja uzroka je kompaktnost, a cena je to što replika mora sama ponovo da izračuna posledicu.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Na izvoru se izvrši <code>UPDATE racuni SET status='placen' WHERE tenant_id=1 LIMIT 5</code> (bez ORDER BY). Koji način upisivanja garantuje da replika promeni ISTIH pet redova kao izvor?</p>
+<ol type="1">
+<li>Upisivanje promenjenih redova, jer replika ne bira redove nego menja tih pet</li>
+<li>Oba načina, jer replika kreće od istog početnog stanja kao izvor</li>
+<li>Upisivanje teksta iskaza, jer replika izvršava baš isti iskaz kao izvor</li>
+<li>Nijedan način, jer replika uvek može drugim redom da prođe kroz tabelu</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 1. Upisivanje promenjenih redova, jer replika ne bira redove nego menja tih pet Correct answer: 1</p>
+<p>LIMIT 5 bez ORDER BY nije deterministička promena: KOJIH pet redova bude izabrano zavisi od redosleda pretrage, a ne samo od stanja podataka. Kad se upiše tekst, replika ponovo bira, pa može izabrati drugih pet (K2 otpada). Kad se upišu redovi, izbor je već napravio izvor, a replika samo primenjuje gotov rezultat. Redosled pretrage tada više nije bitan, jer replika ništa ne bira.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Hoćeš kompaktnost formata STATEMENT, ali bez rizika kod iskaza kao što je UPDATE … LIMIT 5. Kako bi napravio treći format?</p>
+<ol type="1">
+<li>Upisuj i tekst iskaza i redove, a replika bira šta će da primeni</li>
+<li>Upisuj tekst iskaza, a za iskaze koji nisu deterministički upisuj redove</li>
+<li>Upisuj tekst iskaza, a replika posle svakog iskaza proverava redove sa izvorom</li>
+<li>Upisuj redove, a za iskaze koji menjaju mnogo redova upisuj tekst iskaza</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 2. Upisuj tekst iskaza, a za iskaze koji nisu deterministički upisuj redove Correct answer: 2</p>
+<p>To je MIXED: podrazumevano se upisuje tekst iskaza (kompaktno), a za iskaze koje server prepozna kao nesigurne prelazi na upisivanje redova. Izbor po broju redova bi baš UPDATE … LIMIT 5 (samo pet redova) upisao kao tekst, dakle pogrešno. Provera sa izvorom posle svakog iskaza bi tražila poruke u oba smera, a log ide samo od izvora ka replici.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Format je STATEMENT. Na izvoru se u 10:00:00 izvrši <code>INSERT INTO log_tabela (vreme) VALUES (NOW())</code>. Replika kasni 2 s i taj iskaz izvrši u 10:00:02. Koja vrednost se upiše na replici?</p>
+<ol type="1">
+<li>Ništa — server odbija NOW() u formatu STATEMENT kao nesiguran iskaz</li>
+<li>10:00:00 — replika od izvadi sat izvora pita kada izvršava NOW()</li>
+<li>10:00:00 — izvor u zapis upisuje i svoje vreme, a replika ga koristi za NOW()</li>
+<li>10:00:02 — replika izvršava NOW() po svom satu, u trenutku izvršavanja</li>
+</ol>
+</div>
+<div class="callout callout-failure">
+<div class="callout-title">
+Kviz — netačno ✗
+</div>
+<p>Your answer: 4. 10:00:02 — replika izvršava NOW() po svom satu, u trenutku izvršavanja Correct answer: 3</p>
+<p>NOW() izgleda nedeterministički, ali MySQL ga je učinio bezbednim: binarni log uz iskaz nosi i vremensku oznaku sa izvora, pa NOW() na replici vraća vreme izvora. Priručnik: „For NOW(), the binary log includes the timestamp.“ Pitanje izvoru bi bila poruka u suprotnom smeru, a toga nema. A čak ni nesigurni iskazi se u STATEMENT formatu ne odbijaju — upišu se uz upozorenje 1592.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Format je STATEMENT. Šta je OPŠTI razlog zbog kog je neki iskaz bezbedan za replikaciju?</p>
+<ol type="1">
+<li>Sve od čega mu zavisi rezultat replika ima isto kao izvor: iste podatke i isti plan izvršavanja</li>
+<li>Sve od čega mu zavisi rezultat replika ima isto kao izvor: iste podatke i isti primarni ključ</li>
+<li>Sve od čega mu zavisi rezultat replika ima isto kao izvor: iste podatke i isti sat kao izvor</li>
+<li>Sve od čega mu zavisi rezultat replika ima isto kao izvor: iste podatke ili vrednost upisanu u log</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 4. Sve od čega mu zavisi rezultat replika ima isto kao izvor: iste podatke ili vrednost upisanu u log Correct answer: 4</p>
+<p>Iskaz je bezbedan kada mu rezultat zavisi samo od onoga što replika garantovano ima isto: od podataka (isto stanje po K2) i od vrednosti koje je izvor upisao u log, poput vremenske oznake za NOW(). Sat se ne usklađuje, nego se vreme šalje. Plan izvršavanja može da se razlikuje — to je baš problem kod LIMIT bez ORDER BY. Primarni ključ nije uslov: WHERE tenant_id=1 je bezbedan i bez njega.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Izvor A padne. Replika B postaje novi izvor, a replika C treba da nastavi sa B. C je zapamtila poziciju „binlog.000003 : 1045“ u A-ovom logu. Šta ta oznaka znači u B-ovom logu?</p>
+<ol type="1">
+<li>Isto mesto — B je kopirao A-ove datoteke loga kad je postao izvor</li>
+<li>Ništa pouzdano — B uopšte nema svoj binarni log, jer je bio replika</li>
+<li>Ništa pouzdano — B ima svoje datoteke loga, pa je na tom mestu nešto drugo</li>
+<li>Isto mesto — B je primio iste transakcije, pa su mu datoteke loga iste</li>
+</ol>
+</div>
+<div class="callout callout-failure">
+<div class="callout-title">
+Kviz — netačno ✗
+</div>
+<p>Your answer: 4. Isto mesto — B je primio iste transakcije, pa su mu datoteke loga iste Correct answer: 3</p>
+<p>Ime datoteke i pomeraj su koordinate u A-ovom loga, a ne u transakcijama. B svoj binarni log piše sam: drugačije numeriše datoteke, rotira ih u druge trenutke, ima drugačija zaglavlja i možda i sopstvene transakcije. Iste transakcije kod njega stoje na drugim bajtovima. Ovakva oznaka ima smisla samo na serveru koji ju je proizveo.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>A i B sadrže istih 500 transakcija, istim redom. B je jednom restartovan, pa je otvorio novu datoteku loga, a A nije. Transakcija broj 300 kod A je u binlog.000001 na bajtu 90 000. Gde je ona kod B?</p>
+<ol type="1">
+<li>U binlog.000002 na bajtu 90 000 — restart samo pomera broj datoteke</li>
+<li>U binlog.000001 na bajtu 90 000 — isti sadržaj daje istu adresu</li>
+<li>Nigde — posle restarta B više ne čuva transakcije pre restarta</li>
+<li>Ne zna se bez traženja — možda u drugoj datoteci i na drugom bajtu</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 4. Ne zna se bez traženja — možda u drugoj datoteci i na drugom bajtu Correct answer: 4</p>
+<p>Restart je zatvorio jednu datoteku i otvorio novu, sa novim zaglavljem, u trenutku koji nema veze sa A. Zato transakcija 300 može biti u bilo kojoj od B-ovih datoteka, na bajtu koji se ne može izračunati iz A-ove adrese. Ni pomak samo broja datoteke ne važi, jer se menjaju i bajtovi. Stare datoteke ostaju na disku, pa transakcija nije nestala; samo joj adresa nije ista.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Sada je jasno. Hajde onda da izmislimo popravku. Problem je u tome što adresa pripada svesci, a ne transakciji.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Hoćemo oznaku „dokle sam stigla“ koja važi na BILO KOM serveru, pa i posle promene izvora. Šta je najbolje rešenje?</p>
+<ol type="1">
+<li>Replika pamti koliko transakcija je primenila, a novi izvor šalje sve posle tog broja</li>
+<li>Svi serveri moraju da otvaraju nove datoteke loga u istim trenucima, pa su adrese iste</li>
+<li>Svaka transakcija dobije jedinstveno ime koje putuje sa njom, a replika pamti skup imena koja ima</li>
+<li>Replika pamti vreme poslednje primenjene transakcije, a novi izvor šalje sve posle tog vremena</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 3. Svaka transakcija dobije jedinstveno ime koje putuje sa njom, a replika pamti skup imena koja ima Correct answer: 3</p>
+<p>Ime koje se dodeli JEDNOM, na serveru gde je transakcija nastala, i koje se nikad ne menja, isto je na svakom serveru, bez obzira na datoteke. To je GTID. Usklađivanje datoteka ne rešava sopstvene transakcije i zaglavlja. Vreme nije jedinstveno, a satovi se razlikuju. Broj važi samo ako svi imaju baš iste transakcije istim redom. Čim B ima i neku svoju transakciju, „300.“ kod B i kod C nije ista transakcija.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Replika C se povezuje na novi izvor B sa SOURCE_AUTO_POSITION = 1. C ima skup A:1-100. B u svom binarnom logu ima A:1-150 i B:1-5. Šta se dešava?</p>
+<ol type="1">
+<li>C pošalje svoj skup, a B pošalje samo B:1-5, jer su A-ove transakcije stare</li>
+<li>C pošalje svoj skup, a B pošalje sve: A:1-150 i B:1-5</li>
+<li>C pošalje svoju poslednju transakciju A:100, a B traži kod sebe njenu adresu</li>
+<li>C pošalje svoj skup, a B pošalje A:101-150 i B:1-5</li>
+</ol>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Quiz — I don’t know
+</div>
+<p>Your answer: I don’t know Correct answer: 4</p>
+<p>Note: Nisam siguran ali pretpostavljam 4.</p>
+<p>Pri povezivanju replika šalje skup GTID-ova koje već ima, a izvor joj šalje sve transakcije iz svog binarnog loga čiji GTID NIJE u tom skupu — dakle tačno razliku. Priručnik: „The source responds by sending all transactions recorded in its binary log whose GTID is not included in the GTID set sent by the replica.“ Nema adresa, nema računanja, i nema ponovnog slanja onoga što C već ima.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Replika C ima skup A:1-100 i C:1-3 (tri sopstvene lokalne transakcije). Izvor B ima u binarnom logu A:1-120. C se poveže sa SOURCE_AUTO_POSITION = 1. Šta B šalje?</p>
+<ol type="1">
+<li>A:101-120</li>
+<li>A:101-120 i C:1-3</li>
+<li>A:1-120</li>
+<li>A:104-120</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 1. A:101-120 Correct answer: 1</p>
+<p>Note: Ne znam sta je SOURCE_AUTO_POSITION</p>
+<p>B šalje ono što ON ima, a C nema: A:101-120. Transakcije C:1-3 B uopšte nema, pa ne može ni da ih pošalje. Ostaju samo kod C, a to su upravo „errant“ GTID-ovi koje smo u postavci izbegli. A:104 bi bila greška brojanja: imena se porede, a ne broj transakcija, pa tri C-ove transakcije ne pomeraju A-ov brojač.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Izvor A je pao, a B je postao novi izvor. Na replici C treba preusmeriti replikaciju na B (port 3308). Šta, osim SOURCE_HOST i SOURCE_PORT, mora da stoji u CHANGE REPLICATION SOURCE TO ako koristimo GTID?</p>
+<ol type="1">
+<li>Samo SOURCE_LOG_FILE i SOURCE_LOG_POS, jer GTID važi samo za prvi izvor</li>
+<li>SOURCE_AUTO_POSITION = 1 i A-ova adresa: SOURCE_LOG_FILE i SOURCE_LOG_POS</li>
+<li>SOURCE_AUTO_POSITION = 1 i B-ova adresa, pronađena ručno u B-ovom logu</li>
+<li>Samo SOURCE_AUTO_POSITION = 1, bez ikakve adrese u B-ovom logu</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 4. Samo SOURCE_AUTO_POSITION = 1, bez ikakve adrese u B-ovom logu Correct answer: 4</p>
+<p>Uz SOURCE_AUTO_POSITION = 1 adresa se ne zadaje ni na jednom serveru: C pošalje B-u svoj skup GTID-ova, a B pošalje razliku. Upravo je to dobit u odnosu na stari način. A-ova adresa ništa ne znači u B-ovom logu (sveske), a ručno traženje adrese je baš posao koji GTID ukida. GTID nije vezan za prvi izvor: ime putuje sa transakcijom kroz sve servere.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Izvršavanje na replici zaostaje 10 s za izvorom. Tada izvor padne zauvek. Koja varijanta replike čuva više transakcija koje je izvor komitovao?</p>
+<ol type="1">
+<li>Obe jednako: izvor pre pada sam pošalje sve što replika još nije preuzela</li>
+<li>Jedan radnik: preuzima sledeći zapis tek kad izvrši prethodni, pa ništa ne stoji neizvršeno</li>
+<li>Obe jednako: dok izvršavanje kasni 10 s, ni preuzimanje ne može da odmakne dalje</li>
+<li>Dva radnika: jedan je već preuzeo sve u lokalnu datoteku, a drugi izvršava kad stigne</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 4. Dva radnika: jedan je već preuzeo sve u lokalnu datoteku, a drugi izvršava kad stigne Correct answer: 4</p>
+<p>Kada preuzimanje ne čeka izvršavanje, replika ima KOPIJU svega što je izvor do tada poslao, iako je još nije izvršila. Kad izvor padne, te transakcije su sačuvane na replici i biće izvršene. Sa jednim radnikom poslednjih 10 s transakcija još nije ni preuzeto, pa nestaju zajedno sa izvorom. Izvor koji pada ne stiže ništa da „pošalje na kraju“ — pad nije najavljen.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Na izvoru 16 sesija istovremeno komituje transakcije. Na replici je jedna nit prijema i jedna nit primene (replica_parallel_workers = 1). Koja nit će zaostajati i zašto?</p>
+<ol type="1">
+<li>Nijedna — isti hardver izvršava istu transakciju jednako brzo na oba servera</li>
+<li>Nit primene — pre svake transakcije čeka potvrdu od izvora da sme da je izvrši</li>
+<li>Nit prijema — prima transakcije jednu po jednu, a izvor ih je komitovao uporedo iz 16 sesija</li>
+<li>Nit primene — ponovo izvršava svaku transakciju, i to jednu po jednu, a izvor ih je izvršavao uporedo</li>
+</ol>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">
+Kviz — prekinut
+</div>
+<p>(user skipped)</p>
+</div>
+<div class="callout callout-quote">
+<div class="callout-title">
+Student
+</div>
+<p>Napsiao si I should clarify the three thread roles: the source’s dump thread, the replica’s receiver thread, and the applier thread. Since he didn’t know why the applier lags, I want to guide him with a concurrency framing — the source handles 16 parallel sessions while the applier is single-threaded, so each worker’s actual cost differs: the receiver just copies bytes, while the applier must re-execute every transaction with real locks, index updates, and disk writes.</p>
+<p>Objasnio sam imena i uloge niti u replikaciji (prijem, relay log, primena) i postavio pitanje za proveru znanja zašto nit primene najčešće kasni. Ali ja nigde nisam video to objasnjenje samo kviz odmah i cini mi se da cela ova sesija ima samo kvizove</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>U pravu si, i hvala što si rekao. Objašnjenje sam pisao <strong>u istom koraku</strong> u kom sam pokretao kviz. Ako ti se taj tekst ne prikazuje ili ga kviz odmah prekrije, onda si u praksi dobijao samo pitanja, jedno za drugim. To je moja greška u ritmu, a ne tvoja. Od sada ću objašnjenje slati kao <strong>posebnu poruku, bez kviza</strong>, a kviz tek kad kažeš da si spreman.</p>
+<p>Evo objašnjenja koje ti je promaklo, celog.</p>
+<hr />
+<h2 id="tri-niti-i-šta-svaka-radi">Tri niti i šta svaka radi</h2>
+<p>Replika ima dva posla različite prirode: da <strong>preuzme</strong> zapise preko mreže i da ih <strong>izvrši</strong> nad svojim podacima. Upravo si izveo zašto ih rade dva odvojena radnika. Ako izvor padne dok izvršavanje kasni, sve što je već preuzeto ostaje sačuvano na replici. Da je radnik jedan, poslednje transakcije ne bi ni stigle.</p>
+<p>Učestvuju tri niti. Njihova imena su <strong>odluka dizajna</strong>, a ne nešto što se izvodi:</p>
+<pre><code>IZVOR (3307)                                   REPLIKA (3309)
+binarni log ──► nit koja šalje log ──mreža──► nit prijema ──► relay log ──► nit primene ──► podaci
+                (binlog dump thread)          (receiver)                    (applier)</code></pre>
+<ol type="1">
+<li><strong>Na izvoru</strong>, nit koja šalje log <em>(binlog dump thread)</em>. Za svaku povezanu repliku postoji po jedna. Ona samo čita izvorov binarni log i šalje zapise kroz mrežu.</li>
+<li><strong>Na replici</strong>, <strong>nit prijema</strong> <em>(receiver; ranije se zvala „I/O thread“)</em>. Prima zapise i <strong>samo ih prepisuje</strong> u lokalnu datoteku, <strong>relay log</strong>. Ta datoteka ima isti format kao binarni log. Nit prijema ništa ne izvršava.</li>
+<li><strong>Na replici</strong>, <strong>nit primene</strong> <em>(applier; ranije „SQL thread“)</em>. Čita relay log redom (K1: redosled je deo loga; K2: isti redosled daje isto stanje) i <strong>zaista izvršava</strong> svaku transakciju nad podacima replike.</li>
+</ol>
+<h2 id="zašto-kasni-baš-nit-primene">Zašto kasni baš nit primene</h2>
+<p>Uporedi <strong>koliko posla</strong> svaka nit ima po jednoj transakciji:</p>
+<ul>
+<li><strong>Nit prijema</strong> po transakciji samo prepiše nekoliko stotina bajtova iz mreže u datoteku. To je jeftino, kao kopiranje teksta.</li>
+<li><strong>Nit primene</strong> po transakciji mora da uradi sve što je izvor uradio: da nađe redove, uzme zaključavanja, ažurira indekse i upiše na disk. To je pravi posao.</li>
+</ul>
+<p>Sad pogledaj <strong>koliko radnika</strong> je taj pravi posao radilo na izvoru. Na izvoru 16 klijenata upisuje <strong>istovremeno</strong>, pa 16 sesija izvršava transakcije <strong>uporedo</strong>. Ako na replici postoji samo jedna nit primene, ona mora tih 16 paralelnih tokova da izvrši <strong>jedan za drugim</strong>:</p>
+<p>$$  16   1  $$</p>
+<p>Zato zaostaje čak i kad je svaka pojedinačna transakcija na replici jednako brza kao na izvoru. Problem nije brzina jednog radnika, nego <strong>broj radnika</strong>.</p>
+<p>To smo videli i uživo u pesku za igru: posle naleta od 4 000 transakcija relay log je posle 3 s <strong>prestao da raste</strong>, jer je nit prijema već sve preuzela. Kašnjenje je međutim nastavilo da raste do 10 s, jer je nit primene još radila.</p>
+<p><strong>Rešenje koje MySQL nudi:</strong> više niti primene, preko promenljive <code>replica_parallel_workers</code>. U 8.4 podrazumevana vrednost je <strong>4</strong>, pa je replika podrazumevano višenitna. U našem merenju je 4 niti umesto 1 dalo oko 8 puta brže sustizanje. To je gornja granica, jer su to bile međusobno nezavisne transakcije, idealan slučaj.</p>
+<hr />
+<p>Pre nastavka jedno pitanje o ritmu, bez kviza. Šta ti više odgovara za ostatak lekcije?</p>
+<ul>
+<li><strong>(a)</strong> Prvo objašnjenje u posebnoj poruci, pa kviz tek kad napišeš „dalje“.</li>
+<li><strong>(b)</strong> Duži delovi objašnjenja, a kviz samo na kraju svake celine (sada su ostale još dve: preimenovanje izvor/replika i zaključak o asinhronoj replikaciji).</li>
+<li><strong>(c)</strong> Nešto treće, napiši šta.</li>
+</ul>
+</div>
+<div class="callout callout-quote">
+<div class="callout-title">
+Student
+</div>
+<p>Hocu da koncept bude kao sto je bio do sada u prethodnim lekcijama u Temi 2 gde je lepo islo objsnjenje kao test koji upravo citam i na kraju toga ide kviz sa pitanjem, necu da ih razdvajam ili prodzuujem. Takodje neke reci kao radnik mi nisu bile jasne bez koncpeta i pesak za igru koji je totalno promasen jer je preveden</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Našao sam uzrok, i nije do tebe. Ekstenzija koja prepisuje sesiju u Obsidian (<code>md-log</code>) <strong>nije upisala većinu mojih objašnjenja</strong> koja su stajala pre kvizova. Proverio sam belešku: od „Koren K2“ do „N5“ u njoj nema nijednog objašnjenja, ostali su samo kvizovi. Zato ti je cela sesija izgledala kao niz pitanja. Ti si zapravo čitao kvizove na gradivo koje nikad nisi video.</p>
+<p>Od sada objašnjenje stavljam <strong>u sam blok kviza</strong>, iznad pitanja. Taj deo se pouzdano upisuje, pa će ritam biti onakav kakav je bio u Temi 2: prvo tekst, na kraju pitanje. Izbacujem i „pesak za igru“ (od sada: <strong>naša topologija</strong>, dakle 3307 / 3308 / 3309) i „radnika“ (od sada samo <strong>nit</strong>).</p>
+<p>Ispod je sve što ti je promaklo, redom, da bi beleška bila potpuna.</p>
+<hr />
+<h2 id="k2-ponovno-izvršavanje">K2 — ponovno izvršavanje</h2>
+<p>Kad replika dobije izvorov log, ideja je da ga izvrši i dobije iste podatke. To važi pod tri uslova:</p>
+<blockquote>
+<p>Ako dva servera krenu od <strong>istog početnog stanja</strong> i izvrše <strong>iste determinističke promene</strong> <strong>istim redom</strong>, završiće u <strong>istom stanju</strong>.</p>
+</blockquote>
+<p><strong>Deterministička</strong> promena je ona čiji rezultat zavisi <strong>samo</strong> od podataka nad kojima se izvršava. Ne zavisi od sata, slučajnosti ni redosleda kojim server pronalazi redove. Primer iz kviza: $x=100$, a promene su $x$ i $x+10$. Redosled ×2 pa +10 daje 210, a obrnuti redosled daje 220. Zato je <strong>redosled deo loga</strong>.</p>
+<h2 id="k3-replika-ne-vidi-izvor">K3 — replika ne vidi izvor</h2>
+<blockquote>
+<p>Replika je poseban proces, sa svojom memorijom i svojim diskom. O izvoru ne zna <strong>ništa</strong> osim onoga što joj stigne kao <strong>poruka preko mreže</strong>.</p>
+</blockquote>
+<p>Kod nas su sva tri servera na istom računaru, ali to je slučajnost naše topologije. Replikacija je napravljena za servere na različitim mašinama. 3309 nikad ne otvara 3307-ove datoteke, nego se na njega povezuje preko TCP veze, kao klijent sa korisničkim imenom i lozinkom. Bitna je <strong>veza</strong>, a ne udaljenost.</p>
+<h2 id="n1-šta-putuje-binarni-log">N1 — šta putuje: binarni log</h2>
+<p>Iz K1–K3: replika je jednom napunjena istim podacima (isto početno stanje), pa joj po K2 treba još samo <strong>isti niz promena, istim redom</strong>. Taj niz je baš izvorov log. Šalje se samo ono što je novo, dakle nekoliko redova, a ne 50 GB.</p>
+<p>MySQL taj log zove <strong>binarni log</strong>. U njega se upisuju promene (<code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>, DDL), a <code>SELECT</code> ne. U 8.4 je podrazumevano uključen.</p>
+<blockquote>
+<p><strong>Replikacija u MySQL-u = slanje binarnog loga + njegovo ponovno izvršavanje na replici.</strong> Ne kopira se stanje, nego log.</p>
+</blockquote>
+<p>Naše replike 3308 i 3309 nisu napunjene kopiranjem baze. Sva tri servera su krenula od praznog stanja, a repliki su izvršile <strong>ceo</strong> izvorov binarni log od prve transakcije. To je K2 u čistom obliku.</p>
+<h2 id="n2-šta-piše-u-zapisu-statement-row-mixed">N2 — šta piše u zapisu: STATEMENT / ROW / MIXED</h2>
+<p>Za <code>UPDATE … WHERE tenant_id=1</code> postoje dva prirodna izbora šta upisati u log:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Format</th>
+<th>Šta piše u zapisu</th>
+<th>Prednost</th>
+<th>Cena</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>STATEMENT</code></td>
+<td>tekst iskaza (uzrok)</td>
+<td>kompaktan: ~50 bajtova, bez obzira na broj redova</td>
+<td>replika ponovo računa posledicu, pa radi tačno samo za determinističke iskaze</td>
+</tr>
+<tr>
+<td><code>ROW</code></td>
+<td>promenjeni redovi (posledica)</td>
+<td>uvek tačan, jer replika ništa ne bira</td>
+<td>veći log: milion redova daje milion stavki</td>
+</tr>
+<tr>
+<td><code>MIXED</code></td>
+<td>tekst, a redovi za nesigurne iskaze</td>
+<td>i kompaktan i tačan</td>
+<td>zavisi od toga da li server ispravno prepozna nesiguran iskaz</td>
+</tr>
+</tbody>
+</table>
+<p>Kod <code>ROW</code> formata zapis za <code>UPDATE</code> nosi i staru i novu vrednost reda (<code>binlog_row_image = FULL</code>). Kolone se vode po rednom broju (<code>@1</code>, <code>@2</code>), a ne po imenu.</p>
+<p><strong>Činjenice dizajna, ne izvođenje:</strong> podrazumevani format je <code>ROW</code> od MySQL-a 5.7.7, a pre toga je bio <code>STATEMENT</code>. U 8.0.34 je promenljiva <code>binlog_format</code> proglašena zastarelom, pa će ubuduće ostati samo <code>ROW</code>.</p>
+<h2 id="n3-nesigurni-iskazi">N3 — nesigurni iskazi</h2>
+<p>Iskaz je <strong>nesiguran</strong> ako u formatu <code>STATEMENT</code> može na replici da da drugačiji rezultat. <code>LIMIT 5</code> bez <code>ORDER BY</code> je takav, jer <strong>koje</strong> redove izabere zavisi od redosleda pretrage. <code>WHERE tenant_id=1</code> bez <code>LIMIT</code> je <strong>bezbedan</strong>, jer uvek izdvaja isti skup redova.</p>
+<p><code>NOW()</code> izgleda nedeterministički, ali MySQL ga je zakrpio: <strong>izvor u log upisuje i svoje vreme</strong>, a replika ga koristi umesto sopstvenog sata. Opšti princip glasi ovako:</p>
+<blockquote>
+<p>Iskaz je bezbedan ako sve od čega mu zavisi rezultat replika ima isto kao izvor: iste podatke ili vrednost upisanu u log.</p>
+</blockquote>
+<p><code>SYSDATE()</code> je <strong>namerno</strong> napravljena da ignoriše to upisano vreme, pa je nesigurna. Isto važi za <code>UUID()</code> i <code>RAND()</code>. Ovaj spisak je odluka dizajna i treba ga pogledati, a ne izvoditi.</p>
+<h2 id="n4-pozicija-gtid-source_auto_position">N4 — pozicija, GTID, <code>SOURCE_AUTO_POSITION</code></h2>
+<p>Iz K1: replici treba samo jedna oznaka, „dokle sam stigla“. Stari način je <strong>ime datoteke + bajt</strong> (<code>binlog.000003 : 1045</code>). Ta oznaka je adresa <strong>u jednom konkretnom logu</strong>. Novi izvor B svoj binarni log piše sam: drugačije numeriše datoteke, otvara nove u drugim trenucima (na primer posle restarta) i možda ima i sopstvene transakcije. Ista transakcija kod njega stoji na drugom mestu.</p>
+<p>Rešenje je da <strong>svaka transakcija dobije ime koje putuje sa njom</strong>. To je GTID:</p>
+<p>$$  =  : n $$</p>
+<p>Prvi deo kaže koji je server napravio transakciju, a drugi koja je ona po redu kod njega. Replika zadržava originalni GTID. Skup svih izvršenih transakcija čuva se u <code>gtid_executed</code>, na primer <code>…:1-4836</code>.</p>
+<p><code>SOURCE_AUTO_POSITION = 1</code> je opcija u naredbi <code>CHANGE REPLICATION SOURCE TO</code>, a znači „pozicioniraj se automatski“. Replika pošalje svoj skup, a izvor joj pošalje <strong>sve što on ima, a ona nema</strong> (razlika skupova). Adresa (<code>SOURCE_LOG_FILE</code>, <code>SOURCE_LOG_POS</code>) se tada ne zadaje. GTID <strong>pojednostavljuje</strong> promenu izvora, ali sam izbor novog izvora <strong>nije</strong> automatski.</p>
+<h2 id="n5-niti">N5 — niti</h2>
+<p>Ovo je deo koji si video u prošloj poruci (tri niti, relay log, zašto kasni nit primene), pa ga ovde ne ponavljam.</p>
+<hr />
+<p>Kad pročitaš, napiši „dalje“. Sledi kviz o niti primene (objašnjenje će biti u samom bloku), pa preimenovanje izvor/replika i zaključak lekcije.</p>
+</div>
+<div class="callout callout-quote">
+<div class="callout-title">
+Student
+</div>
+<p>Dalje</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Na izvoru 16 sesija istovremeno komituje transakcije. Na replici je jedna nit prijema i jedna nit primene (replica_parallel_workers = 1). Koja nit će zaostajati i zašto?</p>
+<p>Podsetnik iz objašnjenja: nit prijema po transakciji samo prepiše bajtove u relay log. Nit primene svaku transakciju zaista izvršava (traži redove, zaključava, ažurira indekse, upisuje na disk). Na izvoru je taj pravi posao radilo onoliko sesija koliko je klijenata upisivalo istovremeno.</p>
+<ol type="1">
+<li>Nit prijema — svaku transakciju prima, jednu po jednu, a izvor ih je komitovao uporedo iz 16 sesija</li>
+<li>Nit primene — svaku transakciju izvršava tek pošto od izvora dobije potvrdu da sme</li>
+<li>Nit primene — svaku transakciju ponovo izvršava, jednu po jednu, a izvor ih je izvršavao uporedo</li>
+<li>Nijedna — svaku transakciju isti hardver izvršava jednako brzo na oba servera</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 3. Nit primene — svaku transakciju ponovo izvršava, jednu po jednu, a izvor ih je izvršavao uporedo Correct answer: 3</p>
+<p>Nit prijema po transakciji samo prepiše bajtove, što je jeftino, pa stiže i 16 sesija. Nit primene radi pravi posao, a taj posao je na izvoru radilo 16 sesija uporedo. Jedna nit primene sabija 16 paralelnih tokova u jedan, pa zaostaje čak i kad je svaka transakcija jednako brza. Potvrda od izvora ne postoji, jer log ide samo od izvora ka replici. Rešenje je replica_parallel_workers, čija je podrazumevana vrednost u 8.4 jednaka 4.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Tačno. Sledi preimenovanje. Ono je skoro u potpunosti <strong>odluka i istorija</strong>, pa je ovde objašnjenje važnije od pitanja.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Zašto je MySQL za ulogu servera od kog replika čita izabrao reč „source“, a ne „primary“?</p>
+<p>N6 — od master/slave do izvor/replika. Starije knjige, blogovi i većina materijala na internetu zovu uloge master i slave. MySQL ih je zamenio sa source i replica (izvor i replika), u nekoliko koraka: u 8.0.22 su uvedeni START REPLICA i SHOW REPLICA STATUS, u 8.0.23 CHANGE REPLICATION SOURCE TO, a u 8.0.26 preimenovane promenljive (npr. slave_parallel_workers → replica_parallel_workers). Stari oblici su prvo samo proglašeni zastarelim, a u 8.4 su UKLONJENI: CHANGE MASTER TO, START SLAVE, SHOW SLAVE STATUS, RESET MASTER, SHOW MASTER STATUS i slični na 8.4 više ne rade. Sve ovo su datumi i verzije, dakle istorija koja se pamti, a ne izvodi. Razlog je naveden u zvaničnom MySQL blogu „MySQL Terminology Updates“ (Kenny Gryp, jul 2020). Prvi deo razloga je društven: „The origins of these words are negative.“ Drugi deo objašnjava baš izbor reči „source“: „MySQL Asynchronous Replication is a change stream. Each replication configuration has a source and does not imply what role a server should have in the overall database architecture. Therefore, the use of e.g. ‘primary’ does not fit.“ Za rad: od poglavlja 3 nadalje koriste se samo reči izvor i replika, prelaz se objašnjava u tekstu, a master/slave se pominje tačno jednom, u fusnoti.</p>
+<ol type="1">
+<li>Replikacija je tok promena, a ime je izabrano samo da bi bilo kraće od starog naziva</li>
+<li>Replikacija je tok promena, a ime opisuje ko šalje tok, ne ulogu servera u celom sistemu</li>
+<li>Replikacija je tok promena, a ime opisuje koji server je najvažniji u celom sistemu</li>
+<li>Replikacija je tok promena, a ime opisuje koji server prima upise od svih klijenata u sistemu</li>
+</ol>
+</div>
+<div class="callout callout-failure">
+<div class="callout-title">
+Kviz — netačno ✗
+</div>
+<p>Your answer: 4. Replikacija je tok promena, a ime opisuje koji server prima upise od svih klijenata u sistemu Correct answer: 2</p>
+<p>To je i naš N1: replikacija je slanje loga, dakle tok promena, a „source“ znači samo „odakle tok dolazi“. To ne govori ništa o ulozi servera u celom sistemu. Server može istovremeno biti replika jednog servera i izvor za drugi (lančana replikacija), a u Group Replication-u „primary“ već ima drugo značenje. „Prima sve upise“ je upravo uloga koju „source“ namerno NE tvrdi.</p>
+</div>
+<div class="callout callout-quote">
+<div class="callout-title">
+Student
+</div>
+<p>Ne svdija mi se format da je sve u kvizu, zar ne mozes recimo kao u ovom primeru gde is napisao “Tačno. Sledi preimenovanje. Ono je skoro u potpunosti odluka i istorija, pa je ovde objašnjenje važnije od pitanja.” da samo nastavis i napises savj ovaj tekst koji je stajao kao objasnjenje uz kviz i onda samo da pokrenes kviz koji ima pitanje i ponudjene odgovore, kao sto je bilo sve vreme u Temi 2</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Može, tako ćemo raditi do kraja: tekst u poruci, pa na kraju kviz samo sa pitanjem i odgovorima.</p>
+<p>Moram i da ispravim ono što sam ti rekao malopre. Proverio sam zapis sesije i <strong><code>md-log</code> nije kriv</strong>. Objašnjenja od K2 do N4 nisu stigla ni u terminal ni u belešku, jer se u tim porukama moj tekst uopšte nije pojavio kao vidljiv izlaz, nego je ostao samo u mom internom razmišljanju. Ekstenzija je ispravno upisala sve što je stvarno poslato, a poslati su bili samo kvizovi. Greška je bila na mojoj strani. Od sada pazim da svako objašnjenje bude u samoj poruci.</p>
+<hr />
+<h2 id="zašto-source-ne-znači-server-koji-prima-upise">Zašto „source“ ne znači „server koji prima upise“</h2>
+<p>Izabrao si da „source“ opisuje server koji prima upise od svih klijenata. To je prirodna pretpostavka, jer u našoj topologiji 3307 zaista prima sve upise. Ali to je <strong>trenutna postavka naše topologije, a ne značenje reči</strong>. Reč „source“ kaže samo jedno: <strong>odakle dolazi tok promena za ovu repliku</strong>. Tri situacije u kojima se „izvor“ i „server koji prima upise“ razilaze:</p>
+<ol type="1">
+<li><strong>Lančana replikacija.</strong> 3307 → 3308 → 3309. Za 3309 izvor je <strong>3308</strong>, a 3308 je i sam replika i ne prima upise od klijenata. On je izvor samo zato što 3309 od njega dobija tok.</li>
+<li><strong>Više izvora za jednu repliku</strong> <em>(multi-source replication)</em>. Jedna replika može imati dva izvora, recimo dva servera sa različitim bazama. Nijedan od njih nije „onaj koji prima sve upise“.</li>
+<li><strong>„Primary“ je već zauzeto.</strong> U Group Replication-u (poglavlje 5) „primary“ ima posebno značenje: član grupe koji prima upise. Da se izvor asinhrone replikacije zvao isto, dva različita pojma bi imala isto ime.</li>
+</ol>
+<p>Zato blog kaže da reč „source“ <strong>ne govori ništa o ulozi servera u celom sistemu</strong>. Opisuje samo vezu između dva servera u jednom toku.</p>
+<p>Kratko ponavljam ostatak čvora N6, jer je ranije bio samo u bloku kviza: - <strong>Stari nazivi:</strong> master/slave. <strong>Novi:</strong> source/replica, kod nas izvor/replika. - <strong>Verzije (istorija, pamti se):</strong> 8.0.22 <code>START REPLICA</code> / <code>SHOW REPLICA STATUS</code>; 8.0.23 <code>CHANGE REPLICATION SOURCE TO</code>; 8.0.26 preimenovane promenljive. U <strong>8.4 su stari oblici uklonjeni</strong>: <code>CHANGE MASTER TO</code>, <code>START SLAVE</code>, <code>SHOW SLAVE STATUS</code> i slični više ne rade. - <strong>Razlog (MySQL blog, 2020):</strong> poreklo starih reči je negativno, a „source“ je izabran jer je replikacija tok promena. - <strong>U radu:</strong> od poglavlja 3 se koriste izvor/replika, prelaz se objašnjava u tekstu, a master/slave se pominje jednom, u fusnoti.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Topologija je lanac 3307 → 3308 → 3309. Klijenti upisuju samo na 3307. Šta je izvor za repliku 3309?</p>
+<ol type="1">
+<li>3308, jer od njega 3309 dobija tok promena</li>
+<li>I 3307 i 3308, jer obojica imaju iste podatke</li>
+<li>Nijedan, jer je 3308 replika pa ne može biti izvor</li>
+<li>3307, jer on prima upise od svih klijenata</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 1. 3308, jer od njega 3309 dobija tok promena Correct answer: 1</p>
+<p>Izvor je uvek relativan pojam: server od kog ova replika čita tok promena. 3309 je povezan na 3308, pa je 3308 njegov izvor, iako 3308 ne prima upise od klijenata i sam je replika od 3307. Server može istovremeno biti replika jednom i izvor drugom. Ko prima upise klijenata je pitanje arhitekture, a „source“ to namerno ne tvrdi.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Asinhrona replikacija, 3307 → 3308 i 3309. Klijent dobije „OK“ za komitovanje na 3307. Milisekundu kasnije, pre nego što je nit koja šalje log stigla da pošalje taj zapis, 3307 zauvek otkaže, a 3308 postane novi izvor. Šta je sa tom transakcijom?</p>
+<ol type="1">
+<li>Izgubljena je: klijent je dobio „OK“, a nijedna replika je nikad nije primila</li>
+<li>Sačuvana je: 3307 pre otkaza pošalje replikama sve što još nisu primile</li>
+<li>Izgubljena je: ali klijent nije dobio „OK“, jer izvor čeka repliku pre potvrde</li>
+<li>Sačuvana je: 3308 je preuzme iz 3307-ovog binarnog loga kad postane izvor</li>
+</ol>
+</div>
+<div class="callout callout-failure">
+<div class="callout-title">
+Kviz — netačno ✗
+</div>
+<p>Your answer: 4. Sačuvana je: 3308 je preuzme iz 3307-ovog binarnog loga kad postane izvor Correct answer: 1</p>
+<p>Izvor je potvrdio pre slanja (korak 3 pre koraka 4), a zapis je postojao samo u 3307-ovom binarnom logu. Po K3 replike za njega nikad nisu saznale, a 3307 je otkazao zauvek, pa 3308 nema odakle da ga preuzme. Otkaz nije najavljen, pa izvor nema priliku da „pošalje sve na kraju“. Čekanje na repliku pre potvrde je upravo ono što asinhrona replikacija ne radi. To dodaje semisinhrona replikacija, poglavlje 4. Ovo je prozor u kome se gubi transakcija koju je klijent video kao komitovanu.</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Asinhrona replikacija, 3307 → 3309. Klijent dobije „OK“ za transakciju T na 3307. Pre nego što je T poslata, proces mysqld na 3307 padne; disk je ispravan, ali server niko ne pokreće ponovo. Može li 3309 da dobije T?</p>
+<ol type="1">
+<li>Ne, nikad: T je obrisana iz binarnog loga u trenutku pada procesa</li>
+<li>Ne, dok 3307 ne radi: replika dobija zapise samo od živog procesa koji ih šalje</li>
+<li>Da, odmah: nit prijema na 3309 pročita T direktno iz 3307-ove datoteke loga</li>
+<li>Da, odmah: T je već u relay logu na 3309, jer se on puni pre potvrde</li>
+</ol>
+</div>
+<div class="callout callout-warning">
+<div class="callout-title">
+Kviz — prekinut
+</div>
+<p>(user skipped)</p>
+</div>
+<div class="callout callout-quote">
+<div class="callout-title">
+Student
+</div>
+<p>Opet ne vidim objasnjenja</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Potvrdio sam u zapisu sesije: dva poslednja objašnjenja su ponovo završila u mom internom razmišljanju, a ne u poruci. Kad tekst i kviz idu u istoj poruci, to mi se povremeno dešava i ne mogu pouzdano da sprečim. Poruke <strong>bez kviza</strong> su ti, međutim, uvek stizale (na primer „Tri niti“). Zato je jedini pouzdan način ovakav: <strong>objašnjenje dobiješ kao posebnu poruku, ti napišeš „dalje“, a onda ide kviz.</strong> Znam da to nisi želeo, ali bolje je jedan klik više nego da opet čitaš kvizove bez gradiva. Evo oba objašnjenja koja su ti promakla.</p>
+<hr />
+<h2 id="cilj-lekcije-šta-znači-komitovano-kod-asinhrone-replikacije">Cilj lekcije — šta znači „komitovano“ kod asinhrone replikacije</h2>
+<p>Prođimo redom kroz ono što se dešava sa jednom transakcijom na 3307:</p>
+<ol type="1">
+<li>Klijent pošalje <code>COMMIT</code> na 3307.</li>
+<li>3307 upiše transakciju u <strong>svoj</strong> binarni log i komituje je.</li>
+<li>3307 klijentu vrati <strong>„OK“</strong>.</li>
+<li><strong>Tek posle toga</strong> nit koja šalje log čita novi zapis i šalje ga replikama. Nit prijema na 3309 ga upisuje u relay log, a nit primene ga kasnije izvršava.</li>
+</ol>
+<p>Ključno je šta <strong>nedostaje</strong>: između koraka 2 i 3 izvor ne čeka nikakvu poruku od replike. Po K3 on bez poruke ne može ni da zna šta replika ima, a u asinhronoj replikaciji takvu poruku niko ne šalje. Log ide samo u jednom smeru.</p>
+<blockquote>
+<p><strong>Asinhrona replikacija:</strong> izvor klijentu potvrđuje komitovanje <strong>pre nego što je bilo koja replika videla transakciju</strong>.</p>
+</blockquote>
+<p>Veza sa drugim PACELC pitanjem („kad mreža radi, čekati ili ne?“): asinhrona replikacija bira <strong>ne čekati</strong>. Komitovanje zato ne plaća ništa u latenciji, a cena se plaća konzistentnošću. Replike su zastarele dok nit primene ne stigne (otuda anomalija read-your-writes), a postoji i ozbiljnija posledica, opisana ispod.</p>
+<p>Ovo je <strong>prva konkretna pojava okosnice rada</strong>: MySQL ne garantuje da replika ima ono što je klijentu potvrđeno. On nudi mesta na kojima operator bira koliko se čeka. Asinhrona replikacija je izbor „ne čeka se uopšte“, a poglavlje 4 (semisinhrona replikacija) je prvo podešavanje kojim se čekanje dodaje.</p>
+<h2 id="zašto-je-transakcija-izgubljena-tvoj-odgovor-u-poslednjem-kvizu">Zašto je transakcija izgubljena (tvoj odgovor u poslednjem kvizu)</h2>
+<p>Odgovorio si da je 3308 „preuzme iz 3307-ovog binarnog loga kad postane izvor“. U tom odgovoru su dve skrivene pretpostavke.</p>
+<p><strong>1. Da preuzimanje znači čitanje datoteke.</strong> Ne znači. Preuzimanje je <strong>razgovor sa živim procesom</strong>: nit prijema na 3308 se poveže na <code>mysqld</code> na 3307, a nit koja tamo šalje log joj šalje zapise. Po K3 3308 nema pristup 3307-ovim datotekama, čak ni na istom računaru. Kad proces na 3307 ne radi, sa druge strane veze <strong>nema nikoga ko bi poslao</strong>.</p>
+<p><strong>2. Da 3307-ov disk i dalje postoji.</strong> U pitanju je pisalo „zauvek otkaže“, dakle mašina je nestala zajedno sa diskom. Transakcija je tada nestala <strong>svuda</strong>: postojala je samo u tom binarnom logu, a klijent je za nju dobio „OK“.</p>
+<p>Blaža varijanta, korisna za kasnija poglavlja: <strong>šta ako se 3307 posle sat vremena vrati sa ispravnim diskom?</strong> Transakcija je tada u njegovom binarnom logu, ali 3308 je u međuvremenu postao izvor i prima nove upise. Imamo dva servera, a svaki ima nešto što drugi nema, i ništa se ne spaja samo od sebe. Izgubljena transakcija nije problem samo zato što nestane, nego i zato što može da se <strong>vrati na pogrešnom mestu</strong>. O tome više u poglavljima 4 i 6.</p>
+<blockquote>
+<p>Kod asinhrone replikacije transakcija je u trenutku potvrde <strong>samo na izvoru</strong>. Ako izvor tada nepovratno otkaže, ta transakcija je izgubljena, iako ju je klijent video kao komitovanu.</p>
+</blockquote>
+<hr />
+<p>Napiši „dalje“ i stiže kviz o ovome. To je poslednje pitanje lekcije, a posle njega pravim HTML lekciju i zapis o učenju.</p>
+</div>
+<div class="callout callout-quote">
+<div class="callout-title">
+Student
+</div>
+<p>Dalje</p>
+</div>
+<div class="callout callout-question">
+<div class="callout-title">
+Kviz
+</div>
+<p>Asinhrona replikacija, 3307 → 3309. Klijent dobije „OK“ za transakciju T na 3307. Pre nego što je T poslata, proces mysqld na 3307 padne; disk je ispravan, ali server niko ne pokreće ponovo. Može li 3309 da dobije T?</p>
+<ol type="1">
+<li>Da, odmah: nit prijema na 3309 pročita T direktno iz 3307-ove datoteke loga</li>
+<li>Da, odmah: T je već u relay logu na 3309, jer se on puni pre potvrde</li>
+<li>Ne, dok 3307 ne radi: replika dobija zapise samo od živog procesa koji ih šalje</li>
+<li>Ne, nikad: T je obrisana iz binarnog loga u trenutku pada procesa</li>
+</ol>
+</div>
+<div class="callout callout-success">
+<div class="callout-title">
+Kviz — tačno ✓
+</div>
+<p>Your answer: 3. Ne, dok 3307 ne radi: replika dobija zapise samo od živog procesa koji ih šalje Correct answer: 3</p>
+<p>T jeste na 3307-ovom disku, ali replika do nje dolazi samo preko veze sa procesom mysqld na 3307 (K3, N5), a taj proces ne radi. Kad bi neko ponovo pokrenuo 3307, nit prijema bi se ponovo povezala i T bi stigla, pa T nije obrisana. Relay log se puni tek POSLE potvrde i slanja (koraci 3 pa 4), a to je suština asinhrone replikacije.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Pišem primere u <code>examples/02-binlog-async/</code>, kao trajne artefakte za rad.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Primeri rade. Sada pišem HTML lekciju.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Lekcije ne učitavaju biblioteku za prikaz matematike, pa formule prepisujem u običan HTML.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Sada referentna kartica.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Sada zapis o učenju, merenja, indeks i trajne napomene.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Lekcija 0002 je gotova i otvorena u pregledaču. Proveravao sam je na živoj topologiji, a beleške za sledeće časove su zapisane.</p>
+<p><strong>Napravljeno:</strong> - <strong>Lekcija:</strong> <code>lessons/0002-binarni-log-gtid-asinhrona.html</code>. Ima tri korena, osam odeljaka, tri primera koje pokrećeš u Workbench-u i završni kviz od 8 pitanja. - <strong>Referentna kartica:</strong> <code>reference/binarni-log-gtid-niti.html</code>. Sadrži formate, bezbedne i nesigurne iskaze, GTID, niti i tabelu naredbi u 8.4 (nove naspram uklonjenih). - <strong>Primeri:</strong> <code>examples/02-binlog-async/01..03-*.sql</code>. Sva tri sam pokrenuo na 3307 i 3309 i rade. - <strong>Zapis o učenju:</strong> <code>learning-records/0004-binlog-gtid-async.md</code>, uz indeks u README-u. Izmerene brojke i provereni izvori su u <code>.scratch/replikacija/measurements/0004-…</code>. - <strong>GLOSSARY.md:</strong> dodat je §1b’’ sa novim terminima: nesiguran iskaz, nit koja šalje log, „naša topologija“. - <strong><code>TEACHING.md</code>:</strong> dodate su tvoje dve želje. Prva je ritam „tekst, pa kviz“, uz opis greške koja se danas desila. Druga je bez prevedenih metafora („pesak za igru“, „radnik“).</p>
+<p><strong>Merenje uživo koje je ušlo u lekciju:</strong> ista transakcija <code>…:16854</code> je na 3307 zapisana u <code>node1-bin.000008</code> i završava se na bajtu 640. Na 3309 je u <code>node3-bin.000010</code> i završava se na bajtu 630. Ime je isto, adresa različita, baš kao u primeru sa sveskama.</p>
+<p><strong>Dve greške u memou 03, zabeležene da ne uđu u rad:</strong> - Memo kaže da je <code>NOW()</code> nesiguran. Priručnik kaže da je bezbedan. - Memo kaže da GTID čini <em>failover</em> „automatskim“. Priručnik kaže da ga samo pojednostavljuje.</p>
+<p><strong>Šta je ostalo otvoreno:</strong> - <strong>Lekcija B (postojanost)</strong> kreće od nule, jer WAL i fsync još ne poznaješ. Na početku ponavljamo K3 („replika ne čita tuđe datoteke, nego razgovara sa živim procesom“). To ti je bio najklimaviji koren i dvaput se vratio. - Topologija i dalje radi. Ako hoćeš da je ugasiš: <code>examples\00-setup\topology.ps1 stop</code>.</p>
+<p>Ako ti nešto u lekciji nije jasno, pitaj ovde.</p>
+</div>
+<div class="callout callout-quote">
+<div class="callout-title">
+Student
+</div>
+<p>Da li je zapisano da je lekcija podeljena u dve i koji prompt treba da dam da bih nastavio ucenje u novoj sesiji</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Da, podela je zapisana na tri mesta:</p>
+<ul>
+<li><strong><code>learning-records/0004-binlog-gtid-async.md</code></strong>: u zapisu stoji da je poglavlje 3 podeljeno na lekcije A i B, da je A gotova, a B nije, i odakle B kreće.</li>
+<li><strong><code>learning-records/README.md</code></strong>: indeks to beleži kao trajno ograničenje („Ch. 3 is taught as two lessons…“), pa ga sledeća sesija vidi i bez otvaranja samog zapisa.</li>
+<li><strong><code>.scratch/replikacija/issues/15-chapter-3-binlog-async.md</code></strong>: upravo sam dodao napomenu o napretku. Na tiketu sada piše da je lekcija A održana, da B nije i da pisanje poglavlja ide tek posle lekcije B.</li>
+</ul>
+<p><strong>Prompt za novu sesiju</strong> (pokreni Claude-a iz foldera Teme 3, pa ovo nalepi uz <code>/teach</code>):</p>
+<pre><code>Poglavlje 3, lekcija B — Postojanost: WAL, fsync, dvofazna potvrda redo log ↔ binarni log
+i matrica sync_binlog × innodb_flush_log_at_trx_commit (ticket 15, druga polovina lekcije).
+
+Lekcija A je održana (learning-records/0004-binlog-gtid-async.md) — pročitaj taj zapis prvi,
+u njemu je i odakle B kreće: WAL i fsync ne poznajem, kreni od nule (RAM naspram diska,
+write naspram fsync), pa redo log, pa zašto dva loga traže dvofaznu potvrdu, pa matrica,
+uz tabelu latencija iz zapisa 0001.
+
+Na početku ponovi najklimavija mesta iz lekcije A: K3 (replika ne čita tuđe datoteke, nego
+razgovara sa živim procesom) i prozor u kome asinhrona replikacija gubi potvrđenu transakciju.
+
+Ritam kao u Temi 2: objašnjenje u poruci, pa kviz na kraju. Bez prevedenih metafora.</code></pre>
+<p>Pre lekcije pokreni topologiju (<code>examples\00-setup\topology.ps1 start</code>), jer ćemo meriti kombinacije <code>sync_binlog</code> i <code>innodb_flush_log_at_trx_commit</code> na živim serverima.</p>
+</div>
+<div class="callout callout-quote">
+<div class="callout-title">
+Student
+</div>
+<p>Da li mozemo da popravimo da ne dodje opet do onog dela kada se ne vidi tekst uopste jer se izgubio u thinking delu. Jel to bio problem u modelu samom ili u pozivu alata</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Prvo da proverim šta tačno piše u zapisu sesije i šta extension API dozvoljava, da ne nagađam.</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Problem je bio <strong>u modelu, ne u alatu</strong>. Sad je ugrađena zaštita.</p>
+<p><strong>Šta se tačno desilo.</strong> Proverio sam zapis sesije (<code>.jsonl</code>). Svaka „izgubljena“ poruka se sastojala samo iz bloka razmišljanja i poziva kviza, <strong>bez ijednog tekstualnog bloka</strong>. Dakle, objašnjenje nikad nije poslato kao odgovor: - Napisao sam ga u svom internom razmišljanju, a iz njega se korisniku ništa ne prikazuje. - Odmah posle toga sam pozvao kviz.</p>
+<p>Pi, kviz i <code>md-log</code> su ispravno prikazali i upisali sve što je stvarno poslato, a poslati su bili samo kvizovi. Ponavljalo se uglavnom u dugim nizovima kvizova, kad je poruka sledila odmah posle rezultata prethodnog kviza. Moja prva dijagnoza („md-log ne upisuje“) bila je pogrešna; to sam ti već ispravio u toku sesije.</p>
+<p><strong>Popravka.</strong> Napravio sam ekstenziju <code>~/.pi/agent/extensions/quiz-needs-text.ts</code>. Ona <strong>blokira svaki <code>quiz</code> i <code>ask_user_question</code> poziv čija poruka nema vidljiv tekst</strong>. Tada dobijam grešku sa objašnjenjem, pa moram da napišem tekst kao pravi odgovor i ponovim poziv. Ne oslanja se na to da ću „zapamtiti“, nego tehnički sprečava da ti ikad stigne kviz bez teksta.</p>
+<p>Posledice: - Ponekad ćeš videti blokiran poziv, posle kog odmah stiže ista poruka, ali sa tekstom. To je zaštita koja radi. - Čak i kratka pitanja u proveri znanja sada moraju da imaju bar jednu rečenicu uvoda. To je ionako bolje za belešku u Obsidian-u. - Pravilo važi za sve projekte, ne samo za ovaj predmet. Ako ti negde zasmeta, dovoljno je obrisati tu jednu datoteku.</p>
+<p><strong>Uključivanje.</strong> Ekstenzija radi od sledeće sesije. Ako hoćeš da proradi odmah, otkucaj <code>/reload</code>. Kod ekstenzije još nije pokrenut ni jednom, pa će prva prava provera biti prvi kviz u sledećoj lekciji.</p>
+<p>U <code>TEACHING.md</code> sam dodao napomenu o ovome, da je svaka buduća sesija zna.</p>
+</div>
+<div class="callout callout-quote">
+<div class="callout-title">
+Student
+</div>
+<p>Ali to je skupo zar ne, nije bas idealno resenje plus nije problem bio u kvizu i tekstu u samom kvizu, jer se pitanje videlo</p>
+</div>
+<div class="callout callout-abstract">
+<div class="callout-title">
+Tutor (pi)
+</div>
+<p>Dobro pitanje. Ali obe pretpostavke su ovde malo drugačije nego što izgleda.</p>
+<p><strong>1. Nije skupo.</strong> Provera ne poziva model. To je nekoliko linija koda koje lokalno pogledaju da li poruka sa kvizom sadrži tekst. U normalnom slučaju, kad je tekst tu, cena je <strong>nula</strong>: nema dodatnih tokena ni dodatnog zahteva.</p>
+<p>Trošak nastaje samo kad se greška zaista desi. Tada model dobije odbijenicu i ponovo napiše istu poruku, ovog puta sa tekstom. To je jedan dodatni zahtev, a ponovljeni kontekst se plaća po sniženoj ceni jer je keširan. Danas je ista greška bila skuplja bez zaštite: cela poruka sa rekapitulacijom, nekoliko pitanja bez gradiva i tvoje vreme.</p>
+<p><strong>2. Zaštita ne proverava kviz, nego tekst pre njega.</strong> U pravu si da se pitanje videlo, jer kviz je radio ispravno. Nedostajalo je objašnjenje koje je trebalo da stoji iznad pitanja. Kod mene su ta dva dela delovi jedne iste poruke: tekst, pa poziv kviza. Zaštita gleda baš tu poruku i pita: „Ima li u njoj teksta, ili samo kviz?“ Ako ima samo kviz, to je tačno onaj slučaj koji ti se danas dešavao, i on se zaustavlja pre nego što ti stigne pitanje bez objašnjenja.</p>
+<p><strong>Gde zaštita ne pomaže, da budem iskren:</strong> proverava samo da tekst <strong>postoji</strong>, a ne da je objašnjenje <strong>celo</strong>. Ako napišem jednu rečenicu, a ostatak objašnjenja opet ostane u razmišljanju, zaštita to neće uhvatiti. Danas se to nije dešavalo: poruke su imale ili ceo tekst ili nijedno slovo. Ipak, to je granica ovog rešenja.</p>
+<p><strong>Alternative:</strong> - <strong>Samo pravilo u <code>TEACHING.md</code>, bez koda.</strong> Ništa ne košta, ali ništa i ne garantuje. Danas sam već znao da tekst treba da bude vidljiv, pa se greška ipak ponovila. - <strong>Objašnjenje kao posebna poruka, pa kviz posle tvog „dalje“.</strong> Ovo je potpuno pouzdano, ali tražiš jedan klik više, a to si već odbio. - <strong>Zaštita (sadašnje rešenje).</strong> Ne košta ništa dok sve radi, a hvata potpuni izostanak teksta.</p>
+<p>Ja bih je zadržao. Ako ipak više voliš da je nema, obrišem <code>quiz-needs-text.ts</code> i oslanjamo se samo na pravilo.</p>
+</div>
+
+</div>
+<!-- site-nav --><nav class="site-nav site-nav-bottom"><span class="crumbs"><a href="../../../index.html">Početna</a><span class="sep">›</span><a href="../../index.html">Tema 3: Replikacija</a><span class="sep">›</span><a href="../../index.html#uzivo">Lekcije uživo</a></span><span class="pager"><a href="0003-teorijski-okvir.html" title="Teorijski okvir: modeli konzistentnosti, CAP/PACELC">← Prethodna</a><a href="0005-postojanost-wal-fsync.html" title="Postojanost: WAL, fsync i dvofazno komitovanje">Sledeća →</a></span></nav><!-- /site-nav -->
+<footer class="site-footer">Petar Brajković · Sistemi baza podataka · Elektronski fakultet, Univerzitet u Nišu ·
+<a href="https://github.com/PetarBrajkovic/mysql-dbms">izvorni kod na GitHub-u</a></footer>
+</body>
+</html>

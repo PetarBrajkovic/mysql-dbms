@@ -334,7 +334,7 @@ stiže do kolona. Zaključak se, dakle, u ovaj rad prenosi uz ogradu na verziju:
 bilo tiho curenje podataka, na MySQL-u 8.4 je otvoreno odbijanje pristupa, jer se džoker `*` proširuje
 pre provere i svaka dobijena kolona se proverava pojedinačno.
 
-## Pogledi kao mehanizam fino-granularne kontrole
+## 4.1. Pogledi kao mehanizam fino-granularne kontrole
 
 Pošto privilegija ne može imenovati predikat, jedini objekat u MySQL-u koji predikat uopšte može da
 nosi jeste pogled: `WHERE` klauzula u definiciji pogleda je predikat kome je dat naziv, i taj naziv se
@@ -386,7 +386,7 @@ da li je uslov moguće proveriti pre upisa, buduće vrednosti reda server već d
 nego u tome da li se ta provera podrazumevano sprovodi; klauzula postoji upravo zato što se ne
 sprovodi automatski.
 
-## Emulacija bezbednosti na nivou reda
+## 4.2. Emulacija bezbednosti na nivou reda
 
 MySQL nema mehanizam koji bi na nivou samog mehanizma za obradu upita filtrirao redove prema
 identitetu naloga; nijedna naredba oblika koji bi dodelio predikat direktno tabeli ne postoji

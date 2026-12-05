@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistemi baza podataka — seminarski radovi o MySQL-u</title>
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body class="site-page">
+<div class="brand"><img src="assets/logo-univerzitet-nis.png" alt="Univerzitet u Nišu">
+<img src="assets/logo-elektronski-fakultet.png" alt="Elektronski fakultet u Nišu">
+<span>Univerzitet u Nišu<br>Elektronski fakultet</span></div>
+<p class="kicker">Sistemi baza podataka · seminarski radovi</p>
+<h1>MySQL iznutra: obrada upita, kontrola pristupa i replikacija</h1>
+<p class="subtitle">Petar Brajković</p>
+<p class="lead">Tri seminarska rada o MySQL-u. Uz svaki rad nalaze se prezentacija za odbranu,
+SQL primeri kojima su dobijeni rezultati iz rada i lekcije kroz koje je gradivo savladano pre pisanja.</p>
+<div class="cards">
+<a class="card" href="Tema%201.%20-%20Obrada%20upita%20%28query%20processing%29%20u%20MySQL/index.html"><span class="num">Tema 1</span><h3>Obrada upita (query processing) u MySQL-u</h3><p>Kako MySQL od deklarativnog SQL upita dolazi do plana izvršavanja i kako taj plan izvršava: serverski sloj i mehanizam skladištenja, optimizator zasnovan na ceni, EXPLAIN i EXPLAIN ANALYZE, model iteratora i mesta na kojima MySQL odstupa od udžbeničkog obrasca.</p><p class="muted" style="margin-top:.5rem">8 lekcija · 8 podsetnika</p></a>
+<a class="card" href="Tema%202.%20-%20Kontrola%20pristupa%20i%20sigurnosni%20modeli%20u%20MySQL%20bazi%20podataka/index.html"><span class="num">Tema 2</span><h3>Kontrola pristupa i sigurnosni modeli u MySQL bazi podataka</h3><p>Klasični modeli kontrole pristupa (DAC, MAC, RBAC) i način na koji ih MySQL ostvaruje: sistem privilegija i uloga, fino-granularna kontrola pristupa i red-level security, sprovođenje bezbednosnih politika, audit logging i bezbednosni modeli za multi-tenant sisteme.</p><p class="muted" style="margin-top:.5rem">6 lekcija · 5 sesija uživo · 6 podsetnika</p></a>
+<a class="card" href="Tema%203.%20-%20Replikacija%20i%20distribuirana%20konzistentnost%20u%20MySQL/index.html"><span class="num">Tema 3</span><h3>Replikacija i distribuirana konzistentnost u MySQL-u</h3><p>Kako MySQL replikuje podatke i šta pri tome garantuje: modeli konzistentnosti i CAP/PACELC, binarni log i GTID, semisinhrona replikacija, Group Replication, InnoDB ClusterSet i skaliranje čitanja uz kašnjenje replikacije.</p><p class="muted" style="margin-top:.5rem">7 lekcija · 7 sesija uživo · 7 podsetnika</p></a>
+</div>
+<h2>Kako su radovi nastajali</h2>
+<p>Svako poglavlje nastalo je u istom ciklusu. Prvo je gradivo savladano kroz <strong>lekciju</strong>:
+interaktivnu HTML stranicu sa objašnjenjima, slikama i kvizovima, urađenu sa AI tutorom.
+<strong>Lekcije uživo</strong> su zapisi tih sesija, a <strong>podsetnici</strong> su sažete kartice za
+ponavljanje. Tek posle toga pisano je poglavlje. Primeri iz radova pokrenuti su na lokalnom
+MySQL 8.4 serveru, a skripte se nalaze u folderu <code>examples/</code> svake teme.</p>
+<p>Ceo izvorni kod, uključujući Markdown izvore radova i alate za izvoz u Word, nalazi se u
+<a href="https://github.com/PetarBrajkovic/mysql-dbms">GitHub repozitorijumu</a>.</p>
+<footer class="site-footer">Petar Brajković · Sistemi baza podataka · Elektronski fakultet, Univerzitet u Nišu ·
+<a href="https://github.com/PetarBrajkovic/mysql-dbms">izvorni kod na GitHub-u</a></footer>
+</body>
+</html>

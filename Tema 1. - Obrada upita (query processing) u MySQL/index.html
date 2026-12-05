@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tema 1: Obrada upita (query processing) u MySQL-u</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="site-page">
+<nav class="site-nav"><span class="crumbs"><a href="../index.html">Početna</a><span class="sep">›</span>Tema 1</span></nav>
+<p class="kicker">Tema 1</p>
+<h1>Obrada upita (query processing) u MySQL-u</h1>
+<p class="lead">Kako MySQL od deklarativnog SQL upita dolazi do plana izvršavanja i kako taj plan izvršava: serverski sloj i mehanizam skladištenja, optimizator zasnovan na ceni, EXPLAIN i EXPLAIN ANALYZE, model iteratora i mesta na kojima MySQL odstupa od udžbeničkog obrasca.</p>
+<div class="downloads"><a class="btn primary" href="Obrada%20upita%20u%20MySQL.pdf">Rad (PDF)</a><a class="btn" href="prezentacija/obrada-upita-odbrana.pptx" download>Prezentacija (PPTX)</a><a class="btn" href="https://github.com/PetarBrajkovic/mysql-dbms/tree/master/Tema%201.%20-%20Obrada%20upita%20%28query%20processing%29%20u%20MySQL/examples">Primeri (SQL)</a><a class="btn" href="https://github.com/PetarBrajkovic/mysql-dbms/tree/master/Tema%201.%20-%20Obrada%20upita%20%28query%20processing%29%20u%20MySQL">Izvorni fajlovi</a></div>
+<h2>Sadržaj rada</h2>
+<ol class="chapters">
+<li>Uvod</li>
+<li>Arhitektura obrade upita u MySQL-u</li>
+<li>Od SQL-a do plana izvršavanja</li>
+<li>EXPLAIN i EXPLAIN ANALYZE</li>
+<li>Iterator model i pipeline operatora</li>
+<li>Gde MySQL ne prati obrazac</li>
+<li>Zaključak</li>
+</ol>
+<h2 id="lekcije">Lekcije</h2>
+<p class="muted">Interaktivne stranice sa objašnjenjima, slikama i kvizovima. Za svako poglavlje lekcija je urađena pre pisanja.</p><ol class="toc">
+<li><a href="nastava/lekcije/0001-uvod-the-gap-and-two-levels.html">Uvod: jaz i dva nivoa</a></li>
+<li><a href="nastava/lekcije/0002-arhitektura-serverski-sloj-i-motor.html">Arhitektura: serverski sloj i motor</a></li>
+<li><a href="nastava/lekcije/0003-od-sql-a-do-plana-izvrsavanja.html">Od SQL-a do plana izvršavanja</a></li>
+<li><a href="nastava/lekcije/0004-explain-formati-i-tipovi-pristupa.html">EXPLAIN: formati ispisa i tipovi pristupa</a></li>
+<li><a href="nastava/lekcije/0005-explain-analyze-procena-naspram-stvarnog.html">EXPLAIN ANALYZE: procenjeno naspram stvarnog</a></li>
+<li><a href="nastava/lekcije/0006-optimizer-trace-i-explain-for-connection.html">Optimizer_trace i EXPLAIN FOR CONNECTION</a></li>
+<li><a href="nastava/lekcije/0007-model-iteratora-i-pipeline.html">Model iteratora i pipeline operatora</a></li>
+<li><a href="nastava/lekcije/0008-gde-mysql-ne-prati-obrazac.html">Gde MySQL ne prati obrazac</a></li>
+</ol>
+<h2 id="podsetnici">Podsetnici</h2>
+<p class="muted">Sažete kartice za brzo ponavljanje, po jedna uz svaku lekciju.</p><ol class="toc">
+<li><a href="nastava/podsetnici/00-query-processing-two-levels.html">Obrada upita: jaz i dva nivoa</a></li>
+<li><a href="nastava/podsetnici/01-arhitektura-serverski-sloj-i-motor.html">Arhitektura: serverski sloj i motor</a></li>
+<li><a href="nastava/podsetnici/02-od-sql-a-do-plana.html">Od SQL-a do plana izvršavanja</a></li>
+<li><a href="nastava/podsetnici/03-explain-formati-i-tipovi.html">EXPLAIN: formati, kolone, tipovi pristupa</a></li>
+<li><a href="nastava/podsetnici/04-explain-analyze.html">EXPLAIN ANALYZE: odstupanje, loops, histogrami</a></li>
+<li><a href="nastava/podsetnici/05-optimizer-trace.html">Optimizer_trace i EXPLAIN FOR CONNECTION</a></li>
+<li><a href="nastava/podsetnici/06-model-iteratora.html">Model iteratora i pipeline operatora</a></li>
+<li><a href="nastava/podsetnici/07-ne-prati-obrazac.html">Gde MySQL ne prati obrazac</a></li>
+</ol>
+<footer class="site-footer">Petar Brajković · Sistemi baza podataka · Elektronski fakultet, Univerzitet u Nišu ·
+<a href="https://github.com/PetarBrajkovic/mysql-dbms">izvorni kod na GitHub-u</a></footer>
+</body>
+</html>

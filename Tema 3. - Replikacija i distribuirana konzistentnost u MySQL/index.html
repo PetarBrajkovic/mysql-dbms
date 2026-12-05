@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tema 3: Replikacija i distribuirana konzistentnost u MySQL-u</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="site-page">
+<nav class="site-nav"><span class="crumbs"><a href="../index.html">Početna</a><span class="sep">›</span>Tema 3</span></nav>
+<p class="kicker">Tema 3</p>
+<h1>Replikacija i distribuirana konzistentnost u MySQL-u</h1>
+<p class="lead">Kako MySQL replikuje podatke i šta pri tome garantuje: modeli konzistentnosti i CAP/PACELC, binarni log i GTID, semisinhrona replikacija, Group Replication, InnoDB ClusterSet i skaliranje čitanja uz kašnjenje replikacije.</p>
+<div class="downloads"><a class="btn primary" href="Replikacija%20i%20distribuirana%20konzistentnost%20u%20MySQL.pdf">Rad (PDF)</a><a class="btn" href="prezentacija/replikacija-odbrana.pptx" download>Prezentacija (PPTX)</a><a class="btn" href="https://github.com/PetarBrajkovic/mysql-dbms/tree/master/Tema%203.%20-%20Replikacija%20i%20distribuirana%20konzistentnost%20u%20MySQL/examples">Primeri (SQL)</a><a class="btn" href="https://github.com/PetarBrajkovic/mysql-dbms/tree/master/Tema%203.%20-%20Replikacija%20i%20distribuirana%20konzistentnost%20u%20MySQL">Izvorni fajlovi</a></div>
+<h2>Sadržaj rada</h2>
+<ol class="chapters">
+<li>Uvod</li>
+<li>Teorijski okvir: modeli konzistentnosti, CAP/PACELC i konsenzus</li>
+<li>Binarni log, GTID i asinhrona replikacija</li>
+<li>Semisinhrona replikacija i značenje potvrde</li>
+<li>Group Replication: kvorum, certification i multi-primary</li>
+<li>Geo-distribuirana replikacija i InnoDB ClusterSet</li>
+<li>Skaliranje čitanja i kašnjenje replikacije</li>
+<li>Zaključak</li>
+</ol>
+<h2 id="lekcije">Lekcije</h2>
+<p class="muted">Interaktivne stranice sa objašnjenjima, slikama i kvizovima. Za svako poglavlje lekcija je urađena pre pisanja.</p><ol class="toc">
+<li><a href="nastava/lekcije/0001-teorijski-okvir.html">Modeli konzistentnosti, CAP/PACELC i dva kvoruma</a></li>
+<li><a href="nastava/lekcije/0002-binarni-log-gtid-asinhrona.html">MySQL replikuje log, a ne stanje</a></li>
+<li><a href="nastava/lekcije/0003-postojanost-wal-dvofazno-komitovanje.html">Postojanost: WAL, fsync i dvofazno komitovanje</a></li>
+<li><a href="nastava/lekcije/0004-semisinhrona-potvrda.html">Šta semisinhrona potvrda zaista znači</a></li>
+<li><a href="nastava/lekcije/0005-group-replication.html">Group Replication: kvorum, certification i multi-primary</a></li>
+<li><a href="nastava/lekcije/0006-geo-clusterset.html">Geo-distribuirana replikacija i InnoDB ClusterSet</a></li>
+<li><a href="nastava/lekcije/0007-skaliranje-citanja.html">Skaliranje čitanja i kašnjenje replikacije</a></li>
+</ol>
+<h2 id="uzivo">Lekcije uživo</h2>
+<p class="muted">Zapisi sesija sa AI tutorom iz kojih su lekcije nastale.</p><ol class="toc">
+<li><a href="nastava/lekcije-uzivo/0003-teorijski-okvir.html">Teorijski okvir: modeli konzistentnosti, CAP/PACELC</a></li>
+<li><a href="nastava/lekcije-uzivo/0004-binarni-log-gtid.html">Binarni log, GTID i asinhrona replikacija</a></li>
+<li><a href="nastava/lekcije-uzivo/0005-postojanost-wal-fsync.html">Postojanost: WAL, fsync i dvofazno komitovanje</a></li>
+<li><a href="nastava/lekcije-uzivo/0006-semisinhrona-potvrda.html">Semisinhrona potvrda</a></li>
+<li><a href="nastava/lekcije-uzivo/0007-group-replication.html">Group Replication</a></li>
+<li><a href="nastava/lekcije-uzivo/0008-geo-clusterset.html">Geo-distribuirana replikacija i InnoDB ClusterSet</a></li>
+<li><a href="nastava/lekcije-uzivo/0009-skaliranje-citanja.html">Skaliranje čitanja i kašnjenje replikacije</a></li>
+</ol>
+<h2 id="podsetnici">Podsetnici</h2>
+<p class="muted">Sažete kartice za brzo ponavljanje, po jedna uz svaku lekciju.</p><ol class="toc">
+<li><a href="nastava/podsetnici/modeli-konzistentnosti.html">Modeli konzistentnosti, CAP/PACELC, dva kvoruma</a></li>
+<li><a href="nastava/podsetnici/binarni-log-gtid-niti.html">Binarni log, GTID i niti replikacije</a></li>
+<li><a href="nastava/podsetnici/postojanost-matrica.html">Postojanost i matrica sync_binlog × innodb_flush_log_at_trx_commit</a></li>
+<li><a href="nastava/podsetnici/semisinhrona-potvrda.html">Semisinhrona potvrda</a></li>
+<li><a href="nastava/podsetnici/group-replication.html">Group Replication</a></li>
+<li><a href="nastava/podsetnici/clusterset.html">InnoDB ClusterSet i geo-distribucija</a></li>
+<li><a href="nastava/podsetnici/kasnjenje-i-citanje.html">Kašnjenje i skaliranje čitanja</a></li>
+</ol>
+<footer class="site-footer">Petar Brajković · Sistemi baza podataka · Elektronski fakultet, Univerzitet u Nišu ·
+<a href="https://github.com/PetarBrajkovic/mysql-dbms">izvorni kod na GitHub-u</a></footer>
+</body>
+</html>

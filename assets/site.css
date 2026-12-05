@@ -1,0 +1,82 @@
+/* ==========================================================================
+   Site layer on top of lesson.css: navigation bar, landing/topic pages and
+   the live-lesson transcript callouts. Generated pages and the injected nav
+   in lessons link this file; lesson.css stays untouched.
+   ========================================================================== */
+
+/* --- Navigation bar (injected into every page) -------------------------- */
+.site-nav {
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.72rem;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.9rem;
+  margin: -1.6rem 0 2.2rem; padding: 0.55rem 0.8rem;
+  background: var(--slide-bg); border: 1px solid var(--rule); border-radius: 6px;
+}
+.site-nav a { text-decoration: none; color: var(--ink); }
+.site-nav a:hover { color: var(--accent); background: none; }
+.site-nav .crumbs { flex: 1 1 auto; }
+.site-nav .crumbs .sep { color: var(--ink-soft); margin: 0 0.35rem; }
+.site-nav .pager { display: flex; gap: 0.9rem; }
+.site-nav .pager .off { color: var(--rule); }
+.site-nav-bottom { margin: 3rem 0 0; }
+
+/* --- Landing / topic pages ---------------------------------------------- */
+.site-page .lead { font-size: 1.05rem; color: var(--ink-soft); }
+.cards { display: grid; gap: 1rem; margin: 1.6rem 0; }
+.card {
+  display: block; padding: 1.1rem 1.2rem; border: 1px solid var(--rule);
+  border-left: 4px solid var(--accent); border-radius: 6px; background: #fff;
+  color: var(--ink); text-decoration: none;
+}
+a.card:hover { background: #fffdf8; border-color: var(--accent); }
+.card .num { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.7rem;
+  letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+.card h3 { margin: 0.2rem 0 0.4rem; color: var(--ink); font-size: 1.15rem; }
+.card p { margin: 0; font-size: 0.9rem; color: var(--ink-soft); }
+
+.downloads { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.2rem 0; }
+.btn {
+  font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.78rem; font-weight: 600;
+  padding: 0.45rem 0.9rem; border-radius: 5px; border: 1px solid var(--accent);
+  color: var(--accent); text-decoration: none; background: #fff;
+}
+.btn.primary { background: var(--accent); color: #fff; }
+.btn:hover { background: #f3e9e0; }
+.btn.primary:hover { background: #5e1717; }
+
+ol.toc, ul.toc { padding-left: 1.4rem; }
+ol.toc li, ul.toc li { margin: 0.3rem 0; }
+.toc .muted, .muted { color: var(--ink-soft); font-size: 0.85rem; }
+.chapters { columns: 2; column-gap: 2rem; font-size: 0.9rem; padding-left: 1.2rem; }
+@media (max-width: 640px) { .chapters { columns: 1; } }
+
+.site-footer { margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--rule);
+  font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.7rem; color: var(--ink-soft); }
+.brand { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1.4rem; }
+.brand img { height: 52px; }
+.brand span { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.75rem; color: var(--ink-soft); line-height: 1.4; }
+
+/* --- Live-lesson transcripts (Obsidian callouts rendered by pandoc) ----- */
+.live-intro { margin-bottom: 2rem; }
+.callout { margin: 1rem 0; padding: 0.6rem 0.9rem; border-left: 4px solid var(--rule);
+  border-radius: 4px; background: #fff; }
+.callout > .callout-title { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.68rem;
+  letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; color: var(--ink-soft);
+  margin-bottom: 0.2rem; }
+.callout > :last-child { margin-bottom: 0; }
+.callout-quote    { border-color: #1f5c7a; background: #eef4f7; }
+.callout-quote > .callout-title { color: #1f5c7a; }
+.callout-abstract { border-color: var(--rule); }
+.callout-question { border-color: #b07d1a; background: #fbf6ea; }
+.callout-question > .callout-title { color: #8a6114; }
+.callout-example  { border-color: #6b5aa6; background: #f4f2fa; }
+.callout-success  { border-color: #2e7d4f; background: #edf6f0; }
+.callout-success > .callout-title { color: #2e7d4f; }
+.callout-failure  { border-color: var(--accent); background: #f8eeee; }
+.callout-failure > .callout-title { color: var(--accent); }
+.callout-warning, .callout-note { border-color: #999; background: #f4f4f4; }
+.live pre { overflow-x: auto; }
+.live table { border-collapse: collapse; font-size: 0.85rem; margin: 1rem 0; }
+.live th, .live td { border: 1px solid var(--rule); padding: 0.3rem 0.5rem; vertical-align: top; }
+.live img { max-width: 100%; height: auto; }
+pre.mermaid { background: #fff; border: 1px solid var(--rule); text-align: center; }
